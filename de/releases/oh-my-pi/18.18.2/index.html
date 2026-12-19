@@ -1,0 +1,405 @@
+<!DOCTYPE html><html lang="de" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>oh-my-pi v18.18.2 Release review — STAGS NextStack</title><meta name="description" content="Added canReplayRemoteCompactionFrom() to determine whether a model can replay provider-native compaction produced by another model."><meta name="keywords" content="Open-Source-release notes, Release-Tracker, changelog-Aggregator, Breaking Changes, Deprecation-Tracker, Kafka-Releases, Spring Boot-Releases, Kubernetes-Releases"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/de/releases/oh-my-pi/18.18.2/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/de/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="oh-my-pi v18.18.2 Release review — STAGS NextStack"><meta property="og:description" content="Added canReplayRemoteCompactionFrom() to determine whether a model can replay provider-native compaction produced by another model."><meta property="og:url" content="https://www.stags.cn/de/releases/oh-my-pi/18.18.2/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="de_DE"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"de","description":"STAGS indexiert Release Notes aus Infrastruktur- und KI-Projekten – Breaking Changes, Deprecations und Migrationen – in einem englischsprachigen Feed.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/de/releases/oh-my-pi/18.18.2/#article","headline":"oh-my-pi v18.18.2 Release review","datePublished":"2026-11-08","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/can1357/oh-my-pi"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">Zum Inhalt springen</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/de/" class="brand" aria-label="STAGS NextStack — Release-Informationen für Open Source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/de/projects/">Projekte</a><a href="/de/releases/">Releases</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/de/projects/" class="navmenu-item">Projekte</a><a href="/de/releases/" class="navmenu-item">Releases</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Releases durchsuchen"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Suche</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Sprache"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">DE</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Sprache"> <p class="langmenu-head">Sprache</p> <a class="langmenu-item" href="/de/releases/oh-my-pi/18.18.2/" hreflang="de" lang="de" aria-current="true" data-on="true"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/de/">Startseite</a> <span class="sep">/</span> <a href="/de/projects/">Projekte</a> <span class="sep">/</span> <a href="/de/releases/oh-my-pi/">oh-my-pi</a> </nav> <h1 class="detail-title"> <span class="p">oh-my-pi</span> v18.18.2 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/de/releases/oh-my-pi/">Project release records<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">Diese Seite ist maschinell übersetzt. Maßgeblich ist der englische Originaltext.</span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/can1357/oh-my-pi" target="_blank" rel="noopener">can1357/oh-my-pi<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>2251 Worte · 11 Min. gelesen</span>    </div> <div class="detail-meta"> <span class="chip chip--patch">Patch</span> <span><span class="k">Veröffentlicht</span>8. Nov. 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/de/releases/oh-my-pi/18.18.2/">Link kopieren</button> </div> </header> <div class="article-body">    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Architektur ändern</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：oh-my-pi v18.18.2" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">oh-my-pi v18.18.2 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI commands</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="229.8" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">omp gc --</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no strip optio</text>
+<text x="231.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">gc --strip / g</text>
+<rect x="259.8" y="54" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--live)"/>
+<text x="273.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">shell ls </text>
+<text x="273.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">rejected macOS</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="273.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">ls -lO shows f</text>
+<rect x="337.7" y="54" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="70" r="5" fill="var(--live)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">shell sd </text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">sd required ex</text>
+<text x="387.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">sd FIND REPLAC</text>
+<rect x="415.5" y="54" width="65.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="429.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">/extensio</text>
+<text x="429.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">limited extens</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">lists and togg</text>
+<rect x="493.3" y="54" width="65.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="541.2" cy="70" r="5" fill="var(--accent)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">sloppy ed</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">rejected entir</text>
+<text x="543.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">rejects only n</text>
+<rect x="571.2" y="54" width="65.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="585.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">./c conti</text>
+<text x="585.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">failed with 'A</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="585.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">interrupts a r</text>
+<rect x="649.0" y="54" width="65.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="696.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">system pr</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">previous promp</text>
+<text x="698.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">⁂ section mark</text>
+<rect x="726.8" y="54" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="740.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LSP code_</text>
+<text x="740.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no source acti</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="740.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">source actions</text>
+<rect x="804.7" y="54" width="65.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">browser a</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">limited select</text>
+<text x="854.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">downloads from</text>
+<rect x="882.5" y="54" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="70" r="5" fill="var(--live)"/>
+<text x="896.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">skill/ses</text>
+<text x="896.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">skills created</text>
+<text x="932.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">mid-session sk</text>
+<rect x="960.3" y="54" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1008.2" cy="70" r="5" fill="var(--live)"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">browser e</text>
+<text x="974.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no downloads p</text>
+<text x="1010.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="974.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">requests Chrom</text>
+<rect x="1038.2" y="54" width="65.8" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--amber)"/>
+<text x="1052.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">session l</text>
+<text x="1052.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">SessionStorage</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="1052.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">optional scanL</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Session orch</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">overlappi</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">overlapping ba</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">overlapping ca</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--accent)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">isolated-</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">baseline start</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">faster startup</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">scoped mo</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">refreshScopedM</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">scoped-model r</text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">logoutCre</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">accepted model</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">accepts an Age</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="202" r="5" fill="var(--live)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">gateway s</text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">generic remote</text>
+<text x="932.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">gateway sessio</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GenAI mes</text>
+<text x="974.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">depended on va</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="974.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">continues to a</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Model/provid</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="236.9" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">canReplay</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="238.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">determines whe</text>
+<rect x="266.9" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="321.8" cy="334" r="5" fill="var(--live)"/>
+<text x="280.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">remote co</text>
+<text x="280.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">OpenAI remote </text>
+<text x="323.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="280.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">content expand</text>
+<rect x="351.8" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="406.7" cy="334" r="5" fill="var(--live)"/>
+<text x="365.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Cursor ed</text>
+<text x="365.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no edit execut</text>
+<text x="408.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="365.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">integrations i</text>
+<rect x="436.7" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="491.6" cy="334" r="5" fill="var(--live)"/>
+<text x="450.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Responses</text>
+<text x="450.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not exported</text>
+<text x="493.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="450.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">exported so ca</text>
+<rect x="521.6" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="576.5" cy="334" r="5" fill="var(--live)"/>
+<text x="535.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">rotated c</text>
+<text x="535.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">reported stale</text>
+<text x="578.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="535.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">reports exhaus</text>
+<rect x="606.5" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="661.5" cy="334" r="5" fill="var(--live)"/>
+<text x="620.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OpenAI im</text>
+<text x="620.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">multiple input</text>
+<text x="663.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="620.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">parameters ded</text>
+<rect x="691.5" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="746.4" cy="334" r="5" fill="var(--live)"/>
+<text x="705.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Cursor xd</text>
+<text x="705.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">failed due to </text>
+<text x="748.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="705.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct device</text>
+<rect x="776.4" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="831.3" cy="334" r="5" fill="var(--live)"/>
+<text x="790.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Anthropic</text>
+<text x="790.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">sessions stuck</text>
+<text x="833.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="790.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">refused turns </text>
+<rect x="861.3" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="916.2" cy="334" r="5" fill="var(--live)"/>
+<text x="875.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Codex Res</text>
+<text x="875.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">tool namespace</text>
+<text x="918.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="875.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">namespaces and</text>
+<rect x="946.2" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1001.1" cy="334" r="5" fill="var(--live)"/>
+<text x="960.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Gemini er</text>
+<text x="960.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">malformed resp</text>
+<text x="1003.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="960.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">handled as tra</text>
+<rect x="1031.1" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--live)"/>
+<text x="1045.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Cursor tr</text>
+<text x="1045.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">failed behind </text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1045.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">falls back to </text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Model catalo</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Mistral c</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">wrong pricing/</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">aliased models</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">xAI Grok </text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">outdated Grok </text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">current Grok 4</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--amber)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SessionSt</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">hasAssistantTu</text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">optional scanL</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">session r</text>
+<text x="896.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">thinking signa</text>
+<text x="1088.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="896.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">strippable fro</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A broad maintenance release: mostly provider/protocol fixes across Cursor, Anthropic, OpenAI, Codex and Gemini, plus user-facing shell builtins (sd, ls -O), a breaking session-storage/scoped-model API change, and a new gc --strip data-hygiene feature.</text>
+</svg></div> <figcaption>Gezeichnet von STAGS Research</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>oh-mein-pi v18.18.2</h1>
+<h2>@oh-my-pi/pi-agent-core</h2>
+<h3>Hinzugefügt</h3>
+<p>– <code>canReplayRemoteCompactionFrom()</code> hinzugefügt, um zu bestimmen, ob ein Modell die von einem anderen Modell erzeugte anbieternative Komprimierung wiedergeben kann.</p>
+<h3>Behoben</h3>
+<p>– Die in omps eigenen <code>.env</code>-Dateien konfigurierte GenAI-Nachrichteninhaltserfassung wurde korrigiert, sodass sie weiterhin gilt, wenn diese Werte nicht mehr über die Prozessumgebung verfügbar gemacht werden.
+– Die Komprimierungsvorbereitung für die Remote-OpenAI-Komprimierung, die das aktive Modell nicht wiedergeben kann, wurde korrigiert, um sicherzustellen, dass der Inhalt erweitert wird und für die Komprimierung verfügbar bleibt.
+– Generische Remote-Komprimierungsanfragen wurden an <code>/chat/completions</code> korrigiert, sodass Gateway-Sitzungen die korrekte Modellzuordnung pro Anfrage beibehalten.</p>
+<h2>@oh-my-pi/pi-ai</h2>
+<h3>Hinzugefügt</h3>
+<p>– Unterstützung für Bearbeitungsausführungskontext für Cursor-Handler hinzugefügt, sodass Integrationen Frames identifizieren können, die native Dateibearbeitungen materialisieren, und erkennen, wann serverseitige Bearbeitungen abgeschlossen sind.</p>
+<ul>
+<li>Exportierte Antworten-Wiedergabedienstprogramme, damit Anrufer beim Schätzen oder Trimmen des Kontexts bestimmen können, welche Runden als native Nutzlastelemente gesendet werden.</li>
+</ul>
+<h3>Behoben</h3>
+<p>– Behoben: Rotierte Anmeldeinformationspools, die den Authentifizierungsfehler einer veralteten Geschwisteranmeldeinformation anstelle des Nutzungsbeschränkungsstatus und der Rücksetzzeit der erschöpften Anmeldeinformation meldeten.
+– Es wurde behoben, dass OpenAI-Bildbearbeitungen mit mehreren Eingabebildern fehlschlugen, weil Bildparameter dupliziert wurden.
+– Problem behoben, bei dem Cursor-Provider-Lesevorgänge von xd://-Geräten aufgrund einer falschen Geräte-URL-Verarbeitung fehlschlugen.
+– Problem behoben, bei dem Anthropic-Sitzungen nach abgelehnten Runden hängen blieben, die Denk- oder redigierte Denkblöcke enthielten, wenn darauf eine Lenkung, eine Erinnerung oder eine neue Aufforderung folgte.
+– Behoben: Codex Responses-Anfragen verloren Tool-Namespaces und vom Entwickler bereitgestellte zusätzliche Tools, wenn sie über das Authentifizierungs-Gateway wiedergegeben wurden.
+– Behoben, dass fehlerhafte Gemini-Antworten als nicht behandelte Stoppgründe behandelt wurden und die Token-Nutzung verloren ging; Sie werden jetzt als vorübergehende Transportfehler behandelt.
+– Verbesserte Cursor-Kompatibilität mit TLS-abfangenden Proxys, die HTTP/2 blockieren, indem sie für nachfolgende Runden auf HTTP/1 zurückgreifen.</p>
+<h2>@oh-my-pi/browser-relay</h2>
+<h3>Hinzugefügt</h3>
+<p>– Die Browsererweiterung fordert jetzt die Download-Berechtigung von Chrome an, damit Relay-Tabs melden können, wo Downloads in omp gespeichert wurden.</p>
+<h2>@oh-my-pi/pi-catalog</h2>
+<h3>Behoben</h3>
+<p>– Die Preisgestaltung im Modellkatalog und die Ausgabelimit-Metadaten für Mistral-Alias-IDs, einschließlich des Standardmodells Mistral Vibe CLI, wurden korrigiert, indem die Metadaten ihrer Alias-Modelle angewendet wurden.
+– xAI Grok 4.20 Beta- und Multi-Agent-Aliase wurden aktualisiert, um die aktuellen Grok 4.20-0309-Preise zu verwenden, einschließlich der höheren Tarife für Eingabeaufforderungen über 200.000 Token.</p>
+<h2>@oh-my-pi/pi-coding-agent</h2>
+<h3>Breaking Changes</h3>
+<p>– <code>logoutCredential()</code> akzeptiert jetzt ein <code>AgentSession</code> anstelle einer Modellregistrierung und Sitzungs-ID. Hosts müssen eine bereichsbezogene Modellaktualisierung mit <code>AgentSession.setScopedModelsRefresher()</code> installieren; <code>InteractiveMode</code> und <code>InteractiveModeContext</code> akzeptieren <code>refreshScopedModelsAfterLogin</code> nicht mehr.
+– <code>SessionStorage.hasAssistantTurn()</code> wird durch das optionale <code>scanLines(path, visit)</code> ersetzt, das Sitzungslisten verwenden, um sowohl einen verpassten Assistentendatensatz als auch eine erste Eingabeaufforderung über den 4-KB-Kopf hinaus wiederherzustellen; Benutzerdefinierte Speicher, die <code>hasAssistantTurn()</code> implementiert haben, müssen stattdessen <code>scanLines()</code> implementieren.</p>
+<h3>Hinzugefügt</h3>
+<ul>
+<li>Das integrierte <code>ls</code> der Shell unterstützt macOS/BSD <code>-O</code>: Eine lange Auflistung erhält die Datei-Flags-Spalte (<code>hidden</code>, <code>compressed</code>, <code>uchg</code>, <code>restricted</code>, …), anstatt die Option abzulehnen, sodass <code>ls -lO</code> funktioniert und Flags wieder sichtbar sind.
+– Die Shell liefert <code>sd</code> als integrierte Version aus, sodass das Suchen und Ersetzen von <code>sd FIND REPLACE [FILES]…</code> (Regex oder <code>-F</code>-Literal, In-Place oder <code>-p</code>-Vorschau) auch ohne installierte Binärdatei funktioniert.
+– <code>omp gc --strip</code> (oder <code>gc.strip</code>) hinzugefügt, das Anbieterwiedergabedaten (Denksignaturen, verschlüsselte Argumentation, zwischengespeicherte native Antworten, Anforderungskontrollen) aus inaktiven Sitzungen für <code>gc.stripAfterDays</code> (Standard 30, <code>--strip-after-days</code>) entfernt, einschließlich Subagenten- und archivierter Transkripte; Reduzierte Sitzungen werden auf jedem Modell weiterhin fortgesetzt.</li>
+</ul>
+<h3>Geändert</h3>
+<ul>
+<li>Das <code>sloppy</code>-Bearbeitungstool (<code>*** Find</code>/<code>*** Replace</code>) lehnt jetzt nur die Vorgänge ab, die nicht übereinstimmen, und wendet den Rest an, auch dateiübergreifend. Das Ergebnis listet jeden abgelehnten Vorgang für die Datei so auf, wie er geschrieben wurde, und der Aufruf schlägt nur fehl, wenn sich keine Datei ändert. Nutzlasten, die nicht analysiert werden, wenden immer noch nichts an.</li>
+<li>Ein <code>bash</code>-Aufruf, der sich mit einem anderen Aufruf überschneidet (parallele Aufrufe oder ein Aufruf, während einer im Hintergrund läuft), wird jetzt in einer Kopie der Sitzungs-Shell ausgeführt, sodass er die Variablen, Funktionen, Optionen und das Arbeitsverzeichnis der Sitzung vor dem anderen Befehl sieht; Was es setzt, bleibt immer noch nicht bestehen.
+– Die Fortsetzungsverknüpfung <code>.</code>/<code>c</code> unterbricht jetzt eine laufende Runde und setzt sie fort, in der Hauptsitzung und in fokussierten Subagentenansichten, anstatt mit „Agent wird bereits verarbeitet“ fehlzuschlagen oder nichts zu tun.</li>
+<li>Aktualisierte Systemaufforderungen mit der Abschnittsmarkierung ⁂ und verbesserter Anleitung zum Abschluss von Aufgaben, einschließlich proportionaler Überprüfung, effizientem Lesen von Dateien, Batch-unabhängiger Vorgänge und Anhalten nach Überprüfung der Änderungen.
+– Schnellerer Start des isolierten Subagenten für ovnfs-gestützte Auscheckvorgänge hinzugefügt, während das bestehende Grundverhalten für Repositorys mit verschachtelten Repositorys oder Submodulen erhalten bleibt.</li>
+<li>Verbesserte Erweiterungs- und Plugin-Verwaltung: <code>/extensions</code> listet jetzt Erweiterungen aus konfigurierten Erweiterungspaketen und installierten Plugins auf und schaltet sie um, und Marktplatzquellen lösen relative und bloße Namenspfade konsistent mit Claude Code auf.</li>
+<li>Listen mit bereichsbezogenen Modellen werden jetzt nach der Abmeldung, der Aktualisierung des Modellkatalogs und der RPC-Anmeldung oder -Abmeldung aktualisiert, sodass verfügbare Modelle mit Authentifizierungs- und Anbieteränderungen synchronisiert bleiben.
+– Quellaktionen zu LSP <code>code_actions</code> hinzugefügt, einschließlich Aktionen wie „Importe organisieren“ mit Anwendung nach Titel oder Index.
+– Die Browserautomatisierung unterstützt jetzt Downloads von Relay-Registerkarten und umfassenderen <code>role/</code>-Selektoren für implizite Orientierungspunkte und strukturelle Rollen.</li>
+<li>Verbesserte Arbeitsabläufe für Fertigkeiten und Sitzungen: Fertigkeiten, die während einer Sitzung erstellt oder installiert werden, sind sofort erkennbar, und vom Benutzer zugewiesene benutzerdefinierte Nachrichten, die eine Runde beginnen, erhalten die entsprechende Aufforderungseinrichtung.
+– Validierte Sicherheitsergebnisse zeigen jetzt den Validierungsstatus, den Zeitstempel und zusammenfassende Informationen an.</li>
+<li>Dual-Mode-Sprachserver behalten Push-Diagnosen neben Pull-Diagnosen bei und bewahren so Build- und Lint-Fehler bei allen Bearbeitungen.</li>
+<li>Verbesserte Sitzungsnavigation und Zuverlässigkeit, wenn Switches, Forks, Branches, Kontext-Resets oder neue Sitzungen überlappen; Anfragen werden der Reihe nach verarbeitet, ohne dass Nachrichten einfrieren oder falsch weitergeleitet werden.
+– Verbessertes Evaluierungs- und interaktives Ausführungsverhalten, einschließlich der Beibehaltung des JavaScript-Status und der Ausgabe bei asynchronen Fehlern, klarerer Start- und Laufzeitfehler und besserer Berichterstellung, wenn Kernel oder Laufzeiten beendet werden.</li>
+<li>Nachrichten von Eltern an Subagenten werden jetzt als IRC-Karten in Live- und Agent Hub-Transkripten angezeigt.</li>
+<li>Unterbrochene Agentendrehungen können es der Maschine ermöglichen, an sicheren Grenzen in den Ruhezustand zu wechseln und die Schlafverhinderung wiederherzustellen, wenn sie wieder aufgenommen werden.</li>
+<li>Verbesserte Handhabung beim Herunterfahren im JSON-Modus, sodass endgültige Werkzeugereignisse und gepufferte Ausgaben erhalten bleiben.
+– Verbesserte Aufgabeneffizienz und Reaktionsfähigkeit für isolierte Subagenten, Dateisuche, Browserführung unter Linux/X11 und lang laufende oder abbrechbare Vorgänge.
+– Die <code>tui.mouse</code>-Einstellungsdokumentation wurde aktualisiert, um das Wheel-Scroll-Verhalten genau zu beschreiben.
+– <code>mnemopi.dbPath</code>-Werte, die mit <code>~</code> beginnen, werden jetzt relativ zum Home-Verzeichnis aufgelöst.
+– Das Deaktivieren des Codex-Anbieters verhindert nun, dass seine Konfiguration die omp-Einstellungen überschreibt, und Anbieter können deaktiviert werden, ohne ihre anderen Einstellungen anzuwenden.
+– <code>omp gc</code> zeigt jetzt auf interaktiven Terminals einen Fortschrittsbalken für jeden langsamen Schritt (Auflisten und Scannen von Sitzungen, Scannen von Transkripten für Blob-Referenzen, Archivieren) an.</li>
+<li><code>omp gc --strip</code> und <code>--compress</code> beginnen sofort mit der Arbeit, anstatt zuerst die Metadaten jeder Sitzung zu lesen, und <code>--strip</code> verarbeitet mehrere Sitzungen gleichzeitig, wobei eine laufende Liste der Transkripte entfernt wird.</li>
+<li><code>omp gc</code> ohne <code>--apply</code> sagt jetzt vorne, dass es sich um einen Probelauf handelt.</li>
+</ul>
+<h3>Behoben</h3>
+<p>– Problem behoben, bei dem <code>omp --resume</code> <code>(no messages)</code> für Sitzungen anzeigte, deren erste Eingabeaufforderung auf einen großen Speicherabruf, eine Nur-Bild-Nachricht oder eine <code>/skill:</code>-Antwort folgt (<a href="https://github.com/can1357/oh-my-pi/issues/16495">#16495</a>)
+– In der Shell-Visualisierung bleibt das Inline-Skript, Heredoc oder <code>sh -c</code>/<code>ssh</code>-Skript eines laufenden Befehls mit dem Befehl ungeblendet, anstatt als inaktiv ausgeblendet zu werden.
+– Die Shell-Visualisierung hebt Heredocs und Inline-Skripte hinter Launchern hervor (<code>uv run python -</code>, <code>timeout 60 python3 -c</code>, <code>env … bun -e</code>, <code>ssh host 'bash -s' &lt;&lt;EOF</code>, <code>ssh host &lt;&lt;EOF</code>, <code>docker run … bash -euc</code>), benennt ein Heredoc nach seiner <code>#!</code>-Zeile oder der von ihm geschriebenen Datei (<code>cat &gt; &quot;$dir/lib.rs&quot;</code>) und hebt Rust-, Go-, C-Familie- und Swift-Heredocs hervor.
+– Unter Windows erhalten vom Bash-Tool ausgeführte Befehle, einschließlich <code>nohup</code>-Hintergrundbefehle, eine eigene Konsole, sodass Programme, die direkt auf der Konsole zeichnen (Xperf- und PowerShell-Fortschrittsbalken, Passwortabfragen), die TUI nicht mehr beschädigen (<a href="https://github.com/can1357/oh-my-pi/pull/18517">#18517</a> von <a href="https://github.com/H4vC">@H4vC</a>).
+– Das Lesen von Reddit-URLs funktioniert jetzt, wenn Reddit seinen API blockiert: Beiträge, Kommentarthreads, Subreddits und Benutzerseiten greifen auf einen Redlib-Spiegel und dann auf das Arctic Shift-Archiv zurück und rendern vollständig verschachtelte Kommentarbäume.
+– Begrenzte xAI <code>web_search</code> auf zwei gehostete Suchdurchgänge pro Anfrage, um unerwartete X-Suchkosten zu vermeiden.
+– Die Zustellung von Erweiterungsereignissen wurde korrigiert, sodass jede Erweiterung Ereignisse in der Emissionsreihenfolge empfängt, auch wenn eine andere Erweiterung ein früheres Ereignis nur langsam verarbeitet.
+– <code>pi.sendUserMessage()</code> lehnt jetzt ab, wenn eine Nachricht vor Beginn einer Runde verworfen wird, einschließlich des Grunds für die Kostenobergrenze, sofern verfügbar.
+– Es wurde verhindert, dass OpenTelemetry-Einstellungen aus omp-verwalteten <code>.env</code>-Dateien in untergeordnete Prozesse oder In-Process-Erweiterungen gelangen.
+– Die Wartezeiten für überwachte Dienste werden jetzt erst abgeschlossen, nachdem Protokolle, Metadaten und der Status des Sitzungseigentümers veröffentlicht wurden.
+– Der Verlust von Windows-Daemon-Metadaten wurde behoben, wenn ein anderer Prozess vorübergehend <code>meta.json</code> liest.
+– Fehler bei der Bildgenerierung verbessert, um zu melden, warum jedes Modell in einer fehlgeschlagenen Fallback-Kette nicht erfolgreich war.
+– Der Modellwechsel nach der Remote-Komprimierung wurde behoben, sodass der Zielanbieter den erforderlichen Konversationsverlauf wiederherstellen kann, anstatt nur eine Platzhalterzusammenfassung zu erhalten.
+– Remote-MCP-HTTP- und SSE-Verbindungen berücksichtigen jetzt <code>NODE_EXTRA_CA_CERTS</code> aus der Agentenumgebung, einschließlich der nach dem Start geladenen Zertifikate.</p>
+<ul>
+<li>Die Wiederverwendung des Provider-Prompt-Caches bei automatischen Lernerfassungen, Skill-Updates und anderen Sitzungsänderungen, die keinen Neuaufbau des gesamten System-Prompts erfordern, bleibt erhalten.
+– Durch das Schließen des <code>/btw</code>-Verlaufs während der Werkzeuggenehmigung wird der Fokus jetzt korrekt auf die Genehmigungsaufforderung zurückgesetzt.</li>
+<li>URL-Lesevorgänge bewältigen Bot-Schutzherausforderungen jetzt zuverlässiger, probieren alternative Benutzeragenten aus und melden blockierte oder fehlgeschlagene Ergebnisse, anstatt eine Schutzseite als Inhalt zurückzugeben.
+– Zeitüberschreitungen oder abgebrochene JSON-Lesevorgänge stoppen ihre <code>jq</code>-Verarbeitung jetzt sofort.
+– Problem behoben, bei dem eigenständige Binärdateien Erweiterungen laden, die <code>@oh-my-pi/pi-utils</code>-Unterpfade der obersten Ebene importieren.</li>
+<li>HUD-Auftragsstatusaktualisierungen spiegeln jetzt weiterhin die verstrichene Zeit wider, anstatt einzufrieren, bis eine passende Ausgabe eintrifft.
+– Die generische Remote-Komprimierung unterstützt jetzt <code>before_provider_request</code>-Payload-Hooks.</li>
+<li>Abschlüsse im Hintergrund starten keine versteckten Runden mehr, nachdem eine ACP-Eingabeaufforderung beendet wurde, oder hinterlassen fälschlicherweise die Sitzung beschäftigt.
+– Das Shell-Verhalten für Exit-Status und <code>EXIT</code>-Traps in Subshells wurde korrigiert, um der Bash-Semantik zu entsprechen.</li>
+<li>Bei der Wiederaufnahme von Sitzungen nach dem Bereinigen, Zurückspulen, Verzweigen, der Baumnavigation oder anderen Verlaufsänderungen wurden die Treffer im Prompt-Cache des Anbieters beibehalten.</li>
+<li>Bei nativen Cursor-Bearbeitungsvorgängen werden jetzt genaue Bearbeitungskarten und Unterschiede angezeigt, einschließlich fehlgeschlagener Bearbeitungen, statt irreführender separater Lese-/Schreibkarten.
+– <code>grep</code> und <code>glob</code> berücksichtigen jetzt Timeout und Abbruch, wenn der ovnfs-Status oder Daemon-Handshakes ins Stocken geraten.
+– Das Herunterfahren von <code>--mode json</code> wurde behoben, sodass Werkzeugabschlussereignisse und der endgültige JSON-Datensatz nicht verloren gehen oder abgeschnitten werden.
+– Befehle, die mit <code>cd /</code> beginnen, werden jetzt wie vorgesehen vom Dateisystem-Root ausgeführt.</li>
+<li>Bei der automatischen Reparatur werden nun Wiederholungskosten berücksichtigt und die Bearbeitung stoppt, bevor die Sitzungskostenobergrenze überschritten wird.
+– MCP-Eingabeaufforderungsbefehle weisen jetzt korrekt Positionsargumente zu, die auf <code>key=value</code>-Argumente folgen.
+– <code>/shake thinking</code> meldet und behält jetzt Argumentationsblöcke bei, die der Anbieter weiterhin wiedergibt, und vermeidet so ungenaue Behauptungen zur Kontextreduzierung.</li>
+</ul>
+<h2>@oh-my-pi/pi-mnemopi</h2>
+<h3>Behoben</h3>
+<p>– Problem behoben, bei dem beim Rückruf episodische Zusammenfassungen für ungültig gemachte Arbeitsgedächtnisse zurückgegeben wurden.</p>
+<h2>@oh-my-pi/pi-natives</h2>
+<h3>Hinzugefügt</h3>
+<p>– Zig-Syntaxhervorhebung für eingezäunten Zig-Code in Markdown hinzugefügt.</p>
+<ul>
+<li><code>Shell.fork()</code> hinzugefügt, eine neue Shell, deren Sitzung ab der letzten Befehlsgrenze mit den Variablen, Funktionen, Aliasnamen, Optionen und dem Arbeitsverzeichnis dieser Shell beginnt, ohne auf einen laufenden Befehl zu warten.</li>
+</ul>
+<h3>Behoben</h3>
+<ul>
+<li>Eingebaute JQ-Filter stoppen jetzt zuverlässig, wenn sie abgebrochen werden oder eine Zeitüberschreitung auftritt, noch bevor eine Ausgabe erzeugt wird.
+– Logische Verzeichnisänderungen mit cd und pwd in nativen Windows-Shell-Sitzungen behoben, einschließlich Laufwerks- und UNC-Pfaden.
+– Geschlossene Dateideskriptoren, die unter Unix an externe Befehle übergeben wurden, wurden korrigiert, sodass Schreibvorgänge wie erwartet fehlschlagen; Geschlossene Standardstreams unter Windows verwenden jetzt das Nullgerät.
+– Behoben: setValue() meldete unter Linux erfolgreich, wenn Firefox- oder Thunderbird-Felder, einschließlich Passwortfelder, nicht tatsächlich aktualisiert wurden; Fehler identifizieren nun das betroffene Feld entsprechend.</li>
+</ul>
+<h2>@oh-my-pi/omp-stats</h2>
+<h3>Behoben</h3>
+<p>– Problem behoben, bei dem das Trace-Dashboard HTTP 431 für Sitzungen mit vielen Subagenten zurückgab.</p>
+<h2>@oh-my-pi/pi-tui</h2>
+<h3>Hinzugefügt</h3>
+<p>– Es wurde ein Rückruf zur Aktualisierung des Modellkatalogs hinzugefügt, der es Anwendungen ermöglicht, den aktiven Modellbereich zu aktualisieren, nachdem Kataloge erneut abgerufen wurden.
+– Unvollendete Antworten in Fragedialogen und benutzerdefinierten Editoren bleiben erhalten, sodass Benutzer Entwürfe fortsetzen können, wenn sie sie erneut öffnen.</p>
+<h3>Geändert</h3>
+<p>– Vereinfachte Bash-Vorschau für die Umleitung nach /dev/null durch Anzeige eines einzelnen Symbols in der Symbolvoreinstellung „Nerd-Schriftart“.</p>
+<h3>Behoben</h3>
+<p>– Probleme mit der Streaming- und Scroll-Anzeige in Terminals ohne synchronisierte Ausgabe behoben, einschließlich doppelter Zeilen und leerer Bildschirme oder Statuszeilen.</p>
+<ul>
+<li>Das Markdown-Rendering beim Streamen von Listenelementen wurde korrigiert, wobei fetter Text und Überschriftenformatierung beibehalten wurden.</li>
+<li>Fixed wrapping of long embedded Bash arguments so indentation and the gutter remain aligned.</li>
+<li>Fixed prompts and Enter presses entered while the application was starting so they submit normally instead of leaving Enter as a newline.</li>
+<li>Fixed restored transcripts so aliased tool calls use the same rendering as live tool calls.</li>
+<li>Fixed debugger tool cards with tabs and control characters in arguments so their displayed width remains accurate.</li>
+<li>Der LaTeX-Stil in verschachtelten Inhalten wurde korrigiert, einschließlich Fett- und Kursivschrift, Stilisierung radikaler und optionaler Argumente, Farbskalierung und Inline-Mathematik in Überschriften.</li>
+<li>Fixed unnecessary repainting in the setup wizard while waiting for input in ANSI terminals.</li>
+<li>Fixed Windows ConPTY event handling so delayed terminal event data no longer appears in the composer.</li>
+<li>Fixed OSC 8 hyperlink support in Rex terminals so transcript URLs and file paths are command-clickable.</li>
+</ul>
+<h2>@oh-my-pi/pi-utils</h2>
+<h3>Hinzugefügt</h3>
+<p>– Dienstprogramme zum Lesen der OpenTelemetry-Konfiguration aus omp-verwalteten <code>.env</code>-Dateien hinzugefügt, einschließlich <code>$otelEnv</code> und <code>withOmpOtelEnv</code>.
+– Dateisystempfad-Dienstprogramme hinzugefügt, um Pfade durch symbolisch verknüpfte Roots zu überprüfen, einschließlich Pfaden, die noch nicht vorhanden sind, und um optional Dateisystemfehler bei Verzeichnisprüfungen weiterzugeben.</p>
+<h3>Behoben</h3>
+<ul>
+<li>Fixed relaxed JSON parsing so <code>__proto__</code> is preserved as a regular own property rather than modifying the parsed object's prototype.
+– Die SIGHUP-Verarbeitung wurde korrigiert, sodass bei gestoppten Terminalsitzungen Wiederherstellungshinweise angezeigt werden, einschließlich des Befehls <code>--resume</code>.</li>
+</ul></section>  <p class="upstream-link"> <a href="https://github.com/can1357/oh-my-pi/releases/tag/v18.18.2" target="_blank" rel="noopener"> Änderungsliste · Original auf GitHub <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> Quelle · Bewertet </h2>  </div> <dl class="trust-source-dl"> <div> <dt>Upstream</dt> <dd><a href="https://github.com/can1357/oh-my-pi" target="_blank" rel="noopener">can1357/oh-my-pi<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>Änderungsliste</dt> <dd><a href="https://github.com/can1357/oh-my-pi/releases/tag/v18.18.2" target="_blank" rel="noopener">Original auf GitHub<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>Quelle</dt> <dd>Upstream</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/oh-my-pi/18.18.3/"> <span class="k">← Weiter</span> <span class="t">v18.18.3</span> </a> <a href="/releases/oh-my-pi/18.18.1/"> <span class="k">Zurück →</span> <span class="t">v18.18.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">Quelle</div> <ul class="rail-list"> <li> <a href="https://github.com/can1357/oh-my-pi/releases/tag/v18.18.2" target="_blank" rel="noopener"> <span>Original auf GitHub</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/can1357/oh-my-pi" target="_blank" rel="noopener"> <span>can1357/oh-my-pi</span> <span class="d" aria-hidden="true">↗</span> </a> </li>   </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Versionsverlauf</summary> <ul class="rail-list"> <li> <a href="/releases/oh-my-pi/19.1.1/"> <span class="v">v19.1.1</span> <span class="d">26-11-23</span> </a> </li><li> <a href="/releases/oh-my-pi/19.1.0/"> <span class="v">v19.1.0</span> <span class="d">26-11-21</span> </a> </li><li> <a href="/releases/oh-my-pi/19.0.1/"> <span class="v">v19.0.1</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/oh-my-pi/19.0.0/"> <span class="v">v19.0.0</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/oh-my-pi/18.22.2/"> <span class="v">v18.22.2</span> <span class="d">26-11-18</span> </a> </li><li> <a href="/releases/oh-my-pi/18.22.1/"> <span class="v">v18.22.1</span> <span class="d">26-11-17</span> </a> </li><li> <a href="/releases/oh-my-pi/18.22.0/"> <span class="v">v18.22.0</span> <span class="d">26-11-16</span> </a> </li><li> <a href="/releases/oh-my-pi/18.21.0/"> <span class="v">v18.21.0</span> <span class="d">26-11-16</span> </a> </li> </ul> <a href="/de/releases/oh-my-pi/" class="mono rail-all"> Alle anzeigen 40 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/de/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Open-Source-Release-Informationen, täglich veröffentlicht.</p> </div> <div class="footer-col"> <h3>Verfolgen</h3> <ul> <li><a href="/de/releases/">Releases</a></li> <li><a href="/de/projects/">Projekte</a></li> <li><a href="/de/releases.xml">RSS-Feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archiv</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">Chinesisches Archiv</a></li>   </ul> </div> <div class="footer-col"> <h3>Info</h3> <ul> <li><a href="/privacy/">Datenschutzrichtlinie</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release notes gehören zu ihren Upstream-Projekten.</span> <a href="/privacy/">Datenschutzrichtlinie</a> <span>Statische Website · Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Releases durchsuchen"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Suchen Sie nach Releases, Projekten, Versionen ..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

@@ -1,0 +1,212 @@
+<!DOCTYPE html><html lang="ja" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>caddy v2.6.0 Release review — STAGS NextStack</title><meta name="description" content="This is our biggest release since Caddy 2."><meta name="keywords" content="オープンソース release note、リリース トラッカー、changelog アグリゲーター、重大な変更、非推奨トラッカー、Kafka リリース、Spring Boot リリース、Kubernetes リリース"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ja/releases/caddy/2.6.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ja/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="caddy v2.6.0 Release review — STAGS NextStack"><meta property="og:description" content="This is our biggest release since Caddy 2."><meta property="og:url" content="https://www.stags.cn/ja/releases/caddy/2.6.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ja","description":"STAGS はインフラストラクチャおよび AI プロジェクトのリリースノートを索引化し、破壊的変更・非推奨・移行情報を英語優先の単一フィードで提供します。","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ja/releases/caddy/2.6.0/#article","headline":"caddy v2.6.0 Release review","datePublished":"2022-09-20","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/caddyserver/caddy"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">本文へスキップ</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ja/" class="brand" aria-label="STAGS NextStack — オープンソースのリリース情報"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ja/projects/">プロジェクト</a><a href="/ja/releases/">リリース</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ja/projects/" class="navmenu-item">プロジェクト</a><a href="/ja/releases/" class="navmenu-item">リリース</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="リリースを検索"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">検索</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="言語"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">日</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="言語"> <p class="langmenu-head">言語</p> <a class="langmenu-item" href="/ja/releases/caddy/2.6.0/" hreflang="ja" lang="ja" aria-current="true" data-on="true"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ja/">ホーム</a> <span class="sep">/</span> <a href="/ja/projects/">プロジェクト</a> <span class="sep">/</span> <a href="/ja/releases/caddy/">caddy</a> </nav> <h1 class="detail-title"> <span class="p">caddy</span> v2.6.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/ja/releases/caddy/">プロジェクトのバージョン記録<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">このページは機械翻訳です。内容は必ず英文原文をご確認ください。</span>  <span class="sep" aria-hidden="true"></span> <span class="k">上流</span> <a href="https://github.com/caddyserver/caddy" target="_blank" rel="noopener">caddyserver/caddy<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>14324 言葉 · 36 最小読み取り</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">マイナー</span> <span><span class="k">公開日</span>2022年9月20日</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ja/releases/caddy/2.6.0/">リンクをコピー</button> </div> </header> <div class="article-body">      <section data-strength="strong" class="prose analysis-body"><h1>#キャディv2.6.0
+キャディ 2.6</h1>
+<h2>これは Caddy 2 以来最大のリリースです。
+Caddy 2 は、世界が Web にサービスを提供する方法を変えました。オンライン構成 API、自動 HTTPS、無制限の拡張性、大規模な証明書の自動化、最新のプロトコル、健全なデフォルト、比類のない開発者エクスペリエンスを提供することで、当社は Web サーバーの水準を大胆に引き上げました。
+キャディ 2.6 と一緒に、また同じことをやっています。 Caddy 2.6 は、新しく標準化された HTTP/3 プロトコルをデフォルトですべての構成に対してシームレスに有効にする初の汎用 Web サーバーです。ファイル システムを仮想化したので、どこからでも、どこからでもコンテンツを提供できます。新しいイベント機能を使用すると、カスタム アクションで Caddy の内部を観察および制御できます。 Caddy は、強化された CLI ツールと機能により、開発者にとってこれまで以上に便利です。また、パフォーマンスも大幅に向上し、これまでよりも高速になりました。このリリースはきっと気に入っていただけると思います。
+<strong>更新: UNIX ソケット、<code>encode</code>、および <code>caddy file-server</code> に関連するホットフィックスには <a href="https://github.com/caddyserver/caddy/releases/tag/v2.6.1">v2.6.1</a> を使用してください。</strong>
+<a href="https://youtu.be/iJZqFpY2D14">ライブストリームを見る</a>
+特別な献身</h2>
+<h2>このリリースは、2022 年 9 月 2 日に亡くなった故 Peter Eckersley に捧げられています。Peter は Let's Encrypt の背後にある優秀な頭脳の 1 人です。彼の仕事は何十億人もの人々に利益をもたらしました。私は 2015 年にサンフランシスコの小さなバーで開かれた Let's Encrypt の立ち上げパーティーで Peter に会ったのですが、その時のことは決して忘れていません。彼はその後、<a href="https://jhalderm.com/pub/papers/letsencrypt-ccs19.pdf"><em>Let’s Encrypt: An Automated Certificate Authority to Encrypt the Entire Web</em></a> と呼ばれる研究論文を共同執筆し、Caddy の ACME 統合を大いに支持し、「他の人気のあるサーバー ソフトウェアも Caddy の後に続くことを期待しています。」
+私たちは他のサーバーがそれを行うことを楽しみにしており、ピーターの記憶と彼が可能にした暗号化された Web を通じて生き続けるピーターの業績と影響力に敬意を表したいと考えています。</h2>
+<h2>【スポンサー】(https://github.com/sponsors/mholt)</h2>
+<h2><a href="https://zerossl.com">ZeroSSL</a> は引き続き Caddy のエグゼクティブ スポンサーです。
+この度、<a href="https://stripe.com">ストライプ</a>を企業スポンサーとして(https://twitter.com/caddyserver/status/1559591673511813120)様にお迎えすることとなりました！
+その他の注目すべきスポンサーには、<a href="https://appcove.com/">AppCove</a>、<a href="https://mydukaan.io/">Dukaan</a>、<a href="https://suborbital.dev">Suborbital</a>、<a href="https://tailscale.com">Tailscale</a>、さらに <a href="https://bubble.io/">Bubble</a> と <a href="https://github.com">GitHub</a> が含まれており、どちらも寛大な 1 回限りの寄付を行っています。
+私たちには他にも多くの重要なスポンサーや寄付者がおり、それらも頼りにしています。 <a href="https://github.com/sponsors/mholt">私たちのスポンサー</a> は世界中から集まり、独立した専門家、新興企業、小規模企業が含まれます。そして、彼らは間違いなく最高です。より安全な Web を実現していただきありがとうございます。
+<em>マットからの個人的なメモ: 最近の生活のアップグレードにより、あなたのスポンサーシップで 5 人家族が維持できるようになり、私が引き続きキャディを維持できるようになりました。 2年前なら、家族を養うために別の仕事を探す必要があったので、このようなリスクを冒さなかったと思います。 Caddy プロジェクトを可能にするためにプロフェッショナル コミュニティとして集まっていただき、ありがとうございます!</em>
+継続的なメンテナンス、優先開発、プライベート サポートなどを確保するために、Caddy <a href="https://github.com/sponsors/mholt">スポンサーになる</a> を使用またはその顧客となる企業には、Caddy <a href="https://github.com/sponsors/mholt">スポンサーになる</a> を行うことを強くお勧めします。スポンサーシップのレベルは要件に合わせてカスタマイズできます。
+ハイライト</h2>
+<p>:warning: <strong><em>下部にある非推奨/重大な変更をお見逃しなく。特に、メトリクスを使用する場合は、メトリクスをオンにする必要があります。</em></strong></p>
+<h3>HTTP/3 はこちら (#4707)</h3>
+<p>Caddy は、<a href="https://datatracker.ietf.org/doc/rfc9114/">RFC 9114</a> 準拠の HTTP/3 をデフォルトで有効にするようになりました。 <code>experimental_http3</code> オプションは段階的に廃止されています。別の実験的なオプション <code>allow_h2c</code> が削除され、個々の HTTP バージョン (<code>h1 h2 h2c h3</code>) を新しい <code>protocols</code> 設定で切り替えることができるようになりました。
+HTTP/3 は QUIC トランスポートを利用するため、UDP が必要であることに注意してください。ネットワークまたはファイアウォールの構成で TCP のみが許可されている場合、HTTP/3 接続は失敗し、clients は HTTP/2 にフォールバックする (はずです)。適切に構成された UDP ネットワークを備えたサーバーの場合、HTTP/3 は有効な client に対して「正常に動作」するはずです。
+HTTP/3 client は、Caddy の Alt-Svc ヘッダーを読み取り、UDP 経由で Caddy に接続する方法を知ることで接続できます。このヘッダーはデフォルトで自動的に発行されるようになりました。 Caddy は HTTP/3 用に別の UDP ソケットを開くため、それ以外には既存のサーバーに必要な変更はありません。
+当社の HTTP/3 サーバーは、サーバーに負荷がかかっているときにアドレス検証を要求することで、増幅攻撃とリフレクション攻撃を軽減しようとします。これにより、clients の往復が 1 回追加されますが、必要な場合の防御手段としてのみ行われます。
+このために私たちが依存している <a href="https://github.com/lucas-clemente/quic-go">quic-go</a> ライブラリを構築および保守している @marten-seemann に心から感謝します。 (Go は、HTTP/3 を正式にサポートまたは実装する計画を発表していません。) 実装とベスト プラクティスが実稼働経験を積んで成熟するにつれて、数多くの QUIC および HTTP/3 の改善が行われると予想されます。</p>
+<h3>仮想ファイル システム (#4909)</h3>
+<p>Caddy の <code>file_server</code> モジュールは、<em>virtual</em> ファイル システムをサポートするようになりました。すべてのハードコードされた <code>os.Open()</code>、<code>os.Stat()</code> などの呼び出しを Go の比較的新しい <code>io/fs</code> パッケージに置き換え、そのようなファイル システムの実装用に新しい Caddy モジュール名前空間 <code>caddy.fs</code> を導入しました。
+可能なことの例をいくつか示します。</p>
+<ul>
+<li>S3 または他の BLOB/クラウド ストレージ サービスからコンテンツを提供する</li>
+<li>静的に「感じられる」動的に生成されたコンテンツを提供する</li>
+<li><a href="https://github.com/mholt/caddy-embed">サイトを <code>caddy</code> バイナリに直接埋め込み</a> メモリから提供します</li>
+<li>アーカイブ ファイルからコンテンツを直接提供します (例: <code>.zip</code> または <code>.tar.gz</code>)</li>
+<li>ディスクではなくデータベースからファイルをロードします
+基本的に、ローカル ディスクからファイルを提供する代わりに、Caddy にどこか他の場所から「ファイル」を提供させることができます。デフォルトは引き続きローカル ファイル システムです。
+この機能は Caddy の <code>file_server</code> モジュールだけに限定されないことに注意してください。ローカル ディスクを読み取るモジュールは、代わりに <code>caddy.fs</code> モジュールを使用すると利点が得られる可能性があります。
+私は <code>caddy</code> バイナリ内に <a href="https://github.com/mholt/caddy-embed">サイトを埋め込むことができるモジュール</a> を書きました -- サーバーがどこに行っても、サイトは行きます。
+私たちは、コミュニティが Caddy 用の新しいファイル システム モジュールを実装して公開することを奨励します。 (<a href="https://twitter.com/mholt6/status/1551434889358032897">初期のツイート</a> によると、かなり需要が高いようです。)</li>
+</ul>
+<h3>イベント (#4912 および #4984)</h3>
+<p>当然のことですが、多くの人が他のソフトウェア/サービスで使用される証明書を自動化するために Caddy を好みます。これまで、Caddy がいつ証明書を取得または更新したかを知るための優れた方法はありませんでした (そもそも証明書管理を証明書を使用してソフトウェアに組み込む必要があるという私たちの意見により、延期されました)。証明書の有効期限は_ほとんど_ 予測可能であるため、Cron ジョブは通常、新しい証明書をサービスに再ロードするために機能しますが、最もリクエストの多い機能の 1 つであるイベントを使用するより良い方法が登場しました。
+私たちはイベント一般について長い間考え、「イベントとログの違いは何ですか?」などの質問について話し合いました。 「イベントは同期していますか?」 「自己開始イベントは、コードの前または後に発行されますか (過去形か未来形か)、あるいはその両方ですか? それともどちらも発行されません (非同期)?」 「既存のイベント システムの何が気に入っているのでしょうか?」 「イベント システムが変わってほしいと思うことは何ですか?」
+While we think we have pretty good answers to these questions now, we won't be sure until we gather more production experience.このため、イベントはコアの一部としてではなく、実験的なアプリ モジュールとして実装されます。 (覚えておいてください、Caddy のコアは現在、構成をロードし、ロギング/ストレージをセットアップするだけです。) これは、Caddy のコアがイベントを発行できないことを意味します。[^1] したがって、イベントの実装が変更される可能性があっても、それはわずかで段階的な変更にすぎない可能性があります。そして、できるだけ早くイベントの使用を開始し、<strong>フィードバックをお寄せください</strong>ことをお勧めします。 We think we have the start of a great event system, but we need you to prove it!
+Caddy modules can emit events when interesting things happen. For example, the reverse proxy emits <code>healthy</code> and <code>unhealthy</code> events when backends go up and down. TLS アプリは、証明書の取得の前後、または操作の失敗後に、それぞれ <code>cert_obtaining</code>、<code>cert_obtained</code>、<code>cert_failed</code> を発行します。 and <code>cert_ocsp_revoked</code> after a certificate is discovered to be revoked by OCSP. There are several more events already, with even more to be added later.
+イベントにはデータを関連付けることができます。たとえば、<code>healthy</code>/<code>unhealthy</code> にはホストのアドレスが付いています。 <code>cert_obtained</code> には、ドメイン名、発行者、およびストレージ パスが含まれています。これには、プレースホルダーの config からアクセスできます。 <code>{event.data.identifier}</code>。
+Caddy modules can subscribe to events by specifying the name(s) of events to bind to, and the Caddy module ID(s) or namespace(s) to watch.イベントが発行されると、それを発行したモジュールからプロビジョニング階層まで伝播します。 This means that an event emitted by <code>http.handlers.reverse_proxy</code> will fire for <code>http.handlers</code> and <code>http</code> as well, similar to the DOM in HTML/JavaScript.
+イベント ハンドラーは同期的に呼び出されます。これを選択した理由はいくつかあります。 First, despite how easy Go makes concurrency, there are many subtleties to concurrency in a server. Goroutine は軽量かもしれませんが、その操作は軽量ではない可能性があります。 and if event goroutines are starting more quickly than they are stopping, we either drop events arbitrarily or run out of memory/CPU.また、イベントとログを区別する特質の 1 つは、イベントが発行コードのフローに影響を与える能力、つまりその意味での真の「フック」であると考えています。 Instead of simply observing that something is happening (which is what a log tells you), you can influence its behavior. Maybe you want to run a command before a certificate is obtained to see if it <em>should</em> be obtained. Or maybe you want to change how a TLS handshake is completed on-the-fly.非同期イベント ハンドラーではこれを行うことができません。 For simple behavioral changes, synchronous events can be a powerful and useful tool for customizing your server.
+The new <code>event</code> app lets you easily configure subscriptions and event handlers.イベント処理はモジュール式であるため、コマンドの実行、サービスのリロード、HTTP リクエストの作成など、必要なことを実行するモジュールをプラグインする必要があります。
+この機能は実験的で新しいため、ユーザーがどのように使用するかはまだわかりません。そのため、現在、Caddy にはイベント ハンドラー プラグインが同梱されていません。ただし、長年にわたるフィードバックに基づいて、多くのユーザーが特定のイベントでコマンドを実行したいと考えていることは確信しています (私たちの最も重要な機能リクエストの 1 つは、証明書の更新後にデーモンのリロードをトリガーすることです)。そこで、コマンドを実行できる <a href="https://github.com/mholt/caddy-events-exec"><code>exec</code> イベント ハンドラー プラグイン</a> を実装しました。私たちはこれを Caddy の標準ディストリビューションに含める寸前でしたが、十分な注意を払って、経験から実際の運用ユースケースについて詳しく学ぶまで、今のところは別のプラグインとして保持することにしました。
+イベントを処理する例を次に示します。 JSON で、<code>events</code> アプリを構成します。</p>
+<pre><code class="language-json">{
+	&quot;apps&quot;: {
+		&quot;events&quot;: {
+			&quot;subscriptions&quot;: [
+				{
+					&quot;events&quot;: [&quot;cert_obtained&quot;],
+					&quot;handlers&quot;: [
+						{
+							&quot;handler&quot;: &quot;exec&quot;,
+							&quot;command&quot;: &quot;systemctl&quot;,
+							&quot;args&quot;: [&quot;reload&quot;, &quot;mydaemon&quot;]
+						}
+					]
+				}
+			]
+		}
+	}
+}
+</code></pre>
+<p>または同等の Caddyfile グローバル オプション:</p>
+<pre><code>{
+	events {
+		on cert_obtained exec systemctl reload mydaemon
+	}
+}
+</code></pre>
+<p>それはとても簡単です！イベント ハンドラー モジュールが接続されていることを確認してください。
+<strong>フィードバック、バグの報告、イベントに関連する機能のリクエストをお寄せください。</strong>
+[^1]: インポート サイクルでコンパイルが失敗します。 Caddy コアが Caddy の機能を使用する場合、その機能もコアまたはモジュールによってインポートされていない別のパッケージに含まれている必要があります。</p>
+<h3>よりスマートなパスのマッチングと書き換え (#4948)</h3>
+<p>URI パス <code>/a/b/c</code> は <code>/a/b%2Fc</code> と同じですか? <code>/a/b//c</code>はどうでしょうか？結局のところ、<em>それは状況による。</em> これらの質問が示しているのは、有名な frust 評価の問題であり、現在までほとんど解決されていません。他の製品で調査した既存のソリューションはすべて満足のいくものではありませんでした。</p>
+<ul>
+<li>Nginx (および今までの Caddy) は常に、エスケープされていない/正規化された空間でパス比較を行います。これにより、パターンを二重エンコードしない限り、リテラルのエスケープ シーケンスでルーティングすることが不可能になります。これは仕様に違反します。</li>
+<li>Apache は、エンコードされたスラッシュを含む有効な [^2] HTTP リクエストを完全に拒否します。この動作は、完全に無効にすることも (安全でないパスとして知られるセキュリティ上の問題が発生する)、エンコードされたスラッシュをデコードしないように調整することもできます (ルート パターンと比較する際に曖昧さが生じます)。</li>
+<li>Laravel は、nginx と同様に、常にスラッシュをデコードしますが、そのようなリクエストをルーティングすると、スラッシュを含む <a href="https://github.com/laravel/framework/issues/22125">アプリケーション データがマングルされます</a>。
+URI をデコードし、パス内のスラッシュを折りたたむプロセスは、正規化と呼ばれます。安全で信頼性の高いルーティングを実現するには正規化が必要です (<code>//secret</code> が <code>/secret</code> 用に構成された認証チェックをバイパスしていると想像してください)。同時に、アプリケーション データを保存するために生のパスが必要になる場合もあります (<code>/bands/AC&amp;2fDC</code> では成功するが、正規化された <code>/bands/AC/DC</code> では失敗するルート <code>/bands/:name</code> を想像してください)。それはルーティングだけではありません。 Caddy のようなサーバーはパスを書き換えたり操作したりすることがよくあります。 URI を正規化すると多対 1 マッピングが作成されるため (単一の URI に複数のエンコード形式が存在する)、正規化には本質的に損失が伴います。つまり、元の入力を確実に復元できないため、元の URI または意図した URI を完全に忠実に再構築することはできません。
+オン/オフ ノブが粗い他のソリューションでは、セキュリティとアプリケーションの正確性の両方のバランスをとることができません。どちらかを交換する必要があるようです。問題の核心は、サーバー/フレームワーク/ルーターがパスのどの部分がアプリケーション データでどの部分がパス コンポーネントであるかを認識していないため、単に「安全策」を講じて全体をデコードしていることのようです。
+これに対するキャディの解決策は非常に斬新だと思います。 <strong>私たちの解決策は、パス パターン内のエンコードされた文字と複数のスラッシュを文字通り開発者の意図のヒントとして解釈することです。</strong>
+たとえば、パス マッチャー <code>/a/b/c</code> を作成した場合でも、<code>/a/b/c</code> および <code>/a/b%2Fc</code> と一致します。ただし、パス マッチャーが <code>/a/b%2Fc</code> の場合、Caddy は <code>/a/b%2Fc</code> のみと一致します。これは、新しい「エスケープ ワイルドカード」機能を使用してワイルドカードにも拡張されます。<code>/bands/%*/</code> は <code>/bands/AC%2fDC</code> と一致しますが、<code>/bands/*/</code> は一致しません。これは複数のスラッシュにも機能します。パス マッチャーが <code>//</code> を使用する場合、Caddy はリクエスト パスのその位置に文字通りスラッシュを含むことを要求します。
+プレフィックスとサフィックスの操作のためにこれも実装しました。たとえば、<code>//prefix/foo</code> から <code>//prefix</code> のプレフィックスを削除する場合、以前は完全に正規化された URI を参照するため機能しませんでしたが、現在は機能するようになりました。
+Essentially, we use the configured path pattern as a cue for whether to decode/merge a character or leave it raw when normalizing.
+これは複雑かつ微妙な変更であるため、#4948 の完全な PR と、リンクされている Laravel の問題を必ずお読みください。とても有益です!
+[^2]: 仕様への準拠に基づいたこのような URI の「有効性」には議論の余地があります。 RFC 9110 には、「正規化後に同等の HTTP URI によって個別のリソースを識別すべきではない (SHOULD NOT)」と記載されています。</li>
+</ul>
+<h3>HTTP 103 の初期ヒント (#4882 および #5006)</h3>
+<p>HTTP Early Hints (<a href="https://datatracker.ietf.org/doc/rfc8297/">RFC 8297</a>) は、HTTP/2 サーバー プッシュの実質的な後継です。関連するリンク ヘッダーとともに 103 が発行されると、Web ページは通常よりも速く読み込まれます。 1xx 応答は最終応答の前兆です。 client は、単一のリクエストに対する複数の応答の受信をサポートできなければなりません (最新の client のほぼすべてがサポートします。また、HTTP/2 client を壊すことはほぼ確実にありません)。初期ヒントは、メイン コンテンツの生成 (遅い DB クエリなど) に時間がかかる場合でも、サブリソースの読み込みをすぐに開始できる場合に、ページの読み込みを高速化する優れた方法です。そのような場合、多くの場合、早めにヒントを送信することが有益です。
+Caddy は、103 応答の発信と代理の両方を行うことができます。
+To send early hints from Caddy, simply set the <code>Link</code> headers as the hints, then write the response with a 103 status code:</p>
+<pre><code>route /slow-pages/* {
+	header  +Link &quot;&lt;/style.css&gt;; rel=preload; as=style&quot;
+	header  +Link &quot;&lt;/script.js&gt;; rel=preload; as=script&quot;
+	respond 103
+}
+</code></pre>
+<p>通常の応答とは異なり、HTTP 103 を書き込んだ後、103 は最終応答ではないため、Caddy のミドルウェア チェーンは実行を継続し、次のハンドラー (<code>reverse_proxy</code> など) を呼び出します。複数の 103 を送信できます。
+Caddy のリバース プロキシは HTTP 103 応答もサポートしています。これは、バックエンドが初期のヒントを送信できることを意味し、Caddy は予想どおりそれらを直ちに client にプロキシします。
+ブラウザのサポートはまだ限られており (現時点では Chrome のみが実装しています)、Caddy は Go 1.19 でビルドする必要があることに注意してください (私たちのビルドでは最新の Go バージョンが使用されていますが、現時点では引き続き Go 1.18 をサポートしています)。
+Go と Caddy の両方にこの機能を提供してくれた API プラットフォームの @dunglas に感謝します。</p>
+<h3>Improved command line interface (#4565 and #4994)</h3>
+<p>Caddy は常に Go の標準 <code>flag</code> パッケージを CLI に使用しており、非常に役に立ちました。ただし、<a href="https://github.com/spf13/cobra">Cobra</a> ライブラリの最近の改良により、CLI は大きな依存関係を負うことなく価値のある機能を獲得できるようになりました。
+新しい <code>caddy manpage</code> コマンドはマニュアル ページを生成し、<code>caddy completion</code> コマンドはシェル補完を生成します。どちらも公式 Linux パッケージの一部として自動的にインストールされるため、次の <code>apt upgrade</code> (など) がそれを処理するはずです。さらに、短いオプション (<code>-c</code> など) もサポートされるようになりました。また、コマンドをタイプミスした場合、Caddy が修正を提案します (例: <code>caddy adpt</code> は <code>caddy adapt</code> を提案します)。
+以前は 1 つのハイフン構文 (<code>-config</code>) が受け入れられていましたが、長い形式のフラグでは 2 つのハイフン構文 (例: <code>--config</code>) を使用する必要があることに注意してください。標準ライブラリのフラグ パーサーは <code>-</code> と <code>--</code> を同じように扱いますが、Cobra のフラグ パーサーは扱いません。私たちのオンライン ドキュメントでは常にフラグに <code>--</code> が使用されているため、これが重大な変更であるとは考えていませんが、Go のパーサーの動作に慣れている場合は、この変更について知っておくとよいでしょう。
+これらの機能に貢献してくれた @mohammed90 に感謝します。</p>
+<h3>新しい <code>caddy respond</code> コマンド (#4870)</h3>
+<p>ローカル HTTP サーバーを必要とする rapid 開発の場合、<a href="https://caddyserver.com/docs/command-line#caddy-respond"><code>caddy respond</code> コマンド</a> がまさに必要なものになる可能性があります。1 つ以上のサーバーに対するハードコーディングされた HTTP 応答により、テスト用のカスタム HTTP エンドポイントを簡単に作成できます。
+プレーンな <code>caddy respond</code> コマンドは、ランダムなポートでリッスンし、HTTP 200 で応答します (ポートまたはアドレスは端末に出力されます)。
+<code>caddy respond 401</code> のようなカスタム ステータス コード、<code>caddy respond &quot;Hello world!&quot;</code> のようなカスタム本文、またはその両方を設定できます: <code>caddy respond --status 401 &quot;Hello world!&quot;</code>
+または、メンテナンス ページを提供するなど、応答本文をパイプインすることもできます。</p>
+<pre><code class="language-bash">$ cat maintenance.html | caddy respond --status 503 --header &quot;Content-Type: text/html; charset=utf-8&quot;
+</code></pre>
+<p>複数のサーバーを一度に起動し、基本的なテンプレート機能を使用して、各サーバーを異なる応答で構成することもできます。</p>
+<pre><code class="language-bash">$ echo &quot;I'm server {{.N}} on port {{.Port}}&quot; | caddy respond --listen :2000-2004
+
+Server address: [::]:2000
+Server address: [::]:2001
+Server address: [::]:2002
+Server address: [::]:2003
+Server address: [::]:2004
+
+$ curl 127.0.0.1:2002
+I'm server 2 on port 2002
+</code></pre>
+<p><code>--access-log</code> フラグを使用してアクセス ログを有効にすると、HTTP clients をより簡単にデバッグできます。 <code>--header</code> フラグはカスタム HTTP ヘッダーを設定するために複数回使用でき、<code>--debug</code> はより詳細なログを記録するためにデバッグ モードを有効にします。この機能が役立つことを願っています。</p>
+<h3>複数の動的アップストリーム ソース (5fb5b81)</h3>
+<p>Caddy 2.5(.1) では、動的アップストリームを導入しました。これにより、リクエスト中にオンザフライでバックエンドのリストを取得するように <code>reverse_proxy</code> を構成できるようになります。この非常に人気のある機能の開発は、Stripe のスポンサーによって行われました。Stripe を企業スポンサーとして歓迎できることを嬉しく思います。 Stripe は内部システムに Caddy を頻繁に使用しており、冗長性を高めるために、プライマリ クラスタがダウンした場合にセカンダリ アップストリームにフェイルオーバーできる必要があります。
+ここで、新しい <code>multi</code> 動的アップストリーム モジュールが登場します。これで、たとえば、集計結果に対して 2 つの SRV ルックアップを構成できるようになります。</p>
+<pre><code class="language-json">{
+	&quot;handler&quot;: &quot;reverse_proxy&quot;,
+	&quot;dynamic_upstreams&quot;: {
+		&quot;source&quot;: &quot;multi&quot;,
+		&quot;sources&quot;: [
+			{
+				&quot;source&quot;: &quot;srv&quot;,
+				&quot;name&quot;: &quot;primary&quot;
+			},
+			{
+				&quot;source&quot;: &quot;srv&quot;,
+				&quot;name&quot;: &quot;secondary&quot;
+			}
+		]
+	}
+}
+</code></pre>
+<p>これにより、セカンダリ SRV ルックアップから返されたバックエンドがプライマリ SRV ルックアップの結果に追加されます (順序は保持されます)。フェイルオーバーを実装するには、最初に使用可能なアップストリームを選択する <code>first</code> 負荷分散ポリシーを使用するだけです。</p>
+<h3>設定可能なシャットダウン遅延 (#4906)</h3>
+<p><code>shutdown_delay</code> オプションを使用して、シャットダウンを後でスケジュールできるようになりました。これは、このサーバーが間もなく終了することをヘルスチェッカーに事前に通知するのに役立ちます。シャットダウンの遅延は、新しい接続が受け入れられなくなり、既存の接続が正常に閉じられる猶予期間の「前」に発生します。シャットダウンの遅延中、サーバーは 2 つのプレースホルダーの値を除いて通常どおり動作します。遅延中:</p>
+<ul>
+<li><code>{http.shutting_down}</code> プレースホルダーは <code>true</code> と同じです。</li>
+<li><code>{http.time_until_shutdown}</code> は、サーバーが閉じるまでの残り時間を返します。
+これにより、ヘルス チェック エンドポイントは間もなくダウンすることを通知できるため、このインスタンスをローテーションから外したり、その間に代替インスタンスをスピンアップしたりできます。たとえば:</li>
+</ul>
+<pre><code>{
+	shutdown_delay 10s
+}
+
+example.com {
+	handle /health-check {
+		@goingDown `{http.shutting_down}`
+		respond @goingDown &quot;Bye-bye in {http.time_until_shutdown}&quot; 503
+		respond 200
+	}
+}
+</code></pre>
+<p>ちなみに、<code>@goingDown</code> の名前付きマッチャーの構文は、2.6 で新しくなりました。名前付きマッチャーが CEL 式文字列のみで構成される場合、マッチャーのタイプは省略できます。つまり、上に表示されているものは <code>@goingDown expression &quot;{http.shutting_down} == true&quot;</code> と同等です。
+(シャットダウンは、ロードする新しい構成がない場合、または新しい構成に現在のサーバーと同じアドレスに構成されたサーバーがない場合の構成のアンロードとして定義されます。つまり、サーバーのシャットダウンは、特定の HTTP ソケットが閉じられることを意味します。)
+猶予期間について言えば、サーバーの猶予期間を待機している間に構成変更がブロックされなくなりました。これは、構成のリロードがより速く、より応答性が高いことを意味します。ただし、猶予期間の長さに応じて、古いサーバーのシャットダウンが完全に完了する前に reload コマンドまたは config API リクエストが返される可能性があることに注意してください。</p>
+<h3>より高速な FastCGI トランスポート (#4978)</h3>
+<p>PHP アプリの皆さん、喜んでください! Caddy と php-fpm 間の往復が大幅に高速になりました。 @WeidiDeng による貢献のおかげで、FastCGI トランスポートがより効率的に書き直されました。
+これは、Caddy のコード ベースの中で最も古く、最もユニークなコードの一部です。 2019 年に Caddy が v2 用に書き直されたとき、FastCGI トランスポートを除いて、すべてが書き換えまたはリファクタリングされました。 2014 年に初めて実装[^3]されて以来、コードのこの部分が改善されるのはこれが初めてです。
+テスト中のプロファイリングでは、割り当てが大幅に減少したため、新しいコードが GC で費やす CPU 時間が 86% 削減されていることがわかりました (<code>gcDrain</code>)。これは主にバッファーのプーリングが原因であり、実装するには簡単ではないリファクタリングが必要でした。
+<img src="https://user-images.githubusercontent.com/1128849/188224782-572c877d-42ea-4241-927f-346000512a75.png" alt="CPUプロファイル" />
+<code>php_info()</code> を使用した非常に大まかなベンチマークでは、1 秒あたりのリクエスト数が 25% 増加しました。書き換え前は、<code>fastcgi_keep_conn off</code> であっても、Caddy のパフォーマンスはほとんど常に nginx より悪かったです。私たちの新しいコードは nginx と競合するパフォーマンスを示し、一部のテストでは Caddy が <code>fastcgi_keep_conn on</code> で nginx を上回るパフォーマンスを示しました。また、新しいトランスポートにはまだ接続プーリング/再利用を実装していません。
+すべての設定が異なるため、実際の結果は異なります。ただし、一般的には、ビジーなサーバーの方が PHP をより速く処理することが期待できます。
+[^3]: 当時、私は FastCGI client の書き方を知りませんでした (今でも怖くて自分ではあまりできません)。 Go の標準ライブラリは、Web サーバー (client) ではなく、レスポンダーの役割のみを実装します。幸いなことに、Go std lib の <code>fcgi</code> パッケージを変更する <a href="https://code.google.com/archive/p/go-fastcgi-client/">2012 年に書かれた Google Code 上のランダム リポジトリ</a> からフォークされた <a href="http://bitbucket.org/PinIdea/fcgi_client">BitBucket 上のランダム リポジトリ</a> がありました。かなり荒削りではありましたが、少し工夫することで、必要なことを実現することができました。著作権には Junqing Tan という名前が含まれており、現在でもソース コードにこの名前が残っています。</p>
+<h3>高速なファイルサーバー (#5022)</h3>
+<p>@flga によって提供されたパッチでは、バッファ間のコピーを削減し、場合によっては <a href="https://man7.org/linux/man-pages/man2/sendfile.2.html"><code>sendfile(2)</code></a> を使用して完全に削除しました。これにより、パフォーマンスが 25 ～ 50% 向上することが示されています。これは自動的に行われるため、メリットを得るために設定は必要ありません。 <a href="https://blog.tjll.net/reverse-proxy-hot-dog-eating-contest-caddy-vs-nginx/">一部のテスト</a> では、Caddy の新しいデフォルトは、最適化された nginx よりもさらに高速です。
+プレーンテキスト HTTP ソケット経由で提供される 512 バイトを超える静的ファイルは、Linux カーネルによって直接提供されるようになりました。これは、ファイルをユーザー空間にコピーするよりもはるかに高速です。
+静的ファイルも HTTPS 経由で高速になります。 sendfile (TLS では [^4] 使用できません) に加えて、<code>io.ReaderFrom</code> インターフェイスを利用して既存のバッファを再利用し、ユーザー空間内のコピーをさらに削減します。私たちのテストでは、これにより TLS 上でもパフォーマンスが大幅に向上することが示されています。
+[^4]: これは kTLS で可能ですが、<a href="https://github.com/golang/go/issues/44506">Go 標準ライブラリはサポートしていません</a> し、@FiloSottile は <a href="https://github.com/FiloSottile/go/commit/dbed9972d9947eb0001e9f5b639e0df05acec8bd">スパイク コード</a> で成功しましたが、それを機能させるのは <a href="https://words.filippo.io/playing-with-kernel-tls-in-linux-4-13-and-go/">少し面倒</a> です。</p>
+<h3>署名付きリリースアセット</h3></section>  <p class="upstream-link"> <a href="https://github.com/caddyserver/caddy/releases/tag/v2.6.0" target="_blank" rel="noopener"> 変更リスト · GitHub で見る <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> 出典 · レビュー済み </h2>  </div> <dl class="trust-source-dl"> <div> <dt>上流</dt> <dd><a href="https://github.com/caddyserver/caddy" target="_blank" rel="noopener">caddyserver/caddy<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>変更リスト</dt> <dd><a href="https://github.com/caddyserver/caddy/releases/tag/v2.6.0" target="_blank" rel="noopener">GitHub で見る<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>出典</dt> <dd>上流</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/caddy/2.6.1/"> <span class="k">← 次へ</span> <span class="t">v2.6.1</span> </a> <a href="/releases/caddy/2.5.2/"> <span class="k">前へ →</span> <span class="t">v2.5.2</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">出典</div> <ul class="rail-list"> <li> <a href="https://github.com/caddyserver/caddy/releases/tag/v2.6.0" target="_blank" rel="noopener"> <span>GitHub で見る</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/caddyserver/caddy" target="_blank" rel="noopener"> <span>caddyserver/caddy</span> <span class="d" aria-hidden="true">↗</span> </a> </li>   </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">バージョン履歴</summary> <ul class="rail-list"> <li> <a href="/releases/caddy/2.11.9/"> <span class="v">v2.11.9</span> <span class="d">26-11-05</span> </a> </li><li> <a href="/releases/caddy/2.11.8/"> <span class="v">v2.11.8</span> <span class="d">26-11-04</span> </a> </li><li> <a href="/releases/caddy/2.11.7/"> <span class="v">v2.11.7</span> <span class="d">26-10-03</span> </a> </li><li> <a href="/releases/caddy/2.11.6/"> <span class="v">v2.11.6</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/caddy/2.11.4/"> <span class="v">v2.11.4</span> <span class="d">26-06-03</span> </a> </li><li> <a href="/releases/caddy/2.11.3/"> <span class="v">v2.11.3</span> <span class="d">26-05-12</span> </a> </li><li> <a href="/releases/caddy/2.11.2/"> <span class="v">v2.11.2</span> <span class="d">26-03-06</span> </a> </li><li> <a href="/releases/caddy/2.11.1/"> <span class="v">v2.11.1</span> <span class="d">26-02-23</span> </a> </li> </ul> <a href="/ja/releases/caddy/" class="mono rail-all"> すべての 33 件を見る →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ja/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>オープンソースのリリース インテリジェンスが毎日公開されます。</p> </div> <div class="footer-col"> <h3>追跡</h3> <ul> <li><a href="/ja/releases/">リリース</a></li> <li><a href="/ja/projects/">プロジェクト</a></li> <li><a href="/ja/releases.xml">RSS フィード</a></li> </ul> </div> <div class="footer-col"> <h3>アーカイブ</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">中文アーカイブ</a></li>   </ul> </div> <div class="footer-col"> <h3>情報</h3> <ul> <li><a href="/privacy/">プライバシーポリシー</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release note は上流プロジェクトに属します。</span> <a href="/privacy/">プライバシーポリシー</a> <span>静的サイト・Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="リリースを検索"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="リリース、プロジェクト、バージョンを検索…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

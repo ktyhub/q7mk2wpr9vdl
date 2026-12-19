@@ -1,0 +1,302 @@
+<!DOCTYPE html><html lang="de" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>vault v2.1.0 Security fix — STAGS NextStack</title><meta name="description" content="core: Update go.etcd.io/etcd/client/pkg/v3 to v3.7.1 to fix security vulnerability GO-2026-6107."><meta name="keywords" content="Open-Source-release notes, Release-Tracker, changelog-Aggregator, Breaking Changes, Deprecation-Tracker, Kafka-Releases, Spring Boot-Releases, Kubernetes-Releases"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/de/releases/vault/2.1.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/de/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="vault v2.1.0 Security fix — STAGS NextStack"><meta property="og:description" content="core: Update go.etcd.io/etcd/client/pkg/v3 to v3.7.1 to fix security vulnerability GO-2026-6107."><meta property="og:url" content="https://www.stags.cn/de/releases/vault/2.1.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="de_DE"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"de","description":"STAGS indexiert Release Notes aus Infrastruktur- und KI-Projekten – Breaking Changes, Deprecations und Migrationen – in einem englischsprachigen Feed.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/de/releases/vault/2.1.0/#article","headline":"vault v2.1.0 Security fix","datePublished":"2026-09-01","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/hashicorp/vault"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">Zum Inhalt springen</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/de/" class="brand" aria-label="STAGS NextStack — Release-Informationen für Open Source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/de/projects/">Projekte</a><a href="/de/releases/">Releases</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/de/projects/" class="navmenu-item">Projekte</a><a href="/de/releases/" class="navmenu-item">Releases</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Releases durchsuchen"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Suche</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Sprache"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">DE</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Sprache"> <p class="langmenu-head">Sprache</p> <a class="langmenu-item" href="/de/releases/vault/2.1.0/" hreflang="de" lang="de" aria-current="true" data-on="true"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/zh/release_note/vault/vault_v2.1.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/de/">Startseite</a> <span class="sep">/</span> <a href="/de/projects/">Projekte</a> <span class="sep">/</span> <a href="/de/releases/vault/">vault</a> </nav> <h1 class="detail-title"> <span class="p">vault</span> v2.1.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/de/releases/vault/">Project release records<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">Diese Seite ist maschinell übersetzt. Maßgeblich ist der englische Originaltext.</span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/hashicorp/vault" target="_blank" rel="noopener">hashicorp/vault<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>1115 Worte · 6 Min. gelesen</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">Minor</span> <span><span class="k">Veröffentlicht</span>1. Sept. 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/de/releases/vault/2.1.0/">Link kopieren</button> </div> </header> <div class="article-body">    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Architektur ändern</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：vault v2.1.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">vault v2.1.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI commands</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Agent Reg</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No Agentic Sec</text>
+<text x="257.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New Agent Regi</text>
+<rect x="285.8" y="54" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="359.6" cy="70" r="5" fill="var(--accent)"/>
+<text x="299.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Secrets e</text>
+<text x="299.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Simple confirm</text>
+<text x="361.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="299.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Type-to-confir</text>
+<rect x="389.6" y="54" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="403.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Snowflake</text>
+<text x="403.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">RSA Private Ke</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="403.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">RSA Private Ke</text>
+<rect x="493.3" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vault ope</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">migrate -start</text>
+<text x="569.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Both commands </text>
+<rect x="597.1" y="54" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="670.9" cy="70" r="5" fill="var(--accent)"/>
+<text x="611.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Licensing</text>
+<text x="611.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Previous clien</text>
+<text x="672.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="611.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Agentic IAM te</text>
+<rect x="700.9" y="54" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--accent)"/>
+<text x="714.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">UI depend</text>
+<text x="714.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">dompurify 3.4.</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="714.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">dompurify 3.4.</text>
+<rect x="804.7" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">PKI certi</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No PKCS#12/JKS</text>
+<text x="880.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">PKCS#12 (PFX) </text>
+<rect x="908.4" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="982.2" cy="70" r="5" fill="var(--live)"/>
+<text x="922.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Plugin CL</text>
+<text x="922.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Versioned-only</text>
+<text x="984.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="922.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Auto-selects s</text>
+<rect x="1012.2" y="54" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="1026.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">sys/wrapp</text>
+<text x="1026.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Honor caller-r</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="1026.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Enforces uuid-</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OAuth Res</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">issuer_id and </text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Fields immutab</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Agent / p</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">go.uber.org/at</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Uses stdlib sy</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">proxy/cac</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">GET ?list=true</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">List requests </text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">api lease</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">HTTP Age heade</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Age header acc</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="202" r="5" fill="var(--live)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">default-a</text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Legacy default</text>
+<text x="932.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fixed</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">sdk/rotat</text>
+<text x="974.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">rotation_perio</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="974.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Mutual exclusi</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="236.9" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Transit e</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No SLH-DSA PQC</text>
+<text x="238.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">SLH-DSA suppor</text>
+<rect x="266.9" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="321.8" cy="334" r="5" fill="var(--live)"/>
+<text x="280.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">PKI exter</text>
+<text x="280.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Manual DNS-01 </text>
+<text x="323.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="280.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Automatic fulf</text>
+<rect x="351.8" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="406.7" cy="334" r="5" fill="var(--live)"/>
+<text x="365.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">auth/toke</text>
+<text x="365.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No cross-names</text>
+<text x="408.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="365.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Global denylis</text>
+<rect x="436.7" y="318" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="491.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="450.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core/seal</text>
+<text x="450.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Oracle Cloud l</text>
+<text x="493.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="450.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Updated librar</text>
+<rect x="521.6" y="318" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="576.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="535.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">secrets/o</text>
+<text x="535.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Previous plugi</text>
+<text x="578.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="535.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">v0.18.4+ent</text>
+<rect x="606.5" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="661.5" cy="334" r="5" fill="var(--live)"/>
+<text x="620.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core/logi</text>
+<text x="620.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Malformed logi</text>
+<text x="663.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="620.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Returns error </text>
+<rect x="691.5" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="746.4" cy="334" r="5" fill="var(--live)"/>
+<text x="705.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">identity </text>
+<text x="705.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Failed with mo</text>
+<text x="748.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="705.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fixed for name</text>
+<rect x="776.4" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="831.3" cy="334" r="5" fill="var(--live)"/>
+<text x="790.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">cubbyhole</text>
+<text x="790.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Writes failed </text>
+<text x="833.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="790.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fixed</text>
+<rect x="861.3" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="916.2" cy="334" r="5" fill="var(--live)"/>
+<text x="875.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">agent-reg</text>
+<text x="875.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">'deny' in ceil</text>
+<text x="918.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="875.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Restriction re</text>
+<rect x="946.2" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1001.1" cy="334" r="5" fill="var(--live)"/>
+<text x="960.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">secret/pk</text>
+<text x="960.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Concurrent ord</text>
+<text x="1003.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="960.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Race condition</text>
+<rect x="1031.1" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--live)"/>
+<text x="1045.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core seal</text>
+<text x="1045.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Data race/pani</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1045.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Both panics fi</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Dependencies</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Go toolch</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Older Go versi</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Go 1.26.7</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">go.etcd.i</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Vulnerable ver</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">v3.7.1 (fixes </text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--live)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">software.</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Vulnerable ver</text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">v0.7.2 (fixes </text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">oauth-res</text>
+<text x="896.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">issuer_id/uniq</text>
+<text x="1088.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="896.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Immutable afte</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A substantial 2.1.0 release adding Agentic IAM (Agent Registry UI), PKI DNS-01 automation and PKCS#12/JKS support, with two security dependency fixes and numerous core/auth/identity bug fixes; operators should note OAuth Resource Server profile immutability requiring delete-and-recreate.</text>
+</svg></div> <figcaption>Gezeichnet von STAGS Research</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>Tresor v2.1.0</h1>
+<h2>2.1.0</h2>
+<h3>01. September 2026</h3>
+<p>SICHERHEIT:</p>
+<ul>
+<li>Kern: Aktualisieren Sie go.etcd.io/etcd/client/pkg/v3 auf v3.7.1, um die Sicherheitslücke GO-2026-6107 zu schließen.</li>
+<li>Kern: Aktualisieren Sie software.sslmate.com/src/go-pkcs12 auf v0.7.2, um die Sicherheitslücke GO-2026-5052 zu schließen.
+ÄNDERUNGEN:</li>
+<li>Lizenz: Fügen Sie Agentic IAM-Bedingungen zum client-Lizenzmodell hinzu und aktualisieren Sie die Bedingungen für das Vault-Plattform-Lizenzmodell.</li>
+<li>Kern: Bump Go-Version auf 1.26.7.</li>
+<li>oauth-resource-server (Enterprise): Verhindern Sie, dass die Issuer-ID nach der Erstellung des OAuth-Ressourcenserver-Profils geändert wird. Betreiber müssen Profile löschen und neu erstellen, um die Issuer_ID zu ändern.</li>
+<li>oauth-resource-server (Enterprise): Verhindert, dass unique_id_claim nach der Erstellung des OAuth-Ressourcenserver-Profils mutiert wird. Betreiber müssen Profile löschen und neu erstellen, um den unique_id_claim zu ändern.</li>
+<li>oauth-resource-server (Enterprise): Die OAuth-Ressourcenserver-Funktion erfordert keine Aktivierung mehr über den <code>sys/activation-flags/oauth-resource-server/activate</code>-Endpunkt.</li>
+<li>oauth-resource-server (Unternehmen): Aktualisieren Sie die Konfiguration des OAuth-Ressourcenservers, um benutzerdefinierte Anspruchsoptionen für die eindeutige Kennung und den Akteur des Tokens einzuschließen.</li>
+<li>Secrets/openldap (Enterprise): Plugin auf <a href="https://github.com/hashicorp/vault-plugin-secrets-openldap/releases/tag/v0.18.4+ent">v0.18.4+ent</a> aktualisieren
+EIGENSCHAFTEN:</li>
+<li><strong>Benutzeroberfläche der Agentenregistrierung (Unternehmen)</strong>: Fügt der primären Navigation einen neuen Abschnitt „Agentensicherheit“ mit einer Agentenregistrierungsseite hinzu, auf der Bediener registrierte KI-Agenten, ihre zugehörigen Vault-Entitäten und Aliase, zugewiesenen Richtlinien und den Betriebsstatus anzeigen, suchen und verwalten können.</li>
+<li><strong>Automatische DNS-01-Herausforderungserfüllung für externe PKI-CA</strong>: Integrieren Sie die folgenden DNS-Anbieter für die automatische DNS-01-Herausforderungserfüllung: AWS Route53, Azure DNS, Google Cloud DNS und BIND sowie andere RFC2136-kompatible Server.</li>
+<li><strong>PKI PKCS#12- und JKS-Unterstützung</strong>: Fügt Unterstützung für PKCS#12- (PFX) und Java Keytool- (JKS) Zertifikatpakete für relevante PKI-Endpunkte hinzu. Bundles werden als Base64-codierte, passwortgeschützte Dateien zurückgegeben.</li>
+<li><strong>SLH-DSA-Unterstützung für hybrides Signieren/Verifizieren in der Transit-Engine (Unternehmen)</strong>: Unterstützung für SLH-DSA als PQC-Komponente für Hybrid-Signieren/Verifizieren-Vorgänge hinzufügen. Dies ist sowohl mit ECDSA (p-256, P-384, P-521) als auch mit Ed25519 kompatibel.</li>
+<li>Secrets/pki-external-ca (Enterprise): Unterstützung für die Handhabung von DNS-01-Herausforderungen für Azure, AWS, GCP und rfc2136 DNS hinzugefügt.
+VERBESSERUNGEN:</li>
+<li>agent-registry (enterprise): Die Einschränkung, die die Verwendung von „deny“ in Obergrenzenrichtlinien untersagte, was zu Anforderungsfehlern führte, wurde entfernt.</li>
+<li>agent/pkiexternalca: Ersetzen Sie go.uber.org/atomic durch sync/atomic (stdlib) für atomare boolesche Operationen im pkiexternalca-Paket.</li>
+<li>Auth/Token: Fügen Sie eine globale Sperrliste zum Widerrufen von OAuth-JWTs hinzu, um die Autorisierung bestimmter Token über alle Namespaces hinweg zu verhindern.</li>
+<li>core/seal (enterprise): Aktualisieren Sie die Oracle Cloud-Bibliothek, um die Seal-Integration mit neueren Regionen zu ermöglichen.</li>
+<li>ui: Erhöhen Sie <code>dompurify</code> von <code>3.4.6</code> auf <code>3.4.13</code>.</li>
+<li>ui: Bump-Shell-Zitat von 1.8.4 zu 1.9.0.</li>
+<li>ui: Offenlegung des RSA-Privatschlüsselfelds in der Benutzeroberfläche beim Generieren von Anmeldeinformationen mit der Snowflake-Datenbankgeheimnis-Engine. Bisher wurde dieses Feld nur im cli angezeigt.</li>
+<li>ui: Das Modal zur Bestätigung des Löschens der Secrets-Engine erfordert jetzt die Eingabe von <code>delete-engine</code> zur Bestätigung. Es werden der Name der Engine, die Anzahl der Secrets (nur KV-Engines) und eine Liste dessen angezeigt, was dauerhaft gelöscht wird. ConfirmModal wurde jetzt aktualisiert und enthält nun einen optionalen Bestätigungstyp.
+FEHLERBEHEBUNGEN:</li>
+<li>agent/pki-external-ca: Korrektur der CA-Kettenextraktion aus Vault PKI API-Antworten, bei denen das Feld <code>ca_chain</code> in Vorlagen aufgrund einer falschen Typbehandlung von Array-Antworten immer leer war</li>
+<li>api: Berücksichtigen Sie den HTTP-Age-Header bei der Berechnung der verbleibenden Lebensdauer eines Leases, sodass über einen Caching-Proxy wie Vault Agent gelesene oder erneuerte Leases erneuert werden, bevor sie ablaufen.</li>
+<li>Kern (Unternehmen): Behebung eines Datenwettlaufs und möglicher Panik beim Versiegeln/Entsiegeln</li>
+<li>Kern (Unternehmen): Behebung der Panik in <code>collectOperatorImportMetrics</code>, wenn <code>router.Route</code> beim Lesen von KVv2-Metadaten auf sekundären Leistungsknoten eine Null-Antwort ohne Fehler zurückgibt. Dieser Zustand tritt während der WAL-Stream-Teilsynchronisierungsphase eines ersten Joins auf.</li>
+<li>core/login: Panik bei fehlerhaften Anmeldeanfragen behoben. Vault gibt jetzt einen Fehler für fehlerhafte Anmeldenutzdaten zurück, anstatt die client-Verbindung zu trennen (kein Datenverlust).</li>
+<li>core/metrics: Es wurde ein Fehler behoben, bei dem log_format = „json“ keine Auswirkung auf Telemetriesenkenfehler von statsd- und statsite-Backends hatte.</li>
+<li>core/wrapping: sys/wrapping/wrap erzwingt jetzt Wrapping-Token im UUID-Format und ignoriert jedes vom Aufrufer angeforderte Wrap-Format.</li>
+<li>Kern: <code>vault operator migrate -start</code>-Befehl bei der Migration zum integrierten Raft-Speicher behoben.</li>
+<li>core: vault kv put/get funktioniert jetzt mit externen OAuth-Tokens.</li>
+<li>cubbyhole: Cubbyhole-Schreibvorgänge für JWT-Tokens in Nicht-Root-Namespaces wurden behoben</li>
+<li>Standardauthentifizierung: Behebung eines Problems mit älteren Standardauthentifizierungskonfigurationen, das im Rahmen eines Upgrades auf eine neuere Version von Vault fehlerhaft war.</li>
+<li>Identität: Es wurde behoben, dass die Erstellung eines Entitätsalias mit der Fehlermeldung „Mount-Accessor-Namespace stimmt nicht mit Anforderungs-Namespace überein“ fehlschlug, wenn ein synthetischer Mount-Accessor in einem Namespace-Kontext verwendet wurde</li>
+<li>oauth-resource-server (Enterprise): Behebung eines Problems, bei dem <code>optional_authorization_details</code> für delegierte (OBO) Workflows fälschlicherweise ignoriert wurde, wenn der Betreff keine Agentenregistrierung hatte, was dazu führte, dass RAR in diesen Anfragen nicht obligatorisch war.</li>
+<li>Plugins: Beim Lesen eines nur versionierten Plugins ohne Angabe von <code>-version</code> wird es jetzt automatisch ausgewählt, wenn nur eine Version vorhanden ist, oder es wird ein Fehler mit der Auflistung der verfügbaren Versionen anstelle einer stillen 404 zurückgegeben.</li>
+<li>Proxy/Cache (Unternehmen): Es wurde ein Fehler im statischen geheimen Cache behoben, bei dem <code>GET</code>-Anfragen mit <code>?list=true</code> fälschlicherweise zwischengespeichert und veraltet bereitgestellt wurden.</li>
+<li>sdk/Rotation: Nachfolgende Aufrufe ermöglichen nicht mehr die gleichzeitige Festlegung der Felder <code>rotation_period</code> und <code>rotation_schedule</code>. Der SDK leert nun explizit das Gegenfeld, um einen gegenseitigen Ausschluss zu gewährleisten.</li>
+<li>Secret/PKI: Behebung der ACME-Bestellungsfinalisierungs-Race-Bedingung, bei der gleichzeitige Anfragen dazu führen konnten, dass Zertifikate doppelt ausgestellt und eines aus der auftragsbezogenen Nachverfolgung verwaist wurden</li>
+<li>Secret/PKI: Verhindert, dass die Schlüsselumbenennung einen Namen akzeptiert, der bereits von einem anderen Schlüssel gehalten wird.</li>
+<li>Geheimnisse/Datenbank: Bereinigen Sie den vom Anrufer gesteuerten DisplayName, bevor er in generierten Benutzernamen verwendet wird, um SQL-Injection über Benutzernamenvorlagen zu verhindern. Fügt eine Konfigurationswarnung hinzu, wenn ein username_template ohne eine Truncate-Funktion auf DisplayName verweist.</li>
+<li>Secrets/LDAP: Durch die manuelle Rotation eines statischen Rollenkennworts wird die Rotations-TTL noch einmal neu gestartet, was dem Verhalten vor v2.0.0 entspricht</li>
+<li>Secrets/Nomad: Behebung der Verbindungserschöpfung bei hoher Parallelität durch Einführung eines gemeinsam genutzten, gepoolten HTTP client mit einer Verbindungsobergrenze pro Host. Zuvor wurde für jede Anmeldeinformationsanforderung eine neue TCP-Verbindung geöffnet, was dazu führte, dass Nomad den HTTP-Fehler 429 „zu viele gleichzeitige Verbindungen“ zurückgab, wenn mehr als 100 Leases gleichzeitig generiert wurden.</li>
+<li>serviceregistration/consul: Es wurde ein Problem behoben, bei dem sich Vault dauerhaft aus dem Consul-Dienstkatalog abmeldete, wenn ein SIGHUP/Reload-Signal gesendet wurde und die Konfiguration Consul als Speicher-Backend ohne eine explizite <code>service_registration</code>-Strophe verwendete.</li>
+<li>ui/secrets/pki: Problem behoben, bei dem die Seite mit der Emittentenliste nicht geladen werden konnte, wenn die Anzahl der Emittenten 10 übersteigt</li>
+<li>ui: 403-Fehler bei der Authentifizierungsmethode behoben. Konfigurieren Sie die Seite für Richtlinien, die das Lesen auf sys/auth*, aber nicht auf sys/auth/* gewähren.</li>
+<li>ui: Behebung, dass die Kubernetes-Authentifizierungsmethode <code>token_reviewer_jwt</code> nicht speichert – der falsche OpenAPI-Schemaschlüssel (<code>KubernetesConfigureRequest</code>) wurde anstelle von <code>KubernetesConfigureAuthRequest</code> verwendet, was dazu führte, dass das JWT-Feld im Formular und in der API-Nutzlast beim Speichern weggelassen wurde.</li>
+<li>ui: Korrigieren Sie das Rand-clipping in Dashboard-Widget-Tabellen durch Anwenden eines überlaufversteckten Stils.</li>
+<li>ui: Fehler bei der offenen Umleitung in der Route des OIDC-Anbieters behoben.</li>
+<li>ui: Das Flyout des Richtliniengenerators, das Speichern ablehnt, wenn keine Funktionen für eine Regel ausgewählt sind, wurde behoben.</li>
+<li>ui: Fügen Sie die Eigenschaft „totalItems“ hinzu, um die Paginierung gefilterter Listen zu korrigieren, die eine falsche Gesamtseitenzahl anzeigt</li>
+<li>ui: Falsches „Kein Zugriff“-Banner beim Navigieren zur Vault-Benutzeroberfläche mit <code>?namespace=root</code> in der URL behoben</li>
+</ul></section>  <p class="upstream-link"> <a href="https://github.com/hashicorp/vault/releases/tag/v2.1.0" target="_blank" rel="noopener"> Änderungsliste · Original auf GitHub <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> Quelle · Bewertet </h2>  </div> <dl class="trust-source-dl"> <div> <dt>Upstream</dt> <dd><a href="https://github.com/hashicorp/vault" target="_blank" rel="noopener">hashicorp/vault<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>Änderungsliste</dt> <dd><a href="https://github.com/hashicorp/vault/releases/tag/v2.1.0" target="_blank" rel="noopener">Original auf GitHub<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>Quelle</dt> <dd>Upstream</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/vault/2.1.1/"> <span class="k">← Weiter</span> <span class="t">v2.1.1</span> </a> <a href="/releases/vault/2.0.4/"> <span class="k">Zurück →</span> <span class="t">v2.0.4</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">Quelle</div> <ul class="rail-list"> <li> <a href="https://github.com/hashicorp/vault/releases/tag/v2.1.0" target="_blank" rel="noopener"> <span>Original auf GitHub</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/hashicorp/vault" target="_blank" rel="noopener"> <span>hashicorp/vault</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/vault/vault_v2.1.0/" hreflang="zh-Hans"> <span>Chinesische Übersetzung</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Versionsverlauf</summary> <ul class="rail-list"> <li> <a href="/releases/vault/2.2.2/"> <span class="v">v2.2.2</span> <span class="d">26-11-12</span> </a> </li><li> <a href="/releases/vault/2.2.1/"> <span class="v">v2.2.1</span> <span class="d">26-10-22</span> </a> </li><li> <a href="/releases/vault/2.2.0/"> <span class="v">v2.2.0</span> <span class="d">26-10-15</span> </a> </li><li> <a href="/releases/vault/2.1.2/"> <span class="v">v2.1.2</span> <span class="d">26-10-07</span> </a> </li><li> <a href="/releases/vault/2.1.1/"> <span class="v">v2.1.1</span> <span class="d">26-09-16</span> </a> </li><li> <a href="/releases/vault/2.1.0/" aria-current="true"> <span class="v">v2.1.0</span> <span class="d">26-09-01</span> </a> </li><li> <a href="/releases/vault/2.0.4/"> <span class="v">v2.0.4</span> <span class="d">26-08-04</span> </a> </li><li> <a href="/releases/vault/2.0.3/"> <span class="v">v2.0.3</span> <span class="d">26-06-17</span> </a> </li> </ul> <a href="/de/releases/vault/" class="mono rail-all"> Alle anzeigen 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/de/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Open-Source-Release-Informationen, täglich veröffentlicht.</p> </div> <div class="footer-col"> <h3>Verfolgen</h3> <ul> <li><a href="/de/releases/">Releases</a></li> <li><a href="/de/projects/">Projekte</a></li> <li><a href="/de/releases.xml">RSS-Feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archiv</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">Chinesisches Archiv</a></li>   </ul> </div> <div class="footer-col"> <h3>Info</h3> <ul> <li><a href="/privacy/">Datenschutzrichtlinie</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release notes gehören zu ihren Upstream-Projekten.</span> <a href="/privacy/">Datenschutzrichtlinie</a> <span>Statische Website · Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Releases durchsuchen"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Suchen Sie nach Releases, Projekten, Versionen ..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

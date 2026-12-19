@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="de" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>haystack v2.28.0 Release review — STAGS NextStack</title><meta name="description" content="As part of the migration from requests to httpx, request_with_retry and async_request_with_retry (in haystack.utils.requests_utils) no longer raise request"><meta name="keywords" content="Open-Source-release notes, Release-Tracker, changelog-Aggregator, Breaking Changes, Deprecation-Tracker, Kafka-Releases, Spring Boot-Releases, Kubernetes-Releases"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/de/releases/haystack/2.28.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/de/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="haystack v2.28.0 Release review — STAGS NextStack"><meta property="og:description" content="As part of the migration from requests to httpx, request_with_retry and async_request_with_retry (in haystack.utils.requests_utils) no longer raise request"><meta property="og:url" content="https://www.stags.cn/de/releases/haystack/2.28.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="de_DE"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"de","description":"STAGS indexiert Release Notes aus Infrastruktur- und KI-Projekten – Breaking Changes, Deprecations und Migrationen – in einem englischsprachigen Feed.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/de/releases/haystack/2.28.0/#article","headline":"haystack v2.28.0 Release review","datePublished":"2026-04-20","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/deepset-ai/haystack"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">Zum Inhalt springen</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/de/" class="brand" aria-label="STAGS NextStack — Release-Informationen für Open Source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/de/projects/">Projekte</a><a href="/de/releases/">Releases</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/de/projects/" class="navmenu-item">Projekte</a><a href="/de/releases/" class="navmenu-item">Releases</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Releases durchsuchen"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Suche</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Sprache"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">DE</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Sprache"> <p class="langmenu-head">Sprache</p> <a class="langmenu-item" href="/de/releases/haystack/2.28.0/" hreflang="de" lang="de" aria-current="true" data-on="true"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/de/">Startseite</a> <span class="sep">/</span> <a href="/de/projects/">Projekte</a> <span class="sep">/</span> <a href="/de/releases/haystack/">haystack</a> </nav> <h1 class="detail-title"> <span class="p">haystack</span> v2.28.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/de/releases/haystack/">Project release records<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">Diese Seite ist maschinell übersetzt. Maßgeblich ist der englische Originaltext.</span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/deepset-ai/haystack" target="_blank" rel="noopener">deepset-ai/haystack<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>1029 Worte · 5 Min. gelesen</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">Minor</span> <span><span class="k">Veröffentlicht</span>20. Apr. 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/de/releases/haystack/2.28.0/">Link kopieren</button> </div> </header> <div class="article-body">      <section data-strength="strong" class="prose analysis-body"><h1>Heuhaufen v2.28.0</h1>
+<h3>Upgrade-Hinweise</h3>
+<ul>
+<li>Im Rahmen der Migration von <code>requests</code> zu <code>httpx</code> lösen <code>request_with_retry</code> und <code>async_request_with_retry</code> (in <code>haystack.utils.requests_utils</code>) bei einem Fehler nicht mehr <code>requests.exceptions.RequestException</code> aus; Sie erhöhen jetzt stattdessen <code>httpx.HTTPError</code>. Dies betrifft auch <code>HuggingFaceTEIRanker</code>, das auf diese Dienstprogramme angewiesen ist. Benutzer, die <code>requests.exceptions.RequestException</code> abfangen, sollten ihren Code aktualisieren, um <code>httpx.HTTPError</code> abzufangen.
+– Die Komponente <code>LLM</code> erfordert nun die Bereitstellung von <code>user_prompt</code> bei der Initialisierung und sie muss mindestens eine Jinja2-Vorlagenvariable (z. B. <code>{{ variable_name }}</code>) enthalten. Dadurch wird sichergestellt, dass die Komponente immer mindestens einen erforderlichen Eingabesocket verfügbar macht, der für die korrekte Pipelineplanung erforderlich ist.
+<code>required_variables</code> ist jetzt standardmäßig <code>&quot;*&quot;</code> (alle Variablen in <code>user_prompt</code> sind erforderlich), und die Übergabe einer leeren Liste löst einen <code>ValueError</code> aus.
+<strong>Wenn Sie betroffen sind</strong>: Aktualisieren Sie jeden Code, der <code>LLM</code> ohne <code>user_prompt</code> oder mit einem <code>user_prompt</code> ohne Vorlagenvariablen instanziiert, so, dass er mindestens eine Variable enthält.
+Vorher:
+<pre><code class="language-python">llm = LLM(chat_generator=OpenAIChatGenerator(), system_prompt=&quot;You are helpful.&quot;)
+</code></pre>Nachher:
+<pre><code class="language-python">llm = LLM(    chat_generator=OpenAIChatGenerator(),    system_prompt=&quot;You are helpful.&quot;,    user_prompt='{% message role=&quot;user&quot; %}{{ query }}{% endmessage %}',)
+</code></pre></li>
+<li><code>Agent.run()</code> und <code>Agent.run_async()</code> erfordern jetzt <code>messages</code> als explizites Argument (nicht mehr optional). Wenn Sie sich auf den Standardwert <code>None</code> in der Haystack-Version 2.26 oder 2.27 verlassen haben, übergeben Sie stattdessen eine leere Liste:
+<pre><code class="language-python">agent.run(messages=[], ...)
+</code></pre><code>LLM.run()</code> und <code>LLM.run_async()</code> sind nicht betroffen – sie akzeptieren weiterhin <code>None</code> und verwenden intern standardmäßig eine leere Liste.</li>
+</ul>
+<h3>Neue Funktionen</h3>
+<p>– Tools und Komponenten können jetzt in ihrer Signatur einen Parameter <code>State</code> (oder <code>State | None</code>) deklarieren, um das Live-Agent-Objekt <code>State</code> zum Zeitpunkt des Aufrufs zu empfangen – keine zusätzliche Verkabelung erforderlich.
+Fügen Sie für funktionsbasierte Tools, die mit <code>@tool</code> oder <code>create_tool_from_function</code> erstellt wurden, einen <code>state</code>-Parameter mit der Anmerkung <code>State</code> hinzu:</p>
+<pre><code class="language-python">from haystack.components.agents import State
+from haystack.tools import tool
+
+@tool
+def my_tool(query: str, state: State) -&gt; str:
+    &quot;&quot;&quot;Search using context from agent state.&quot;&quot;&quot;
+    history = state.get(&quot;history&quot;)
+    ...
+</code></pre>
+<p>Deklarieren Sie für komponentenbasierte Tools, die mit <code>ComponentTool</code> erstellt wurden, einen <code>State</code>-Eingabesocket in der <code>run</code>-Methode der Komponente:</p>
+<pre><code class="language-python">from haystack import component
+from haystack.components.agents import State
+from haystack.tools import ComponentTool
+
+@component
+class MyComponent:
+    @component.output_types(result=str)
+    def run(self, query: str, state: State) -&gt; dict:
+        history = state.get(&quot;history&quot;)
+        ...
+
+tool = ComponentTool(component=MyComponent())
+</code></pre>
+<p>In beiden Fällen fügt <code>ToolInvoker</code> automatisch das Laufzeitobjekt <code>State</code> ein, bevor das Tool aufgerufen wird, und <code>State</code>/<code>Optional[State]</code>-Parameter werden aus dem LLM-orientierten Schema ausgeschlossen, sodass das Modell nicht aufgefordert wird, sie bereitzustellen.
+Dies ist eine Alternative zu den vorhandenen Optionen <code>inputs_from_state</code> und <code>outputs_to_state</code> auf <code>Tool</code> und <code>ComponentTool</code>, die einzelne Statusschlüssel bestimmten Werkzeugparametern und -ausgaben deklarativ zuordnen. Das Einfügen des vollständigen <code>State</code>-Objekts ist flexibler und nützlicher, wenn ein Tool von mehreren Schlüsseln lesen oder auf diese schreiben muss, aber es koppelt die Tool-Implementierung direkt an <code>State</code>.</p>
+<h3>Verbesserungshinweise</h3>
+<p>– Stellen Sie in der Dokumentation zum Markdown-erzeugenden Konverter klar, dass <code>DocumentCleaner</code> mit seinen Standardeinstellungen die Markdown-Ausgabe reduzieren kann, und aktualisieren Sie die Beispielpipelines für <code>PaddleOCRVLDocumentConverter</code>, <code>MistralOCRDocumentConverter</code>, <code>AzureDocumentIntelligenceConverter</code> und <code>MarkItDownConverter</code>, um zu vermeiden, dass Markdown-Inhalte über die standardmäßige Cleaner-Konfiguration weitergeleitet werden.</p>
+<ul>
+<li><code>_create_agent_snapshot</code> robuster gegenüber Serialisierungsfehlern gemacht. Wenn die Serialisierung der Agent-Komponenteneingaben fehlschlägt, wird eine Warnung protokolliert und ein leeres Wörterbuch als Ersatz verwendet, um zu verhindern, dass der Serialisierungsfehler den tatsächlichen Laufzeitfehler der Pipeline maskiert.
+– Standardisieren Sie die HTTP-Anforderungsverarbeitung in HayStack, indem Sie <code>httpx</code> sowohl für synchrone als auch asynchrone Anforderungen übernehmen und <code>requests</code> ersetzen. Auch die Fehlerberichterstattung für fehlgeschlagene Anfragen wurde verbessert: Ausnahmen enthalten jetzt neben dem Grundfeld zusätzliche Details.</li>
+<li>Fügen Sie die Methode <code>run_async</code> zu <code>LLMMetadataExtractor</code> hinzu. <code>ChatGenerator</code>-Anfragen werden jetzt gleichzeitig mit dem vorhandenen <code>max_workers</code>-Init-Parameter ausgeführt.
+– <code>MarkdownHeaderSplitter</code> akzeptiert jetzt einen <code>header_split_levels</code>-Parameter (Liste der Ganzzahlen 1–6, standardmäßig alle Ebenen), um zu steuern, welche Headertiefen Teilungsgrenzen erzeugen. Beispielsweise teilt <code>header_split_levels=[1, 2]</code> nur die Header <code>#</code> und <code>##</code> auf und führt Inhalte unter tieferen Headern in den vorhergehenden Block ein.
+– <code>MarkdownHeaderSplitter</code> ignoriert jetzt <code>#</code>-Zeilen, die in umzäunten Codeblöcken (Triple-Backtick oder Triple-Tilde) erscheinen, und verhindert so, dass Python-Kommentare und andere Zeilen mit Hash-Präfix im Code fälschlicherweise als Markdown-Header identifiziert werden.</li>
+<li>Erweitern Sie die <code>PaddleOCRVLDocumentConverter</code>-Dokumentation mit detaillierteren Anleitungen zu erweiterten Parametern, allgemeinen Nutzungsszenarien und einem realistischeren Konfigurationsbeispiel für Dokumente mit hohem Layoutaufwand.</li>
+</ul>
+<h3>Fehlerbehebungen</h3>
+<p>– Behebung eines Fehlers, bei dem <code>ToolInvoker._merge_tool_outputs</code> stillschweigend <code>None</code> an den Listentyp anhängt, wenn der Quellschlüssel <code>outputs_to_state</code> eines Tools im Tool-Ergebnis fehlt. Dies ist ein häufiges Szenario, bei dem <code>PipelineTool</code> eine Pipeline umschließt, die über bedingte Verzweigungen verfügt, in denen nicht immer alle Ausgaben erzeugt werden, selbst wenn sie in <code>outputs_to_state</code> definiert sind. Die Zuordnung wird jetzt vollständig übersprungen, wenn der Quellschlüssel nicht im Ergebnisdikt vorhanden ist.
+– Bei Verwendung des <strong>MarkdownHeaderSplitter</strong> verlor der untergeordnete Header in den geteilten Blöcken zuvor seinen direkten übergeordneten Header in den Metadaten. Wenn man zuvor den folgenden Code ausgeführt hat:</p>
+<pre><code class="language-python">from haystack.components.preprocessors import MarkdownHeaderSplitter
+from haystack import Document
+text = &quot;&quot;&quot;
+# header 1
+intro text
+
+## header 1.1
+text 1
+
+## header 1.2
+text 2
+
+### header 1.2.1
+text 3
+
+### header 1.2.2
+text 4
+&quot;&quot;&quot;
+
+document = Document(content=text)
+
+splitter = MarkdownHeaderSplitter(
+        keep_headers=True,
+        secondary_split=&quot;word&quot;
+)
+result = splitter.run(documents=[document])[&quot;documents&quot;]
+
+for doc in result:
+    print(f&quot;Header: {doc.meta['header']}, parent headers: {doc.meta['parent_headers']}&quot;)
+</code></pre>
+<p>Wir hätten diese Ausgabe erwartet:</p>
+<pre><code class="language-text">Header: header 1, parent headers: []
+Header: header 1.1, parent headers: ['header 1']
+Header: header 1.2, parent headers: ['header 1']
+Header: header 1.2.1, parent headers: ['header 1', 'header 1.2']
+Header: header 1.2.2, parent headers: ['header 1', 'header 1.2']
+</code></pre>
+<p>Aber stattdessen bekamen wir tatsächlich:</p>
+<pre><code class="language-text">Header: header 1, parent headers: []
+Header: header 1.1, parent headers: []
+Header: header 1.2, parent headers: ['header 1']
+Header: header 1.2.1, parent headers: ['header 1']
+Header: header 1.2.2, parent headers: ['header 1', 'header 1.2']
+</code></pre>
+<p>Der Fehler trat auf, wenn ein übergeordneter Header vor dem ersten untergeordneten Header einen eigenen Inhaltsblock hatte.
+Dies wurde behoben, sodass der gesamte Inhalt erhalten bleibt, selbst wenn ein übergeordneter Header vor dem ersten untergeordneten Header einen eigenen Inhaltsblock hat.
+– Macht die Änderung rückgängig, die <code>Agent</code>-Nachrichten optional machte, da sie Probleme mit der Pipeline-Ausführung verursachte. Infolgedessen verwendet die Komponente <code>LLM</code> jetzt standardmäßig eine leere Nachrichtenliste, sofern sie nicht zur Laufzeit bereitgestellt wird.</p>
+<h2>💙 Ein großes Dankeschön an alle, die zu dieser Veröffentlichung beigetragen haben!</h2>
+<h2>@Aftabbs, @Amanbig, @anakin87, @bilgeyucel, @bogdankostic, @davidsbatista, @dina-deifallah, @jimmyzhuu, @julian-risch, @kacperlukawski, @maxdswain, @MechaCritter, @ritikraj2425, @sarahkiener, @sjrl, @soheinze, @srini047, @tholor</h2></section>  <p class="upstream-link"> <a href="https://github.com/deepset-ai/haystack/releases/tag/v2.28.0" target="_blank" rel="noopener"> Änderungsliste · Original auf GitHub <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> Quelle · Bewertet </h2>  </div> <dl class="trust-source-dl"> <div> <dt>Upstream</dt> <dd><a href="https://github.com/deepset-ai/haystack" target="_blank" rel="noopener">deepset-ai/haystack<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>Änderungsliste</dt> <dd><a href="https://github.com/deepset-ai/haystack/releases/tag/v2.28.0" target="_blank" rel="noopener">Original auf GitHub<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>Quelle</dt> <dd>Upstream</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/haystack/2.29.0/"> <span class="k">← Weiter</span> <span class="t">v2.29.0</span> </a> <a href="/releases/haystack/2.27.0/"> <span class="k">Zurück →</span> <span class="t">v2.27.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">Quelle</div> <ul class="rail-list"> <li> <a href="https://github.com/deepset-ai/haystack/releases/tag/v2.28.0" target="_blank" rel="noopener"> <span>Original auf GitHub</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/deepset-ai/haystack" target="_blank" rel="noopener"> <span>deepset-ai/haystack</span> <span class="d" aria-hidden="true">↗</span> </a> </li>   </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Versionsverlauf</summary> <ul class="rail-list"> <li> <a href="/releases/haystack/3.5.0/"> <span class="v">v3.5.0</span> <span class="d">26-11-10</span> </a> </li><li> <a href="/releases/haystack/2.31.1/"> <span class="v">v2.31.1</span> <span class="d">26-11-03</span> </a> </li><li> <a href="/releases/haystack/3.4.1/"> <span class="v">v3.4.1</span> <span class="d">26-10-21</span> </a> </li><li> <a href="/releases/haystack/3.4.0/"> <span class="v">v3.4.0</span> <span class="d">26-10-15</span> </a> </li><li> <a href="/releases/haystack/3.3.0/"> <span class="v">v3.3.0</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/haystack/3.2.0/"> <span class="v">v3.2.0</span> <span class="d">26-09-24</span> </a> </li><li> <a href="/releases/haystack/3.1.1/"> <span class="v">v3.1.1</span> <span class="d">26-09-03</span> </a> </li><li> <a href="/releases/haystack/3.1.0/"> <span class="v">v3.1.0</span> <span class="d">26-08-24</span> </a> </li> </ul> <a href="/de/releases/haystack/" class="mono rail-all"> Alle anzeigen 23 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/de/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Open-Source-Release-Informationen, täglich veröffentlicht.</p> </div> <div class="footer-col"> <h3>Verfolgen</h3> <ul> <li><a href="/de/releases/">Releases</a></li> <li><a href="/de/projects/">Projekte</a></li> <li><a href="/de/releases.xml">RSS-Feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archiv</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">Chinesisches Archiv</a></li>   </ul> </div> <div class="footer-col"> <h3>Info</h3> <ul> <li><a href="/privacy/">Datenschutzrichtlinie</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release notes gehören zu ihren Upstream-Projekten.</span> <a href="/privacy/">Datenschutzrichtlinie</a> <span>Statische Website · Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Releases durchsuchen"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Suchen Sie nach Releases, Projekten, Versionen ..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

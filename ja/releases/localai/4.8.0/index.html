@@ -1,0 +1,440 @@
+<!DOCTYPE html><html lang="ja" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LocalAI v4.8.0 Upgrade planning — STAGS NextStack</title><meta name="description" content="インライン GRPO はデフォルトで拒否され、トレース API が変更され、アップグレード前にエンドポイントと認証がチェックされます。 affects vllm.cpp, 3D, audio.cpp"><meta name="keywords" content="オープンソース release note、リリース トラッカー、changelog アグリゲーター、重大な変更、非推奨トラッカー、Kafka リリース、Spring Boot リリース、Kubernetes リリース"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ja/releases/localai/4.8.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ja/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="LocalAI v4.8.0 Upgrade planning — STAGS NextStack"><meta property="og:description" content="インライン GRPO はデフォルトで拒否され、トレース API が変更され、アップグレード前にエンドポイントと認証がチェックされます。 affects vllm.cpp, 3D, audio.cpp"><meta property="og:url" content="https://www.stags.cn/ja/releases/localai/4.8.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ja","description":"STAGS はインフラストラクチャおよび AI プロジェクトのリリースノートを索引化し、破壊的変更・非推奨・移行情報を英語優先の単一フィードで提供します。","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ja/releases/localai/4.8.0/#article","headline":"LocalAI v4.8.0 Upgrade planning","datePublished":"2026-08-05","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/mudler/LocalAI"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">本文へスキップ</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ja/" class="brand" aria-label="STAGS NextStack — オープンソースのリリース情報"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ja/projects/">プロジェクト</a><a href="/ja/releases/">リリース</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ja/projects/" class="navmenu-item">プロジェクト</a><a href="/ja/releases/" class="navmenu-item">リリース</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="リリースを検索"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">検索</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="言語"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">日</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="言語"> <p class="langmenu-head">言語</p> <a class="langmenu-item" href="/ja/releases/localai/4.8.0/" hreflang="ja" lang="ja" aria-current="true" data-on="true"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/zh/release_note/LocalAI/LocalAI_v4.8.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ja/">ホーム</a> <span class="sep">/</span> <a href="/ja/projects/">プロジェクト</a> <span class="sep">/</span> <a href="/ja/releases/localai/">LocalAI</a> </nav> <h1 class="detail-title"> <span class="p">LocalAI</span> v4.8.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/ja/releases/localai/">プロジェクトのバージョン記録<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">このページは機械翻訳です。内容は必ず英文原文をご確認ください。</span>  <span class="sep" aria-hidden="true"></span> <span class="k">上流</span> <a href="https://github.com/mudler/LocalAI" target="_blank" rel="noopener">mudler/LocalAI<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>17137 言葉 · 43 最小読み取り</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">マイナー</span> <span><span class="k">公開日</span>2026年8月5日</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ja/releases/localai/4.8.0/">リンクをコピー</button> </div> </header> <div class="article-body">  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">STAGS 分析</p> <div class="verdict-hd"> <h2 id="verdict-h">アップグレード判断</h2> <span class="verdict-level level-schedule">都合の良いときにスケジュールを設定する</span> </div>  <div class="verdict-row"> <span class="verdict-k">誰が気にすべきか</span> <span class="verdict-tags"> <span class="tag">vllm.cpp</span><span class="tag">3D</span><span class="tag">audio.cpp</span> </span> </div> <div class="verdict-row verdict-risk"> <span class="verdict-k">リスクノート</span> <span>インライン GRPO はデフォルトで拒否され、トレース API が変更され、アップグレード前にエンドポイントと認証がチェックされます。</span> </div>   </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">アーキテクチャを変更する</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：LocalAI v4.8.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">LocalAI v4.8.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">New API surf</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">POST /v1/</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="257.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">3D generation </text>
+<rect x="285.8" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="70" r="5" fill="var(--live)"/>
+<text x="299.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">UI 3D pag</text>
+<text x="299.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="361.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">UI page with n</text>
+<rect x="389.6" y="54" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="403.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">React web</text>
+<text x="403.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">~2.8 MB bundle</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="403.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">~808 KB via gz</text>
+<rect x="493.3" y="54" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="567.1" cy="70" r="5" fill="var(--accent)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">/api/trac</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">full payload r</text>
+<text x="569.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">accept limit/o</text>
+<rect x="597.1" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="70" r="5" fill="var(--live)"/>
+<text x="611.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">--vram-bu</text>
+<text x="611.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="672.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">per-process VR</text>
+<rect x="700.9" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="714.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">--disable</text>
+<text x="714.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">gzip compressi</text>
+<rect x="804.7" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">local-ai </text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no variant sel</text>
+<text x="880.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">CLI variant se</text>
+<rect x="908.4" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="982.2" cy="70" r="5" fill="var(--live)"/>
+<text x="922.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">POST /api</text>
+<text x="922.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">inline reward </text>
+<text x="984.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="922.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">refused unless</text>
+<rect x="1012.2" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--live)"/>
+<text x="1026.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">gallery v</text>
+<text x="1026.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">single build p</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1026.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">entries declar</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Deployment f</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">gallery i</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">installs decla</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">picks largest </text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--accent)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Hugging F</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">plain download</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">immutable snap</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">distribut</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">reaped busy ba</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">stops reaping </text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">distribut</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">workers querie</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="202" r="5" fill="var(--live)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">admin VRA</text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="932.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">PUT/DELETE /ap</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MCP tools</text>
+<text x="974.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">install_model </text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="974.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">install_model </text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vllm-cpp </text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="309.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">alpha C++20 se</text>
+<rect x="337.7" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="351.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trellis2c</text>
+<text x="351.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">image-to-3D ba</text>
+<rect x="493.3" y="318" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">audio.cpp</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">six separate a</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">one process se</text>
+<rect x="649.0" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Generate3</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">3D generation </text>
+<rect x="804.7" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="334" r="5" fill="var(--live)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">structure</text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none (in vllm.</text>
+<text x="932.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">JSON schema/re</text>
+<rect x="960.3" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--live)"/>
+<text x="974.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">hono depe</text>
+<text x="974.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">prior version</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="974.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">4.12.25 (CVE-2</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage, cac</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GGUF audi</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">per-model back</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">audiocpp.model</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">hashed as</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no immutable c</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">immutable cach</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">backend t</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">~21 MB poll</text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">~7 KB summariz</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HF snapsh</text>
+<text x="896.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">mutable downlo</text>
+<text x="1088.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="896.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">immutable snap</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Feature-rich alpha release: vllm.cpp and 3D/audio modalities expand the engine surface while security gating, hardware-aware installs, and distributed reliability fixes make it safer for production — but vllm-cpp is benchmark-only, not dependency-grade.</text>
+</svg></div> <figcaption>STAGS Research によって描かれました</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><p>#ローカルAI v4.8.0</p>
+<h1>🎉 LocalAI 4.8.0 リリース! 🚀</h1>
+<h1 align="center">
+  <br>
+  <img height="300" src="https://raw.githubusercontent.com/mudler/LocalAI/refs/heads/master/core/http/static/logo.png">
+  <br>
+  <br>
+</h1>
+<p>LocalAI 4.8.0 が登場しました！</p>
+<p>22 日間、386 件のプル リクエスト、3 つの新しいモダリティ。このリリースでは、LocalAI チームによって保守されている C++20 エンジンである <strong>vllm.cpp</strong> が導入されています。これは vLLM ポートとして始まり、現在では独自の機能セットを搭載しており、<strong>アルファ開発ビルド</strong>の <code>vllm-cpp</code> バックエンドとして出荷されています。その周辺: 新しいモダリティとしての <strong>3D 生成</strong>、マルチファミリー <strong>audio.cpp</strong> エンジン、ハードウェアが実際に実行できるビルドをインストールするギャラリー エントリ、および運用インシデントによる分散モードでの深い信頼性の継承。</p>
+<p><strong>ハイライト:</strong></p>
+<ul>
+<li>🚀 <strong>vllm.cpp (アルファ)</strong> - LocalAI チームによって保守されている C++20 エンジン。vLLM ポートとして開始され、vLLM を参照実装として維持します。推論時に Python、PyTorch、または ggml を使用しない V1 サービング アーキテクチャ (ページ化された KV キャッシュ、連続バッチ処理、プレフィックス キャッシュ、スケジューラー、サンプラー)。 Qwen3.6-27B NVFP4 の同時実行数 1、トークンごとに同一の出力で 1.045x vLLM で測定。セーフテンサーと GGUF をロードし、エンジン内で構造化出力を強制し、CPU、CUDA、Metal、Vulkan 上で実行します。 Apple Silicon ビルドには MLX GEMM プロバイダーが同梱されており、M4 で 1.5 倍から 2.2 倍と測定されます。アルファ開発ビルドとして出荷: 依存せずに試してみてください。</li>
+<li>🧊 <strong>3D 生成</strong> - エンドツーエンドの新しいモダリティ: <code>Generate3D</code> RPC、<code>FLAG_3D</code> 機能、<code>POST /v1/3d/generations</code>、<code>trellis2cpp</code> image-to-3D バックエンド、ネイティブ GLB ビューアと印刷再メッシュを備えた UI ページ。</li>
+<li>🔊 <strong>audio.cpp</strong> - 多くのモデル ファミリにわたる 6 つのオーディオ エンドポイントにサービスを提供する 1 つのバックエンド プロセス。音声、文字起こし、VAD、日記化、ソース分離、音声生成など、GGUF 独自のメタデータから選択されます。</li>
+<li>🎛️ <strong>1 つのモデル、多数のビルド</strong> - ギャラリー エントリで <code>variants:</code> を宣言でき、LocalAI はホストが実際に実行できる最大のビルドをインストールします。適切な量​​子化を見つけるためにギャラリーを探し回る必要はもうありません。</li>
+<li>⚡ <strong>はるかに軽量な Web UI</strong> - ネットワーク上の gzip、ハッシュされたアセットの不変キャッシュ、およびページ分割されたトレース エンドポイント: React バンドルは 3.48 分の 1 に小さくなり、トレース ポーリングは 21 MB から 7 KB に減少しました。</li>
+<li>📊 <strong>アクティビティ ページ</strong> - 積み重ねられた操作バーは 1 行に折りたたまれ、新しい管理アクティビティ ページには、インストール、失敗、またはキャンセルされた内容の記録が、完了した瞬間に削除されるのではなく保持されます。</li>
+<li>📦 <strong>Hugging Face アーティファクトの具体化</strong> - 不変のスナップショット解像度、実際の進行状況を伴う認証されたダウンロード、およびリモート ワーカーがバインドできるステージングされたアーティファクト。</li>
+<li>🎚️ <strong>VRAM バジェット</strong> - LocalAI がノードごとに使用できるカードの量を、パーセント (<code>80%</code>) または絶対量 (<code>12GB</code>) として制限します。</li>
+<li>🗣️ <strong>2 つの新しい TTS エンジン</strong> - <code>magpie-tts-cpp</code> (NVIDIA Magpie 多言語、5 音声、9 以上の言語) および <code>moss-tts-cpp</code> (リファレンス オーディオ音声クローン付き 48 kHz ステレオ)。</li>
+<li>🌳 <strong>サブ 2 ビット モデル</strong> - 新しい <code>bonsai</code> バックエンドは、Qwen3 および Qwen3.6-27B の 1 ビットおよび 3 値の Bonsai 量子化に対応します。</li>
+<li>🖧 <strong>分散モードの強化</strong> - リーパーは、アクティブかつビジー状態のバックエンドの行を削除しなくなり、ファントム レプリカがクリーンアップされ、<code>in_flight</code> カウンターのリークが停止します。</li>
+</ul>
+<p>さらに、Valkey ベクター ストア、systemd ソケットのアクティベーション、永続的なトレース履歴、2 つのセキュリティ修正、オンボーディングを目的としたドキュメントの全面的な見直し、および新しい localai.io が追加されています。</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/mudler/LocalAI/master/website/static/media/v4-8-0-ui-home.png" alt="LocalAI ホームページ" width="900">
+</p>
+<hr />
+<h2>📊 このリリースの数字</h2>
+<p>| | |
+|---|---|
+|プルリクエストがマージされました | <strong>386</strong> |
+|コミット | 392 |
+|ファイルが変更されました | 1,204 (<strong>+152,918</strong> / -42,012) |
+|開発ウィンドウ | 22 日間 (2026-07-14 から 2026-08-05) |
+|寄稿者 | 25 名、うち <strong>11 名が初めて</strong> |
+|新しいバックエンド | <strong>7</strong> (<code>vllm-cpp</code>、<code>audio-cpp</code>、<code>trellis2cpp</code>、<code>valkey-store</code>、<code>bonsai</code>、<code>magpie-tts-cpp</code>、<code>moss-tts-cpp</code>) |
+|ギャラリーエントリー | 1,221 ～ <strong>1,515</strong> (+294) |</p>
+<p>作業が着地した場所:</p>
+<p>|エリア |変更 |
+|---|---|
+| <code>core/</code> | 546 ファイル全体で +54,974 / -8,291 |
+| <code>gallery/</code> | +39,193 / -29,119 (バリアントラダーはインデックスの大部分を書き換えます) |
+| <code>backend/</code> | 256 ファイル全体で +25,668 / -1,305 |
+| <code>pkg/</code> | +9,678 / -385 |
+| <code>.github/</code> | +7,526 / -61 |
+| <code>docs/</code> | +4,285 / -2,461 (設計によりほぼ平坦: 追加された分だけ重複除去パスが削除されました) |
+| <code>website/</code> | +4,479 (新規プロジェクトサイト) |
+| <code>scripts/</code> | +3,373 / -175 |</p>
+<hr />
+<h2>📌TL;DR</h2>
+<p>|エリア |概要 |
+|-----|----------|
+| 🚀 <strong>vllm.cpp</strong> (アルファ版) | LocalAI チームによって保守され、独自のリポジトリで開発された Apache-2.0 C++20 エンジン。これは vLLM ポートとして始まり、安定した C ABI v5 上で <code>vllm-cpp</code> バックエンドの <strong>アルファ開発ビルド</strong>として出荷されました。 vLLM をリファレンス実装およびベンチマークとして使用し、推論時に Python、PyTorch、または ggml を使用せずに、vLLM の V1 アーキテクチャ (ページングされた KV キャッシュ、連続バッチ処理、プレフィックス キャッシュ、スケジューラー、サンプラー) を実装します。セーフテンサー + GGUF、エンジン内構造化出力 (JSON スキーマ / 正規表現 / 選択 / GBNF)。チャットとツール呼び出しは、llama.cpp 自動パーサー パスに乗ります: 完全な minja テンプレート、遅延構造タグ制約としての <code>tool_choice: auto</code>、30 のツール方言と 7 つの推論パーサー、ストリーミング <code>ChatDelta</code>/<code>ToolCallDelta</code>。 CPU amd64/arm64、CUDA 12/13 (Blackwell)、L4T、Vulkan、および Darwin Metal、最後にベンダーで提供された MLX GEMM プロバイダー (M4 で 1.5 倍から 2.2 倍)。 |
+| 🧊 <strong>3D 生成</strong> |新しいモダリティ、有線エンドツーエンド: <code>Generate3D</code> RPC、<code>FLAG_3D</code> 機能、<code>POST /v1/3d/generations</code>、TRELLIS.2 を介した <code>trellis2cpp</code> image-to-3D バックエンド、ネイティブ GLB ビューア、IndexedDB 履歴、およびプレビュー可能な印刷再メッシュを備えた UI ページ。 |
+| 🔊 <strong>オーディオ.cpp</strong> |マルチファミリー ggml オーディオ エンジンである <a href="https://github.com/0xShug0/audio.cpp">audio.cpp</a> 上の新しいネイティブ C++ バックエンド: 1 つのプロセスで <code>/v1/audio/speech</code> (supertonic、chatterbox、irodri-voicedesign)、<code>/v1/audio/transcriptions</code> (citrinet、nemotron、forced-aligner)、<code>/v1/audio/vad</code>、<code>/v1/audio/diarize</code> (sortformer)、<code>/audio/transform</code> (htdemucs 4-stem) を提供分離、音声変換、音声読み上げ）および <code>/v1/sound-generation</code>。ファミリは GGUF 独自の <code>audiocpp.model_spec.family</code> キーから派生しているため、モデルごとのバックエンド オプションはありません。ギャラリーエントリー13件。 CPU、CUDA 12/13、Vulkan、メタル。 |
+| 📊 <strong>アクティビティページ</strong> |積み重ねられた操作バーは永続的な 1 行のストリップになり (<code>✕</code> はキャンセルではなく非表示になります)、新しい管理 <code>/app/activity</code> ページが表示されます。ノードごとの内訳を含む進行中の詳細、キャンセルと再試行を含む「要注意」レーン、および終了内容の制限された 50 エントリのレコードです。 |
+| 🗄️ <strong>Valkey ベクター ストア</strong> |新しい <code>valkey-store</code> バックエンドにより、Valkey Search がベクター ストア オプションとして追加されました。 |
+| 🌐 <strong>新しい localai.io</strong> |サイトはルートのプロジェクト サイトと <code>/docs/</code> の下のドキュメントに分割され、214 個のリダイレクト スタブが生成されるため、公開されたすべての URL が機能し続けます。 YAML、ブログ、エコシステム バンド、<code>ADOPTERS.md</code> によるエンジン ページを追加します。 |
+| 🎛️ <strong>ギャラリーのバリエーション</strong> |エントリは、他のエントリを参照して <code>variants:</code> を宣言できます。インストール時の選択では、ホストが実行できないビルド (<code>IsBackendCompatible</code>) または適合しないビルド (VRAM、または CPU ホスト上の cgroup 対応 RAM) を削除し、適合する最大のものを選択します。 <code>POST /models/apply</code>、<code>local-ai models install --variant</code>、<code>install_model</code> MCP ツール、または UI 分割ボタンの <code>variant</code> でオーバーライドします。 <code>GET /api/models?has_variants=true</code> はリストを絞り込みます。古い client はキーを無視し、以前と同様にエントリをインストールします。 |
+| 📦 <strong>HF アーティファクト</strong> |不変のスナップショット解決、進行状況を伴う認証済みダウンロード、ギャラリーのインストールとプリロードの実体化、ステージングされたアーティファクトへのランタイム バインディング、UI 進行状況レポート。 Python バックエンドは Go ダウンロード パスを再利用します。 |
+| ⚡ <strong>HTTP パフォーマンス</strong> | gzip ミドルウェア (<code>--disable-http-compression</code>、<code>--http-compression-min-length</code>)。ストリーミング パスは明示的にスキップされます。 <code>/assets/*</code> は <code>immutable</code>、<code>index.html</code> <code>no-cache</code> を提供しました。 <code>/api/traces</code> および <code>/api/backend-traces</code> は <code>limit</code>/<code>offset</code>/<code>full</code> を受け入れ、デフォルトで要約し、完全なレコードの <code>GET /api/traces/{id}</code> を使用します。反応バンドル 2,815,513 B ～ 807,918 B。バックエンド トレース ポーリング 21,131,097 B ～ 7,201 B。
+| 🎚️ <strong>VRAM の予算</strong> | <code>LOCALAI_VRAM_BUDGET=80%</code> または <code>=12GB</code> (<code>--vram-budget</code> とも)、<code>local-ai</code> および <code>local-ai worker</code> 上。スタンドアロンでは、コンテキスト フィット、GGUF 警告、およびウォッチドッグによって継承されるプロセスごとのハード キャップです。分散された場合、これはスケジューラが考慮する配置上限です。 <code>PUT</code>/<code>DELETE /api/nodes/:id/vram-budget</code> および <code>set_node_vram_budget</code> MCP ツールによる管理者オーバーライド。未設定は、検出されたすべての VRAM を意味します。 |
+| 🗣️ <strong>カササギ-tts-cpp</strong> | <a href="https://github.com/mudler/magpie-tts.cpp">magpie-tts.cpp</a> 上の新しい Go/purego バックエンド。NanoCodec が組み込まれた NVIDIA Magpie TTS Multilingual 357M の ggml ポートです。 5 音声、9 以上の言語、22.05 kHz モノラル、1 つの自己完結型 GGUF。 |
+| 🗣️ <strong>moss-tts-cpp</strong> | MOSS-TTS-Local v1.5 用の <a href="https://github.com/mudler/moss-tts.cpp">moss-tts.cpp</a> 上の新しい Go/purego バックエンド。 48 kHz ステレオ、オプションのリファレンス オーディオ音声クローン作成、推論時に Python なし。 |
+| 🌳 <strong>盆栽</strong> | <a href="https://github.com/PrismML-Eng/llama.cpp">PrismML llama.cpp フォーク</a> の新しいバックエンド。これは、Q1_0 および Q2_0 クオント形式の唯一のデコーダーです。 ~1.15 GB から、Bonsai 8B/27B および Ternary-Bonsai 8B/27B にわたる 8 つのギャラリー エントリ。 |
+| 🖧 <strong>分散型信頼性</strong> |ビジーなバックエンドはもう取得されません。ワーカーは新しい <code>models.running</code> サブジェクトに対して直接質問され、ポート プローブ フォールバックによって <code>DeadlineExceeded</code> (ビジー) と <code>Unavailable</code> (Gone) が区別され、3 回連続のミスが必要になります。正常なレプリカが残っていない場合、フロントエンド モデルのスタブは削除され、<code>in_flight</code> リークは閉じられ、モデルの読み込み期限はチェックポイント サイズに応じて調整されます。 |
+| 🛡️ <strong>セキュリティ</strong> |オペレーターが <code>LOCALAI_TRL_ALLOW_INLINE_REWARD=true</code> を設定しない限り、<code>POST /api/fine-tuning/jobs</code> のインライン GRPO 報酬コードは拒否されます。以前の組み込みホワイトリストは、デフォルトで認証されていないエンドポイントでの任意のコードの実行にエスケープ可能でした。 CVE-2026-54290 の hono 4.12.25 もピックアップします。 |
+| 🧠 <strong>モデル</strong> | MiniMax-M3、Gemma 4 llama.cpp MTP バリアント、Qwen3.5-4B DFlash、MOSS-TTS-Local v1.5、バリアント ラダーとしての APEX ファミリ、および Bonsai ファミリ。重複エントリは削除され、繰り返しに対してリントされます。 |
+| 📖 <strong>ドキュメント</strong> |オンボーディングのオーバーホール: 1 つのモデルがインストールから最初の API コールまで引き継がれ、新しい「最初のエージェントの構築」ウォークスルー、リテラル エラー文字列をキーとしたランタイム エラー参照、エージェント アクション カタログ、および新しい操作セクション。 |</p>
+<hr />
+<h2>🚀 新機能と主要な機能強化</h2>
+<h3>🚀 vllm.cpp (アルファ版) の紹介</h3>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/mudler/vllm.cpp/master/benchmarks/media/concurrency_race.gif" alt="Qwen3.6-27B で並列して生成される vllm.cpp と vLLM" width="900">
+<br><em>Qwen3.6-27B 上の vLLM に対する vllm.cpp、すべての同時実行で同一の出力。</em>
+</p>
+<p><strong><a href="https://github.com/mudler/vllm.cpp">vllm.cpp</a> は Apache-2.0 であり、LocalAI チームによって保守されており、vLLM の C++20 ポートとして始まりました。</strong> LocalAI 専用エンジンではなくコミュニティ第一であることを望んでいます。そのため、独自のドキュメント、ベンチマーク レコード、および問題トラッカーを備えた独自のリポジトリに存在し、LocalAI がなくても使用できます。これは、<strong>推論時に Python、PyTorch、ggml を使用しない</strong>ポータブル テンソル ランタイム上に vLLM の V1 サービング アーキテクチャ (ページ化された KV キャッシュ、連続バッチ処理、プレフィックス キャッシュ、スケジューラー、サンプラー) を実装し、vLLM 自体をリファレンス実装として使用します。出力を比較することで正確性がチェックされ、ベンチマーク スコアボードがそれに対して保持されます。</p>
+<p>それ以来、vLLM にはない機能セットが拡張されており、それがこのポートの目的でした。 GGUF と Hugging Face セーフテンサーをロードし、NVIDIA CUDA と並行して CPU、Apple Metal、Vulkan 上で実行し、投機的デコードと KV オフロードを搭載し、エンジン内で構造化出力を強制します (JSON スキーマ、正規表現、選択、GBNF)。そのベンチマーク ページでは、vLLM だけでなく、llama.cpp、MLX-LM、DwarfStar も測定しています。これらは、そのハードウェア上で実際に競合するエンジンだからです。</p>
+<p><strong>プロジェクトは名前変更される予定です</strong>。新しい名前はまだ決定されていません。これは vLLM から大きく乖離しているため、これをポートと呼ぶと過小評価され、vllm.cpp と呼ぶと最終的には誤解を招くことになります。</p>
+<h3>プロジェクト独自のスコアボードからの数字</h3>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/mudler/LocalAI/master/website/static/media/v4-8-0-vllm-cpp-scoreboard.png" alt="各参照エンジンに対する vllm.cpp のスループット" width="900">
+</p>
+<p>これらは <a href="https://github.com/mudler/vllm.cpp/blob/master/docs/BENCHMARKS.md">vllm.cpp の BENCHMARKS.md</a> からのもので、同点は同点として、損失は損失として報告されます。スループットは vllm.cpp がリファレンスより高いので、上記の 1.0 が上です。</p>
+<p>|参考資料 |ワークロード |結果 |
+|---|---|---|
+| vLLM | Qwen3.6-27B NVFP4、GB10 |同時実行 1 で 1.045x、c2 ～ c32 で 1.007x ～ 1.017x、出力トークンごとに同一 |
+| vLLM | Qwen3.6-35B-A3B NVFP4、GB10 | c16 で 1.010 倍、c32 で 1.013 倍。 c1 から c8 までの遅れ (c1 で 0.817x) |
+| vLLM | DeepSeek-V2-Lite MLA、GB10 | 0.86 倍から 0.95 倍のスループット、c4 および c8 で TTFT が先行 |
+|ラマ.cpp | Qwen3.5-2B GGUF、CPU aarch64 |プリフィル 1.18x、タイのデコード、メモリ パリティ、バイト同一出力 |
+| MLX-LM | Qwen3-0.6B、Apple M4 | 97.6% のウォーム合計、事前充填 |
+|ドワーフスター (ds4) | DeepSeek-V4-Flash IQ2_XXS、DGX Spark 1 つ | 18.69 と 16.33 の tok/s デコード、<strong>1.144x</strong>、同じ出力 |
+| vLLM | Laguna-XS-2.1 NVFP4、GB10 | 44.46 対 43.10 tok/s、<strong>1.03x</strong>、同じ出力 |</p>
+<p>アップストリーム ページは、独自のノイズ バンドに注意しています。27B グリッドでは、ランツーラン スプレッドが 0.5% であり、それらのマージンが 0.7% と 1.7% の間に収まるため、27B グリッドでは勝ちではなく c2 から c32 までのタイを呼び出します。 c1の結果はそれを上回るものです。</p>
+<p>DeepSeek-V4-Flash 行は、プロジェクトが vLLM ポートからどの程度離れているかを示します。 <strong>単一の DGX Spark</strong> 上で DeepSeek-V4-Flash を約 2 ビット (IQ2_XXS 混合、約 80 GB) で実行し、DwarfStar の 16.33 に対して 18.69 tok/s でデコードします。合計パラメータが 300B 以上になると、4 ビットのチェックポイントでも 156 GB 以上になるため、Spark の 119 GiB 統合プール内に収まるのは 2 ビットの GGUF であり、GGUF を読み取ることでそれが可能になります。
+この数字は 1 週間に 2 回動き、2 回目の動きは 1 つのレバーによるものでした。高密度の Q8_0 プロジェクション タワーは、ユニファイド メモリを介して GGUF mmap から読み取られていました。GB10 の読み取りは、デバイス メモリよりも GEMV ごとに約 20% 遅くなります。最大 6 GiB のタワー デバイスをロード時に 1 回ステージングすると、同じバイト、同じカーネルで 16.23 から 18.69 へのデコードが行われ、同じトークンが生成され、ピーク メモリは使用されなくなりました。同じ変更により、Laguna-XS-2.1 は vLLM の 87% から 1.03 倍に先行しました。</p>
+<p>投機的デコードも同様の形式です。Qwen3.6-27B NVFP4 上の MTP は、vLLM の MTP と同じトークンを生成し、同時実行数 1 で約 4% 高速に実行されます。</p>
+<p>ここでは <strong><code>vllm-cpp</code></strong> バックエンドとして出荷され、purego を通じてエンジンの安定した C ABI (v5) を dlopen します。同時リクエストは、シリアル化ではなく、エンジンの共有スケジューラ内で連続的にバッチ処理されるため、バックエンドは <code>SingleThread</code> ではなく <code>base.Base</code> で実行されます。</p>
+<p><strong>チャットは同じオートパーサー パスを再利用するため、ツールの呼び出しは構造上、llama.cpp と同等です</strong>。 <code>use_tokenizer_template</code> を使用すると、エンジンはモデル独自のチャット テンプレート (GGUF <code>tokenizer.chat_template</code> または <code>tokenizer_config.json</code>、完全な minja) をレンダリングし、残りの部分をそれ自体で処理します。</p>
+<ul>
+<li><code>tool_choice: auto</code> は、遅延構造タグ デコード制約に引き下げられます。 <code>required</code> および名前付き選択肢は、表現可能な場合にはファミリーのネイティブ構文を強制します。</li>
+<li>方言ごとのストリーミング パーサーは、<strong>30 のツール方言と 7 つの推論パーサー</strong> をカバーし、ツール解析の前に <code>&lt;think&gt;</code> 推論が分割されます。</li>
+<li><code>ChatDelta</code>、<code>ToolCallDelta</code> および推論ストリームは、llama-cpp バックエンドとまったく同じように実行されます。</li>
+</ul>
+<p><code>tool_parser:</code> および <code>reasoning_parser:</code> はモデル オプションで、設定を解除すると自動検出されます。</p>
+<p>開始するには、通常のバックエンド インストールを行います。</p>
+<pre><code class="language-yaml">name: qwen3-vllm
+backend: vllm-cpp
+context_size: 8192
+parameters:
+  model: Qwen3-4B      # a safetensors directory or a .gguf file
+options:
+- max_num_seqs:16      # also: block_size:&lt;n&gt;, num_blocks:&lt;n&gt;
+</code></pre>
+<p>ビルド マトリックスは、CPU amd64/arm64、CUDA 12/13 (Blackwell <code>120a;121a</code> を含む)、GB10 用の L4T arm64、Vulkan、および Darwin Metal をカバーしており、ギャラリー メタと 12 の画像エントリが含まれています。 llama-cpp GGUF と vllm セーフテンソル インポーターは優先順位を交換できるようになったので、インポート時にバックエンドを選択できるようになりました。</p>
+<p><strong>Apple Silicon は MLX GEMM プロバイダーを取得します。</strong> darwin ビルド ベンダー vllm.cpp のオプションの MLX バックエンド。アップストリームは最大 124 MB を獲得する必要があるため、デフォルトでオフにします。 M4 で測定 (Qwen3-1.7B-bf16、p=512 g=128、アームは 1 つのバイナリで切り替えられるため、ビルド差の交絡はありません):</p>
+<p>|バッチ | MLX トーク/秒 |ネイティブトーク |スピードアップ | MLX TTFT |ネイティブTTFT |
+|--:|--:|--:|--:|--:|--:|
+| 1 | 5.79 | 3.08 | <strong>1.88x</strong> | 3.32 | 7.68 |
+| 4 | 15.75 | 10.24 | <strong>1.54x</strong> | 9.63 | 18.77 |
+| 16 | 38.65 | 17.69 | <strong>2.19x</strong> | 18.33 | 54.48 |</p>
+<p>これらは拘束力ではなく指標として読み取ってください。スプレッドが 9.4% に達する 2 レップの場合、乗数は約 +/-10% になります。ギャップはノイズよりもはるかに大きく、最初のトークンまでの時間は範囲全体でおよそ半分になります。</p>
+<p><strong>これらはアルファ開発ビルドであり、リリースされたバックエンドではありません。</strong> vllm.cpp は初期のものです。 4.8 で出荷されるので、依存するものに対応できるというわけではなく、試してみたい人が試してみることができ、実際の使用では <code>llama-cpp</code> がデフォルトのままです。粗い部分が予想されます。
+CPU パスは、完全な Ginkgo スイートを使用して <code>Qwen3.5-2B-UD-Q8_K_XL.gguf</code> に対してエンドツーエンドで検証されます。ブロッキングおよびストリーミング バイト パリティ、貪欲な決定論、ストップ ワード、GBNF 制約付き生成、同時ストリーム、実際のテンプレート レンダリング、推論分割、スキーマ有効な引数を返す <code>required</code> ツール呼び出し、およびエンジンがツール自体を実行して解析されたデルタをストリームする ZZPH100​​ZZ 実行です。 GPU イメージは構築されて出荷されますが、その実行時の動作はそのゲートを通過していません。アップストリームの vLLM とのスループットの比較は主張されていません。壊れたものを報告してください。</p>
+<blockquote>
+<p>🔗 PR: #11100、#11137</p>
+</blockquote>
+<h3>🧊 3D 生成、エンドツーエンド</h3>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/mudler/LocalAI/master/website/static/media/3d-generation.gif" alt="GLB ビューアで回転する生成された 3D ラマ" width="760">
+  <br><em>trellis2-4b、2,502,928 頂点、ブラウザを開きます。</em>
+</p>
+<p>LocalAI は新しいモダリティを獲得します。 Image-to-3D は、既存のエンドポイント (<code>backend.proto</code> の <code>Generate3D</code> RPC)、ローダーがサービスを提供できるバックエンドを認識できる <code>FLAG_3D</code> 機能、および <code>POST /v1/3d/generations</code> に固定されるのではなく、スタック全体に接続されます。</p>
+<p>その背後にある最初のエンジンは <strong><code>trellis2cpp</code></strong> で、TRELLIS.2 を介したネイティブの画像から 3D へのバックエンドです。 React UI は、ネイティブ GLB ビューアを備えた 3D 生成ページ、リロード後も世代が存続できるように IndexedDB に基づいた履歴、実際に印刷する出力のプレビュー可能な印刷再メッシュを取得します。</p>
+<blockquote>
+<p>🔗 PR: #10979</p>
+</blockquote>
+<h3>🔊 audio.cpp: 1 つのバックエンド、6 つのオーディオ エンドポイント</h3>
+<p><strong><code>audio-cpp</code></strong> は、マルチファミリー ggml オーディオ エンジンである <a href="https://github.com/0xShug0/audio.cpp">audio.cpp</a> をラップします。モデル ファミリごとに 1 つのバックエンドではなく、単一のバックエンド プロセスが 1 つのランタイム ボキャブラリを通じて複数の無関係なファミリにサービスを提供し、GGUF 独自の <code>audiocpp.model_spec.family</code> メタデータ キーからファミリを選択するため、モデルをロードするバックエンド固有のオプションは必要ありません。</p>
+<p>|エンドポイント |家族 |
+|---|---|
+| <code>/v1/audio/speech</code> (バッチ + ストリーミング) | supertonic、chatterbox (音声クローン)、irodri-voicedesign (<code>instructions</code> 経由の音声デザイン) |
+| <code>/v1/audio/transcriptions</code> (バッチ、ストリーミング、ライブ) |シトリネット、ネモトロン、強制アライナー |
+| <code>/v1/audio/vad</code> | silero-vad、マーブルネット-vad |
+| <code>/v1/audio/diarize</code> |ソートフォーマー |
+| <code>/audio/transform</code> | htdemucs (4 ステム分離)、chatterbox (音声変換)、seedvc-singing、vevo2 (スピーチツースピーチ) |
+| <code>/v1/sound-generation</code> |安定したオーディオ-SFX |</p>
+<p>13 のギャラリー エントリが同梱されており、エンジンが実際に処理できるタスクの種類ごとに 1 つの代表的なモデルが含まれています。正直に RPC をサポートできない場合は、空の成功ではなく理由付きで <code>UNIMPLEMENTED</code> を返し、失敗したロードは <code>success: false</code> ではなく gRPC エラーとなるため、ローダーの貪欲なバックエンド プローブが、サービスを提供できないモデルとしてそれを黙って選択することはありません。</p>
+<p>2 つの変更はバックエンドを超えて影響を及ぼします。 <code>backend.proto</code> は <code>AudioTransformStem</code> と <code>AudioTransformResult.stems</code> をゲインするため、ソース分離により単一のミックスダウンではなくステム セット全体を返すことができます。そして、<code>/audio/transform</code> は 16 kHz モノラル フォールドをハードコーディングしなくなりました。そのフォールドにより 4 ステム分離が構造上到達不可能になったため、バックエンドごとの機能となり、既存のバックエンドではそれを明示的に保持し、未登録のバックエンドのデフォルトではアップロードをそのままにしておくようになりました。</p>
+<p>プラットフォーム: CPU (amd64 および arm64)、Linux 上の CUDA 12、CUDA 13、および Vulkan、さらに darwin-arm64 上の Metal。アップストリームがサポートしていない ROCm はありません。</p>
+<blockquote>
+<p>🔗 PR: #11141</p>
+</blockquote>
+<h3>📊 1 行のストリップとアクティビティ ページ</h3>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/mudler/LocalAI/master/website/static/media/v4-8-0-ui-activity.png" alt="4 つのインストールが実行されているアクティビティ ページ" width="900">
+  <br><em>4 つのバックエンド インストールが進行中で、すでに完了したものの記録が含まれます。</em>
+</p>
+操作バーは、各ページの上に実行中の操作ごとに 1 行をレンダリングしました。 4 つのモデルのインストールとバックエンドをキューに入れると、最後のモデルが完了するまで、すべてのルートでビューポートの大部分が占有されました。 2 つのことが混同されていました。1 行を必要とするグローバルな「何かが起こっている」信号と、1 ページを必要とする何が起こっているかの詳細です。
+<p>ストリップは永続的に単一行に折りたたまれ、<code>+N more</code> 錠剤を使用した 1 つの操作 (最初に失敗、それ以外の場合は最も進んでいない実行操作) が表示されます。その <code>✕</code> は <strong>ストリップを非表示にし、決してキャンセル</strong>しません。これは意図的な変更です。以前は、同じグリフがある行で 17 GB のダウンロードをキャンセルし、次の行でメッセージを無視していました。 「キャンセル」はラベル付きボタンの後ろのページに移動しました。</p>
+<p><code>/app/activity</code> の新しい管理者専用アクティビティ ページには、ストリップが削除する必要がある詳細 (フェーズ、バイト、派生残り時間、クラスター インストールのノードごとの内訳)、キャンセルと再試行による未確認の失敗に対する「要注意」レーン、および完了内容の記録が含まれます。この記録は、制限された 50 エントリ リングであり、実際のギャップを縮めます。<code>/api/operations</code> は、成功した瞬間に操作をドロップしたため、離れたユーザーは、インストールが完了したか、失敗したか、またはまったく開始されなかったのかを知る方法がありませんでした。</p>
+<p>途中でいくつかの潜在的な UI バグが修正されました。失敗した削除を再試行するとモデルが再ダウンロードされ、キューに入れられた操作がスピナーで「インストール中」としてレンダリングされ、長いエラー メッセージがすべてのページでビューポートを最大 270 ピクセル超えて押し出され、検証中に操作ごとに ETA が空白になりました。</p>
+<blockquote>
+<p>🔗 PR: #11163</p>
+</blockquote>
+<h3>🎛️ 1 つのギャラリー エントリ、複数のビルド</h3>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/mudler/LocalAI/master/website/static/media/v4-8-0-ui-model-variants.png" alt="すべてのバリアントをリストするモデル詳細ペイン" width="900">
+  <br><em>1 つのエントリ、4 つのビルド。 LocalAI は、適合する最大のものを選択し、 自動選択としてマークします。</em>
+</p>
+<p>ギャラリー エントリは、同じウェイトの代替ビルドである他のギャラリー エントリへの参照のリストである <code>variants:</code> を宣言できるようになりました。</p>
+<pre><code class="language-yaml">- name: nanbeige4.1-3b-q4      # still a normal, complete, installable entry
+  url: github:mudler/LocalAI/gallery/nanbeige4.1.yaml@master
+  overrides: {parameters: {model: nanbeige4.1-3b-q4_k_m.gguf}}
+  files: [...]
+  variants:
+    - model: nanbeige4.1-3b-q8
+</code></pre>
+<p>インストール時に次の順序で選択します。</p>
+<ol>
+<li>バックエンドが実行できないバリアントをここに削除します。 Linux では MLX が消え、Mac では CUDA が消えます。バックエンド名に由来するため、作成者はハードウェア条件を記述することはありません。</li>
+<li>適合しないものを削除します。GPU ホスト上の VRAM、CPU ホスト上の cgroup 対応システム RAM なので、コンテナーには独自の制限が適用されます。</li>
+<li>フットプリントが大きいほど、同じ重量でより優れたビルドであるということに基づいて、残っている最大のものを選択します。</li>
+</ol>
+<p>エントリ自体のビルドはそのランキングで競合し、除外されることはありません。そのため、選択は常にインストール可能なもので終了します。</p>
+<p>サイズは既存の <code>pkg/vram</code> 推定子 (リモート GGUF ヘッダー、HTTP <code>HEAD</code>、宣言された <code>size:</code>、その後 HF リポジトリ リスト) から取得されます。決定するために何もダウンロードされず、プローブの失敗によってインストールが失敗することはありません。</p>
+<p>自動選択がデフォルトであり、すべてのサーフェスでこれをオーバーライドできます。<code>POST /models/apply</code> および <code>POST /api/models/install/:id</code>、<code>local-ai models install &lt;name&gt; --variant &lt;variant&gt;</code> の <code>variant</code>、<code>install_model</code> MCP ツールの <code>variant</code> パラメーター、およびモデル テーブルの分割ボタン メニューです。明示的な選択は、意図的な演算子のオーバーライドであるため、適合しない場合でも警告とともに受け入れられます。</p>
+<p>既存のインストールは影響を受けません。リリースされたすべての LocalAI は <code>gallery/index.yaml</code> をライブで読み取り、理解できないキーを無視します。そのため、古い client は <code>variants:</code> を削除し、以前とまったく同じようにエントリをインストールします。仕様は、それを真実に保つために、レガシー形状の構造体を通じて実際のインデックスを再解析します。
+言及する価値のある既知のギャップ: 分散モードでは、<code>InstallModel</code> はモデルにサービスを提供するワーカーではなくフロントエンドに対して解決されるため、小規模なフロントエンドと大規模なワーカーを持つクラスターは控えめに選択します。単一エントリ内のプローブは引き続きシリアルであり、上限はありません。</p>
+<blockquote>
+<p>🔗 PR: #10943、#10983、#10992、#11027、#11139</p>
+</blockquote>
+<h3>📦 ハグフェイスモデルアーティファクト</h3>
+<p>Hugging Face からのモデル アーティファクトは、管理されたスナップショット フローとして実体化されるようになりました。つまり、不変のスナップショット解像度、進行状況レポートを伴う認証されたダウンロード、ギャラリーのインストールとプリロードでの実体化、ステージングされたアーティファクトへのランタイム バインディング、UI での進行状況の表示などです。 Python バックエンドは、独自に取得するのではなく、Go ダウンロード パスを再利用します。</p>
+<p>それに伴って、実質的なフォローアップも行われました。中断されたマテリアライゼーションを最初からやり直すのではなくファイルごとに再開し、各ライターが独自の部分ツリーにステージングし、リモート ワーカーが <code>base_model</code> オプションを受け取るようにコンパニオン アーティファクトが持続し、ディレクトリではなくファイルからロードされた単一ファイルの HF スナップショット、バックエンドによってゲートされた推測されたマテリアライゼーション、CIFS <code>EACCES</code> が失敗ではなくロック競合として扱われ、検証中に複数ファイルのインストールの進行状況が比例的に保たれるようになりました。</p>
+<blockquote>
+<p>🔗 PR: #10825、#10908、#10909、#10910、#10949、#10986、#10995、#11071、#11075、#11117</p>
+</blockquote>
+<h3>⚡ はるかに軽量な Web UI とトレース API</h3>
+<p>HTTP 層の 3 つの問題は、すべてライブ デプロイメントで測定され、ネットワーク上で発生する内容をすべて形成しているため、まとめて修正されました。</p>
+<p>サーバーは、<code>Accept-Encoding</code> に関係なく、<code>Content-Encoding</code> をまったく送信しませんでした。 gzip ミドルウェアがデフォルトでオンになり、<code>--disable-http-compression</code> / <code>LOCALAI_DISABLE_HTTP_COMPRESSION</code> および <code>--http-compression-min-length</code> / <code>LOCALAI_HTTP_COMPRESSION_MIN_LENGTH</code> (デフォルトは 1024) で制御可能になりました。ストリーミング応答は、gzip ライターの背後でバッファリングすると増分フラッシュが無効になり、ハング ストリームとして読み取られるため、明示的にスキップされます: SSE <code>Accept</code> ヘッダー、WebSocket アップグレード、完了、リアルタイム、音声、トランスクリプション、エージェント ジョブ、およびログテール パス プレフィックス。 gzip によって圧縮済みの形式がわずかに大きくなったため、すでに圧縮された形式もスキップされます。</p>
+<p>Vite はバンドル ファイル名をコンテンツ ハッシュするため、<code>/assets/</code> URL でコンテンツを変更することはできませんが、出荷時には <code>Cache-Control</code>、<code>ETag</code>、または <code>Last-Modified</code> は含まれません。これらは <code>public, max-age=31536000, immutable</code> を保持するようになり、<code>index.html</code> は明示的に <code>no-cache</code> であるため、デプロイが選択され、ハッシュ化されていないロケール JSON には 5 分のポリシーが適用されます。</p>
+<p><code>/api/traces</code> は、UI が 5 秒ごとにポーリングした 21 MB のページ分割されていない BLOB を返していました。両方のリスト エンドポイントが <code>limit</code> (デフォルトは 50、最大 1000、すべてに <code>0</code>)、<code>offset</code> および <code>full</code> を受け入れ、デフォルトで要約を行うようになりました。本文とヘッダーは削除され、バイト カウンターは保持されるため、UI は欠落したものを引き続き報告できます。すべてのトレースにはプロセス存続期間 <code>id</code> が含まれており、<code>GET /api/traces/{id}</code> は展開またはエクスポート時の完全なレコードを提供します。ページング メタデータは <code>X-Total-Count</code>、<code>X-Trace-Offset</code>、および <code>X-Trace-Limit</code> に乗っているため、リスト本体は既存のコンシューマーにとってプレーンな JSON 配列のままです。</p>
+<p>| |前 |後 |変更 |
+|---|---|---|---|
+|ネットワーク経由で JS + CSS に反応する | 2,815,513 B | 807,918 B | <strong>3.48 倍小さい</strong> |
+|すべての埋め込みアセット (フォントを含む) | 3,953,917 B | 1,559,787 B | 2.53 倍小さい |
+|ナビゲーション資産の転送を繰り返す |完全再ダウンロード | 0バイト |削除されました |
+| <code>/api/backend-traces</code> ポーリング ペイロード | 21,131,097 B | 7,201 B | <strong>~2900 倍小さい</strong> |</p>
+<blockquote>
+<p>🔗 PR: #11056</p>
+</blockquote>
+<h3>🎚️ ノードごとの VRAM 割り当て予算</h3>
+<p>オペレーターは、LocalAI がノード上のモデル割り当てに使用する VRAM の量を、パーセント (<code>80%</code>) または絶対量 (<code>12GB</code>) として制限できるようになりました。 LocalAI は、割り当てを決定するために VRAM を読み取るすべての場所で、使用可能な VRAM が物理的な値を超えることのないハード シーリングである <code>min(detected, budget)</code> を使用するようになりました。 100% を超えるパーセンテージは拒否されます。物理値を超える絶対値はクランプされます。</p>
+<pre><code>LOCALAI_VRAM_BUDGET=80%
+LOCALAI_VRAM_BUDGET=12GB
+</code></pre>
+<p>これは <code>local-ai</code> と <code>local-ai worker</code> (<code>--vram-budget</code> も) の両方に適用され、スタンドアロンの設定ページからライブで、また分散ノード UI のノードごとに編集できます。</p>
+<p>2 つのパスは意図的に非対称になっています。</p>
+<ul>
+<li><strong>スタンドアロン</strong>、プロセスごとのハード キャップ。 <code>xsysinfo</code> はこれをプロセス グローバル デフォルトとして保持するため、ハードウェア デフォルト、コンテキストの自動適合、GGUF 警告、およびウォッチドッグはすべてそれを継承します。</li>
+<li><strong>分散</strong>、配置上限。ワーカーは生の VRAM とその予算文字列を報告します。レジストリはそれを解決し、登録時とハートビート時に保存された <code>available_vram</code> を制限するため、SQL スケジューラはクエリを変更する必要がありません。ワーカーは依然として、自身のコンテキストに適合するために完全なカードを参照します。</li>
+</ul>
+<p><code>PUT</code>/<code>DELETE /api/nodes/:id/vram-budget</code> による管理者オーバーライドはワーカーの再起動後も存続し、<code>set_node_vram_budget</code> MCP ツールとして公開されます。</p>
+<p>デフォルトの未設定は、検出されたすべての VRAM を意味するため、既存の展開は変更されません。</p>
+<blockquote>
+<p>🔗 PR: #10833</p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/mudler/LocalAI/releases/tag/v4.8.0" target="_blank" rel="noopener"> 変更リスト · GitHub で見る <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> 出典 · レビュー済み </h2>  </div> <dl class="trust-source-dl"> <div> <dt>上流</dt> <dd><a href="https://github.com/mudler/LocalAI" target="_blank" rel="noopener">mudler/LocalAI<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>変更リスト</dt> <dd><a href="https://github.com/mudler/LocalAI/releases/tag/v4.8.0" target="_blank" rel="noopener">GitHub で見る<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>出典</dt> <dd>上流</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/localai/4.8.1/"> <span class="k">← 次へ</span> <span class="t">v4.8.1</span> </a> <a href="/releases/localai/4.7.1/"> <span class="k">前へ →</span> <span class="t">v4.7.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">出典</div> <ul class="rail-list"> <li> <a href="https://github.com/mudler/LocalAI/releases/tag/v4.8.0" target="_blank" rel="noopener"> <span>GitHub で見る</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/mudler/LocalAI" target="_blank" rel="noopener"> <span>mudler/LocalAI</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/LocalAI/LocalAI_v4.8.0/" hreflang="zh-Hans"> <span>中国語訳</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">バージョン履歴</summary> <ul class="rail-list"> <li> <a href="/releases/localai/4.12.1/"> <span class="v">v4.12.1</span> <span class="d">26-10-23</span> </a> </li><li> <a href="/releases/localai/4.12.0/"> <span class="v">v4.12.0</span> <span class="d">26-10-22</span> </a> </li><li> <a href="/releases/localai/4.11.0/"> <span class="v">v4.11.0</span> <span class="d">26-10-02</span> </a> </li><li> <a href="/releases/localai/4.10.0/"> <span class="v">v4.10.0</span> <span class="d">26-09-17</span> </a> </li><li> <a href="/releases/localai/4.9.0/"> <span class="v">v4.9.0</span> <span class="d">26-08-20</span> </a> </li><li> <a href="/releases/localai/4.8.2/"> <span class="v">v4.8.2</span> <span class="d">26-08-07</span> </a> </li><li> <a href="/releases/localai/4.8.1/"> <span class="v">v4.8.1</span> <span class="d">26-08-06</span> </a> </li><li> <a href="/releases/localai/4.8.0/" aria-current="true"> <span class="v">v4.8.0</span> <span class="d">26-08-05</span> </a> </li> </ul> <a href="/ja/releases/localai/" class="mono rail-all"> すべての 19 件を見る →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ja/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>オープンソースのリリース インテリジェンスが毎日公開されます。</p> </div> <div class="footer-col"> <h3>追跡</h3> <ul> <li><a href="/ja/releases/">リリース</a></li> <li><a href="/ja/projects/">プロジェクト</a></li> <li><a href="/ja/releases.xml">RSS フィード</a></li> </ul> </div> <div class="footer-col"> <h3>アーカイブ</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">中文アーカイブ</a></li>   </ul> </div> <div class="footer-col"> <h3>情報</h3> <ul> <li><a href="/privacy/">プライバシーポリシー</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release note は上流プロジェクトに属します。</span> <a href="/privacy/">プライバシーポリシー</a> <span>静的サイト・Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="リリースを検索"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="リリース、プロジェクト、バージョンを検索…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

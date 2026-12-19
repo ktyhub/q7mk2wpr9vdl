@@ -1,0 +1,551 @@
+<!DOCTYPE html><html lang="es" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>pytorch v2.15.0 Release review — STAGS NextStack</title><meta name="description" content="结论：pytorch v2.15.0 是安全修补兼行为调整，建议先核对兼容项再升级。[事实] 可核对的改动是：修复新的 NCCL 后端生命周期错误：当 Work 比 destroyprocessgroup() 寿命长时崩溃或挂起；修复崩溃、内部错误和保护边缘情况"><meta name="keywords" content="release note de código abierto, rastreador de lanzamientos, agregador changelog, cambios importantes, rastreador de desuso, lanzamientos de Kafka, lanzamientos de Spring Boot, lanzamientos de Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/es/releases/pytorch/2.15.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/es/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="pytorch v2.15.0 Release review — STAGS NextStack"><meta property="og:description" content="结论：pytorch v2.15.0 是安全修补兼行为调整，建议先核对兼容项再升级。[事实] 可核对的改动是：修复新的 NCCL 后端生命周期错误：当 Work 比 destroyprocessgroup() 寿命长时崩溃或挂起；修复崩溃、内部错误和保护边缘情况"><meta property="og:url" content="https://www.stags.cn/es/releases/pytorch/2.15.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="es_ES"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"es","description":"STAGS indexa las notas de versión de proyectos de infraestructura e IA – cambios incompatibles, obsolescencias y migraciones – en un único feed en inglés.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/es/releases/pytorch/2.15.0/#article","headline":"pytorch v2.15.0 Release review","datePublished":"2026-10-28","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/pytorch/pytorch"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">Ir al contenido</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/es/" class="brand" aria-label="STAGS NextStack — Información de versiones open source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/es/projects/">Proyectos</a><a href="/es/releases/">Versiones</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/es/projects/" class="navmenu-item">Proyectos</a><a href="/es/releases/" class="navmenu-item">Versiones</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Buscar versiones"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Buscar</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Idioma"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">ES</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Idioma"> <p class="langmenu-head">Idioma</p> <a class="langmenu-item" href="/es/releases/pytorch/2.15.0/" hreflang="es" lang="es" aria-current="true" data-on="true"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/zh/release_note/pytorch/pytorch_v2.15.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/es/">Inicio</a> <span class="sep">/</span> <a href="/es/projects/">Proyectos</a> <span class="sep">/</span> <a href="/es/releases/pytorch/">pytorch</a> </nav> <h1 class="detail-title"> <span class="p">pytorch</span> v2.15.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/es/releases/pytorch/">Project release records<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">Esta página está traducida automáticamente. El texto original en inglés es la referencia.</span>  <span class="sep" aria-hidden="true"></span> <span class="k">Original</span> <a href="https://github.com/pytorch/pytorch" target="_blank" rel="noopener">pytorch/pytorch<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>4494 palabras · 21 lectura mínima</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">Menor</span> <span><span class="k">Publicado</span>28 oct 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/es/releases/pytorch/2.15.0/">Copiar enlace</button> </div> </header> <div class="article-body">    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Cambiar arquitectura</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：pytorch v2.15.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">pytorch v2.15.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">User-facing </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">NCCL roll</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">single NCCL pa</text>
+<text x="387.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">rewritten NCCL</text>
+<rect x="415.5" y="54" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="429.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Public to</text>
+<text x="429.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no public MPS </text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">public torch.m</text>
+<rect x="649.0" y="54" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Platform/</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">older CUDA-def</text>
+<text x="854.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">CUDA 13.2 defa</text>
+<rect x="882.5" y="54" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Getting s</text>
+<text x="896.5" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Training and</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FSDP2 mem</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">coarser memory</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">finer control </text>
+<rect x="415.5" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Pipelinin</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">plain gradient</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">CUDA-graph-cap</text>
+<rect x="649.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Gradient </text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">gradient reduc</text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">gradient reduc</text>
+<rect x="882.5" y="186" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torchrun </text>
+<text x="896.5" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="121.4" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="285.4" cy="334" r="5" fill="var(--amber)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">NCCL comm</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">legacy NCCL im</text>
+<text x="287.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">rewritten, cle</text>
+<rect x="315.4" y="318" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="334" r="5" fill="var(--live)"/>
+<text x="329.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">One-sided</text>
+<text x="329.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no one-sided t</text>
+<text x="420.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">one-sided tran</text>
+<rect x="448.9" y="318" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="334" r="5" fill="var(--live)"/>
+<text x="462.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">NVGEMM NV</text>
+<text x="462.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">4-bit NVFP4 de</text>
+<text x="554.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fewer, better-</text>
+<rect x="582.3" y="318" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="334" r="5" fill="var(--live)"/>
+<text x="596.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Apple Sil</text>
+<text x="596.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no float8_e4m3</text>
+<text x="687.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">float8_e4m3fn </text>
+<rect x="715.7" y="318" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="819.1" cy="334" r="5" fill="var(--accent)"/>
+<text x="729.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.ops</text>
+<text x="729.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">pybind11-based</text>
+<text x="821.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="729.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">PyTorch-native</text>
+<text x="821.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#193451</text>
+<rect x="849.1" y="318" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="952.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="863.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Selective</text>
+<text x="863.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">PREFER_RECOMPU</text>
+<text x="954.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="863.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">outputs saved </text>
+<text x="954.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#196956</text>
+<rect x="982.6" y="318" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.lib</text>
+<text x="996.6" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Checkpoint s</text>
+<rect x="182.0" y="450" width="299.3" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--amber)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.load w</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">nested jagged </text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">nested tensors</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#194380</text>
+<rect x="493.3" y="450" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">import torch</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">module body co</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">re-execution r</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#194654</text>
+<rect x="804.7" y="450" width="299.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Build depend</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Broad upgrade: new default NCCL backend and one-sided transports demand config checks and a weights_only allowlist update, but rollbacks and safe_globals escape hatches keep migration low-risk.</text>
+</svg></div> <figcaption>Dibujado por STAGS Research</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><p>#pytorchv2.15.0</p>
+<h1>PyTorch 2.15.0 Release Note</h1>
+<ul>
+<li><a href="#destacados">Destacados</a></li>
+<li>[Cambios incompatibles con versiones anteriores](#cambios-incompatibles con versiones anteriores)</li>
+<li><a href="#desaprobaciones">Desaprobaciones</a></li>
+<li><a href="#nuevas-caracter%C3%ADsticas">Nuevas funciones</a></li>
+<li><a href="#mejoras">Mejoras</a></li>
+<li>[Corrección de errores](#correcciones de errores)</li>
+<li><a href="#rendimiento">Rendimiento</a></li>
+<li><a href="#documentaci%C3%B3n">Documentación</a></li>
+<li><a href="#seguridad">Seguridad</a></li>
+<li><a href="#desarrolladores">Desarrolladores</a></li>
+</ul>
+<h1>Destacados</h1>
+<tabla>
+  <tr><td><strong>El backend NCCL reescrito pasa a ser el predeterminado</strong>, con un registrador de vuelo que se volca cuando se bloquea y <code>TORCH_DIST_USE_NCCL2=0</code> o <code>nccl-legacy</code> como rutas de reversión</td></tr>
+  <tr><td><strong>Transportes unilaterales para <code>torch.distributed</code></strong>, con un backend NIXL y transferencias capturables mediante gráficos CUDA</td></tr>
+  <tr><td><strong>FSDP2 y la canalización obtienen un control de comunicación y memoria más preciso</strong>, con fp32 para parámetros sensibles a la precisión, acumulación de gradiente capturado mediante gráficos CUDA y reducción de gradiente superpuesta con computación</td></tr>
+  <tr><td><strong>Decodificación LLM de 4 bits (NVFP4) más rápida en GPU NVIDIA Blackwell</strong> mediante menos lanzamientos de kernel mejor superpuestos en NVGEMM</td></tr>
+  <tr><td><strong>Apple Silicon obtiene FP8 y una decodificación más rápida</strong>, con <code>float8_e4m3fn</code> y <code>_scaled_mm</code>, un nuevo <code>grouped_mm</code> con una ruta rápida de decodificación (1.32–1,34x tokens/s en decodificación MoE) y <code>torch.mps.Stream</code> público. API</td></tr>
+  <tr><td><strong>Compatibilidad de plataforma más amplia</strong> con kernels FlyDSL en AMD gfx950, compatibilidad con Tensor Data Mover para gfx1250 (MI450), ruedas ROCm 10.0, creación de kernel SYCL más simple y creación de perfiles multiGPU en GPU Intel, CUDA 13.2 como rueda predeterminada con CUDA 13.4 al lado y <code>torch.compile</code> en Python 3.15</td></tr>
+</tabla>
+Para obtener más detalles sobre estas características destacadas, puede consultar la publicación del blog del lanzamiento. A continuación se muestran los release note completos para esta versión.
+# Cambios incompatibles hacia atrás
+## Python Interfaz
+### `import torch` ya no se puede volver a ejecutar en el mismo proceso, incluso a través de `importlib.reload(torch)` (#194654)
+La reimportación de `importlib.reload(torch)` y `del sys.modules["torch"]` + ahora aumenta, al igual que el reintento de `import torch` después de que falló. Volver a ejecutar el cuerpo del módulo ya no era seguro exactamente de la misma manera que el reintento, por lo que la nueva verificación no distingue los dos. El uso normal no se ve afectado: una importación exitosa deja `torch` en `sys.modules`, por lo que el cuerpo nunca se vuelve a ejecutar, y las importaciones reentrantes desde una extensión de backend durante la carga automática aún provocan un cortocircuito en `sys.modules` sin alcanzar la verificación.
+Versión 2.14:
+```python
+import importlib
+import torch
+<p>importlib.reload(torch)</p>
+<h1>RuntimeError: Only a single TORCH_LIBRARY can be used to register the namespace triton; ...</h1>
+<h1>(re-importing after a failed <code>import torch</code> failed with similarly misleading errors or could segfault)</h1>
+<pre><code>Versión 2.15:
+```python
+import importlib
+import torch
+
+importlib.reload(torch)
+# ImportError: `torch` can only be initialized once per process, so this module cannot
+# be imported again: neither via `importlib.reload(torch)`, nor by re-importing after
+# a failed `import torch`.
+</code></pre>
+<h3>Los tensores anidados ya no están incluidos en la lista permitida para <code>torch.load(..., weights_only=True)</code> (#194380)</h3>
+<p>Los tensores anidados anidados, irregulares y con zancadas ya no están en la lista de permitidos predeterminada de <code>weights_only</code>. La carga de un punto de control que contiene uno con <code>weights_only=True</code> (el valor predeterminado) ahora falla con <code>Unsupported global: GLOBAL torch.nested._internal.nested_tensor._rebuild_njt was not an allowed global by default</code> (o <code>GLOBAL torch._utils._rebuild_nested_tensor</code> para tensores anidados con zancadas). Para cargar puntos de control que contienen tensores anidados, permítalos explícitamente con <code>torch.serialization.safe_globals</code> (ver más abajo) o use <code>weights_only=False</code> para archivos trust.
+Versión 2.14:</p>
+<pre><code class="language-python">loaded = torch.load(&quot;njt.pt&quot;, weights_only=True)  # works
+</code></pre>
+<p>Versión 2.15:</p>
+<pre><code class="language-python">from torch.nested._internal.nested_tensor import _rebuild_njt, NestedTensor
+with torch.serialization.safe_globals([_rebuild_njt, NestedTensor]):
+    loaded = torch.load(&quot;njt.pt&quot;, weights_only=True)
+</code></pre>
+<h3>Los operadores llamados a través de <code>torch.ops.*</code> y <code>torch._C._dispatch_call_boxed</code> ahora usan la propia traducción de advertencias y excepciones de PyTorch en lugar de la de pybind11 (#193451)</h3>
+<p>Hacemos que las llamadas <code>torch.ops.*</code> pasen por la misma traducción de excepción y advertencia que el resto de la biblioteca. Esto significa que algunas traducciones de excepciones que solían ser manejadas por pybind ahora se manejan de forma nativa. Por lo tanto, se pierde la traducción de la excepción de pybind definida por el usuario. Es posible que se restaure en una versión futura como parte de una mejora más amplia del controlador de excepciones.
+Además, las advertencias <code>TORCH_WARN</code> de estos operadores ahora llegan al módulo <code>warnings</code> de Python, por lo que aparecen cuando las advertencias se convierten en errores (<code>-W error</code>). <code>std::out_of_range</code> todavía se convierte en <code>IndexError</code> (#195713).
+Versión 2.14:</p>
+<pre><code class="language-python"># C++ op: throw std::invalid_argument(&quot;bad size&quot;);
+try:
+    torch.ops.my_lib.my_op(x)
+except ValueError:  # pybind11 translation
+    ...
+</code></pre>
+<p>Versión 2.15:</p>
+<pre><code class="language-python"># C++ op: TORCH_CHECK_VALUE(false, &quot;bad size&quot;);
+try:
+    torch.ops.my_lib.my_op(x)
+except ValueError:
+    ...
+
+# TORCH_WARN from the op is now a Python warning
+with warnings.catch_warnings():
+    warnings.simplefilter(&quot;ignore&quot;)
+    torch.ops.my_lib.my_op(x)
+</code></pre>
+<h2>Autogrado</h2>
+<h3>Los puntos de control de activación selectiva ahora guardan, en lugar de volver a calcular, las salidas de los operadores con un efecto ordenado a menos que la política devuelva <code>CheckpointPolicy.MUST_RECOMPUTE</code> (#196956)</h3>
+<p>En modo ansioso, si una política <code>create_selective_checkpoint_contexts</code> devuelve <code>CheckpointPolicy.PREFER_RECOMPUTE</code> para un operador sin alias con un efecto ordenado (por ejemplo, a través de <code>register_effect(torch.library.EffectType.ORDERED)</code>), esa elección ahora se anula y sus resultados se guardan, por lo que el efecto secundario ya no se reproduce al retroceder. Esto puede aumentar la memoria de activación. Para mantener el comportamiento de 2.14, devuelva <code>CheckpointPolicy.MUST_RECOMPUTE</code> para ese operador. Se excluyen los operadores del espacio de nombres <code>c10d</code>. Bajo <code>torch.compile</code>, <code>CheckpointPolicy.MUST_RECOMPUTE</code> en un operador efectivo ahora aparece en el momento de la compilación: <code>RuntimeError: AOTAutograd does not support MUST_RECOMPUTE for effectful operations because forward effects cannot join the backward effect-token chain.</code> Use una política de guardado en su lugar.</p>
+<pre><code class="language-python">policy = lambda ctx, op, *args, **kwargs: CheckpointPolicy.PREFER_RECOMPUTE
+checkpoint(fn, x, use_reentrant=False, context_fn=lambda: create_selective_checkpoint_contexts(policy))
+# 2.14: an effectful op in fn runs twice; 2.15: once (use CheckpointPolicy.MUST_RECOMPUTE to replay)
+</code></pre>
+<h2>Distribuido (c10d)</h2>
+<h3>El backend de <code>nccl</code> ahora utiliza una implementación NCCL reescrita y limpia de forma predeterminada (#192281, #192895, #193237, #193241)</h3>
+<p><code>backend=&quot;nccl&quot;</code> (también el backend CUDA predeterminado de <code>init_process_group()</code>) ahora crea la nueva implementación. La implementación heredada está disponible como <code>backend=&quot;nccl-legacy&quot;</code> solo para esta versión: <strong><code>nccl-legacy</code> y <code>TORCH_DIST_USE_NCCL2=0</code> se eliminarán en la próxima versión</strong>, así que migre a <code>nccl</code> o <code>nccl-lazy</code>.
+Utilice <code>nccl</code> (inicialización ansiosa) de forma predeterminada. Utilice <code>nccl-lazy</code> cuando necesite comunicadores punto a punto independientes: los colectivos se ejecutan en un comunicador creado con entusiasmo, y cada par de pares de envío/recepción obtiene su propio comunicador y transmisión creados de manera diferida, por lo que P2P simultáneo con diferentes pares puede superponerse (como en el backend heredado).
+Diferencias con el backend heredado:</p>
+<ul>
+<li>Los comunicadores se crean con entusiasmo en <code>init_process_group()</code>/<code>new_group()</code>, asignando memoria GPU incluso para grupos no utilizados.</li>
+<li>Cada grupo está vinculado a un dispositivo CUDA: <code>device_id</code>, de lo contrario <code>LOCAL_RANK % torch.cuda.device_count()</code> (o el módulo de clasificación global del recuento de dispositivos); <code>torch.cuda.set_device()</code> no se utiliza. Los tensores de otra GPU fallan con <code>Expected tensor on cuda:X but found tensor on cuda:Y</code> o <code>ProcessGroupNCCL is bound to device cuda:X but an operation was issued on cuda:Y</code>. Pase <code>device_id</code> si es necesario; varias GPU por proceso requieren <code>nccl-legacy</code>.</li>
+<li><code>dist.get_backend_impl(...)</code> devuelve la nueva clase de backend, por lo que <code>isinstance(..., ProcessGroupNCCL)</code> es <code>False</code> y faltan métodos heredados como <code>comm_split_count()</code>.</li>
+<li>El valor <code>work.get_future()</code> de un <code>all_gather</code> asíncrono es la lista de salidas por rango, no una lista de un elemento que contiene un tensor apilado; En su lugar, lea la lista de salida pasada a <code>all_gather</code> (funciona en ambos backends).
+Para restaurar temporalmente el comportamiento heredado en 2.15, configure <code>TORCH_DIST_USE_NCCL2=0</code> en cada rango antes de crear el grupo de procesos, o use <code>nccl-legacy</code>:
+Versión 2.14:</li>
+</ul>
+<pre><code class="language-python">dist.init_process_group(&quot;nccl&quot;)  # ProcessGroupNCCL
+</code></pre>
+<p>Versión 2.15:</p>
+<pre><code class="language-python">dist.init_process_group(&quot;nccl&quot;, device_id=torch.device(&quot;cuda&quot;, local_rank))  # new implementation
+dist.init_process_group(&quot;nccl-lazy&quot;, device_id=torch.device(&quot;cuda&quot;, local_rank))  # independent P2P communicators
+dist.init_process_group(&quot;nccl-legacy&quot;)  # legacy implementation, removed in the next release
+</code></pre>
+<h2>Puntos de control distribuidos</h2>
+<h3>Los metadatos de puntos de control distribuidos ahora registran los pasos del tensor, por lo que los puntos de control guardados con PyTorch 2.15 no se pueden cargar con PyTorch 2.14 o versiones anteriores (#194251)</h3>
+<p><code>TensorProperties</code> obtiene un campo <code>strides</code> opcional en el archivo <code>.metadata</code> encurtido. En versiones anteriores, <code>dcp.load</code> genera un <code>CheckpointException</code> que informa <code>too many values to unpack (expected 5)</code>. No hay ninguna bandera para escribir el formato antiguo.
+Versión 2.14 (cargando un punto de control 2.15):</p>
+<pre><code class="language-python">dcp.load(state_dict, checkpoint_id=&quot;/ckpt/step_100&quot;)
+# CheckpointException: ... too many values to unpack (expected 5)
+</code></pre>
+<p>Versión 2.15:</p>
+<pre><code class="language-python">dcp.load(state_dict, checkpoint_id=&quot;/ckpt/step_100&quot;)  # loads 2.14 and 2.15 checkpoints
+</code></pre>
+<h2>FSDP2 distribuido</h2>
+<h3>Con <code>MixedPrecisionPolicy(reduce_dtype=None)</code>, <code>fully_shard</code> ahora acumula y reduce gradientes en el parámetro <code>grad_dtype</code> (su tipo d original por defecto) en lugar de en <code>param_dtype</code> (#194434).</h3>
+<p><strong>Esto es una ruptura BC</strong>: <code>mp_policy.reduce_dtype=None</code> ya no es <code>mp_policy.param_dtype</code> por defecto.</p>
+<ul>
+<li>[caso popular] parámetros fp32, <code>MixedPrecisionPolicy(param_dtype=bf16)</code>
+<ul>
+<li>antes: la acumulación de graduados y la reducción ocurren en bf16</li>
+<li>después: la acumulación de graduación y la reducción ocurren en fp32 (2x bytes de reducción-dispersión)</li>
+</ul>
+</li>
+<li>[caso raro] parámetros bf16, <code>MixedPrecisionPolicy(param_dtype=fp32)</code>
+<ul>
+<li>antes: la acumulación de graduados y la reducción ocurren en fp32</li>
+<li>después: la acumulación de graduados y la reducción ocurren en bf16
+Cómo lidiar con BC: configure explícitamente <code>mp_policy.reduce_dtype</code>.
+En la acumulación de graduados (sin reducción-dispersión), el <code>.grad</code> del parámetro no fragmentado siempre mantiene el valor acumulado, visible a través de <code>model.parameters()</code> mientras no está fragmentado. Antes de este cambio, <code>.grad</code> era <code>None</code> cuando se configuró <code>reduce_dtype</code> y difería de <code>param_dtype</code> (FSDP mantuvo la suma en un búfer oculto de <code>reduce_dtype</code>).
+Versión 2.14:</li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-python"># fp32 parameters
+mp_policy = MixedPrecisionPolicy(param_dtype=torch.bfloat16)
+fully_shard(model, mp_policy=mp_policy)
+# gradients accumulate and reduce-scatter in bf16
+</code></pre>
+<p>Versión 2.15:</p>
+<pre><code class="language-python"># fp32 parameters
+mp_policy = MixedPrecisionPolicy(param_dtype=torch.bfloat16)
+fully_shard(model, mp_policy=mp_policy)
+# gradients accumulate and reduce-scatter in fp32
+
+# to keep the 2.14 behavior, set reduce_dtype explicitly
+mp_policy = MixedPrecisionPolicy(param_dtype=torch.bfloat16, reduce_dtype=torch.bfloat16)
+fully_shard(model, mp_policy=mp_policy)
+</code></pre>
+<h2>Tubería distribuida</h2>
+<h3><code>torch.distributed.config.pipeline_per_direction_p2p</code> pasa a llamarse <code>pipeline_per_edge_p2p</code> y ahora utiliza un comunicador por borde dirigido de rango a rango (#196666)</h3>
+<p>Los nombres antiguos se eliminaron sin alias: al establecer el atributo se genera <code>AttributeError: torch.distributed.config.pipeline_per_direction_p2p does not exist</code> y <code>TORCH_DISTRIBUTED_PIPELINE_PER_DIRECTION_P2P</code> se ignora silenciosamente.
+Versión 2.14:</p>
+<pre><code class="language-python">dist_config.pipeline_per_direction_p2p = True
+</code></pre>
+<p>Versión 2.15:</p>
+<pre><code class="language-python">dist_config.pipeline_per_edge_p2p = True  # or TORCH_DISTRIBUTED_PIPELINE_PER_EDGE_P2P=1
+</code></pre>
+<h2>Perfilador</h2>
+<h3>Los seguimientos de pila de C++ ahora están simbolizados con <code>dladdr</code> en lugar de <code>addr2line</code> de forma predeterminada (#195462)</h3>
+<p><code>TORCH_DISABLE_ADDR2LINE</code> ahora está activado de forma predeterminada, ya que <code>addr2line</code> es lento y puede bloquearse. Los marcos de C++ en los errores <code>TORCH_SHOW_CPP_STACKTRACES=1</code> y las instantáneas de memoria CUDA ahora muestran la ruta de la biblioteca y el desplazamiento, además del nombre del símbolo solo si se exportan (de lo contrario, <code>??</code>). Para restaurar <code>addr2line</code>, configure <code>TORCH_DISABLE_ADDR2LINE=0</code> o <code>TORCH_SYMBOLIZE_MODE=addr2line</code>.</p>
+<pre><code class="language-bash">TORCH_SHOW_CPP_STACKTRACES=1 TORCH_DISABLE_ADDR2LINE=0 python train.py
+</code></pre>
+<h3>Las instantáneas de memoria CUDA registran la etiqueta <code>mallocWithAddress</code> del asignador en un nuevo campo <code>internal_metadata</code> en lugar de agregarla a <code>user_metadata</code> (#193432)</h3>
+<p><code>user_metadata</code> en las entradas de seguimiento de <code>torch.cuda.memory._snapshot()</code> ahora es exactamente lo que se configuró con <code>torch.cuda.memory._set_memory_metadata</code> (que ahora también acepta un dictado). Las herramientas que buscaron <code>user_metadata</code> por <code>mallocWithAddress</code> deben leer <code>internal_metadata</code> en su lugar.</p>
+<pre><code class="language-python"># 2.14
+tagged = [e for e in trace if &quot;mallocWithAddress&quot; in e[&quot;user_metadata&quot;]]
+# 2.15
+tagged = [e for e in trace if e.get(&quot;internal_metadata&quot;) == &quot;mallocWithAddress&quot;]
+</code></pre>
+<h3>Eliminar la propiedad obsoleta <code>FunctionEvent.metadata_json</code> (#198265)</h3>
+<p>Al acceder a él ahora se genera <code>AttributeError: 'FunctionEvent' object has no attribute 'metadata_json'</code> y se elimina el argumento del constructor <code>metadata_json</code>. Utilice <code>FunctionEvent.metadata</code>, un diccionario que se completa cuando se configura <code>_ExperimentalConfig(expose_kineto_event_metadata=True)</code> (no el obsoleto <code>event_metadata</code>).</p>
+<pre><code class="language-python">metadata = event.metadata_json  # 2.14: JSON string
+metadata = event.metadata  # 2.15: dict[str, Any] or None
+</code></pre>
+<h3>Cambie el nombre del backend experimental del perfilador de monitores CUPTI a Cuspy, sin alias para los nombres antiguos (#195881)</h3>
+<p>En <code>_ExperimentalConfig(custom_profiler_config=...)</code>, <code>&quot;cupti_monitor&quot;</code> ahora es <code>&quot;cuspy&quot;</code> y <code>&quot;cupti_monitor_async_export&quot;</code> ahora es <code>&quot;cuspy_async_export&quot;</code>; Los nombres antiguos vuelven silenciosamente al backend predeterminado de Kineto. <code>prof.take_pending_cupti_export()</code> ahora es <code>take_pending_cuspy_export()</code> (el antiguo nombre plantea <code>AttributeError</code>). Prefiere el nuevo <code>torch.profiler.CuspyConfig</code>.</p>
+<pre><code class="language-python"># 2.14
+cfg = _ExperimentalConfig(custom_profiler_config='{&quot;backend&quot;:&quot;cupti_monitor&quot;}')
+# 2.15
+cfg = _ExperimentalConfig(custom_profiler_config='{&quot;backend&quot;:&quot;cuspy&quot;}')
+</code></pre>
+<h2>Dinamo</h2>
+<h3>Las operaciones de orden superior ahora rechazan la mutación de entrada y el alias en sus cuerpos a menos que la operación opte por participar (#185738)</h3>
+<p>Antes, Dynamo permitía que cualquier cuerpo de operación de orden superior mutara o creara un alias en sus entradas de forma predeterminada. Las operaciones que no implementan esa semántica podrían producir silenciosamente gráficos no válidos. La mutación y el alias ahora están desactivados de forma predeterminada. Los contenedores integrados que los admiten (<code>wrap</code>, checkpoint, <code>autograd.Function</code>, contenedores autocast/set-grad) optan por participar. Un <code>flex_attention</code> <code>mask_mod</code> puede leer vistas capturadas, pero no debe mutar entradas ni devolver alias. En <code>fullgraph=True</code>, la mutación o el alias no admitido genera <code>Encountered input mutation during higher order op tracing</code> o <code>Encountered aliasing during higher order op tracing</code>; de lo contrario, el gráfico de Dynamo se rompe y vuelve a una ejecución ansiosa. Vuelva a escribir el cuerpo de la operación de orden superior para evitar mutaciones o alias.
+Por ejemplo, reescriba un modificador de puntuación <code>flex_attention</code> local como una operación fuera de lugar:
+Versión 2.14:</p>
+<pre><code class="language-python">def score_mod(score, b, h, q, k):
+    score.add_(1)
+    return score.clone()
+</code></pre>
+<p>Versión 2.15:</p>
+<pre><code class="language-python">def score_mod(score, b, h, q, k):
+    return score + 1
+</code></pre>
+<p>##Inductor</p>
+<h3><code>torch.compiler.nested_compile_region(options=...)</code> ahora acepta solo una lista permitida de parches de configuración de Inductor (#195864, #195865)</h3>
+<p>Los parches pasados a través de <code>get_invoke_subgraph_compile_options(fw_inductor_config_patches=..., bw_inductor_config_patches=...)</code> solían aceptar cualquier clave <code>torch._inductor.config</code>, aunque muchos fueron ignorados silenciosamente. Ahora sólo se aceptan <code>fallback_by_default</code> y <code>max_autotune</code>; otras teclas generan <code>ValueError: Inductor config key '&lt;key&gt;' is not supported in forward nested compile-region options</code> (o <code>backward</code>). Aplique otras opciones a toda la función compilada. Los diccionarios de parches ahora se crean instantáneas cuando se crean las opciones, por lo que la mutación posterior no tiene ningún efecto y el valor predeterminado ya no establece implícitamente <code>triton.autotune_at_compile_time=True</code>.
+Versión 2.14:</p>
+<pre><code class="language-python">opts = get_invoke_subgraph_compile_options(fw_inductor_config_patches={&quot;triton.multi_kernel&quot;: 1})
+</code></pre>
+<p>Versión 2.15:</p>
+<pre><code class="language-python">opts = get_invoke_subgraph_compile_options(fw_inductor_config_patches={&quot;max_autotune&quot;: True})
+compiled = torch.compile(fn, options={&quot;triton.multi_kernel&quot;: 1})
+</code></pre>
+<h3><code>torch.compiler.precompile</code> ahora es un módulo en lugar de un invocable; capturar con <code>torch.compiler.precompile.capture(...)</code> y recargar con <code>torch.compiler.precompile.load(...)</code> (#197993, #198135, #198213)</h3>
+<p>Llamar a <code>torch.compiler.precompile(fn, *example_inputs)</code> ahora genera <code>TypeError: 'module' object is not callable</code>. <code>capture(fn, *, artifact_path, cache_path)</code> devuelve un administrador de contexto al que llamas una vez dentro del bloque <code>with</code>; escribe ambos archivos cuando el bloque sale limpiamente (o en <code>cap.save()</code>), y <code>load</code> ahora toma esas rutas. <code>decompositions=</code> pasa a <code>tracer=MakeFxTracer(decompositions=...)</code>.
+Versión 2.14:</p>
+<pre><code class="language-python">python_code, cache = torch.compiler.precompile(lambda m, x: m(x), model, x)
+f = torch.compiler.precompile.load(python_code, cache)
+</code></pre>
+<p>Versión 2.15:</p>
+<pre><code class="language-python">with torch.compiler.precompile.capture(lambda m, x: m(x), artifact_path=&quot;m.py&quot;, cache_path=&quot;m.cache&quot;) as cap:
+    cap(model, x)
+f = torch.compiler.precompile.load(&quot;m.py&quot;, &quot;m.cache&quot;)
+</code></pre>
+<h2>Componibilidad</h2>
+<h3>Bajo la funcionalización, una salida regenerada de <code>split</code>, <code>split_with_sizes</code> o <code>unbind</code> ahora se reconstruye como un único <code>slice</code> o <code>select</code> de su base, por lo que su <code>grad_fn</code> es <code>SliceBackward0</code>/<code>SelectBackward0</code> en lugar de <code>SplitBackward0</code>/<code>SplitWithSizesBackward0</code>/<code>UnbindBackward0</code> (#194037).</h3>
+<p>Esto reduce en gran medida el tiempo de compilación del código que muta muchas vistas <code>split()</code> (por ejemplo, de 32 a 15 con 128 vistas). Los gradientes no cambian, pero el error local ahora nombra la nueva operación con índice de salida 0: <code>RuntimeError: Output 0 of Select is a view and is being modified inplace.</code> El código que inspecciona los nombres de <code>grad_fn</code>, coincide con el texto de error anterior o coincide con patrones de nodos <code>split</code>/<code>unbind</code> en gráficos funcionalizados necesita actualización. No hay ninguna opción para restaurar el comportamiento anterior.
+Versión 2.14:</p>
+<pre><code class="language-python">&gt;&gt;&gt; out = torch.func.functionalize(f)(x)  # f returns base.unbind(0)[1] after base.add_(1)
+&gt;&gt;&gt; out.grad_fn
+&lt;UnbindBackward0 object at 0x...&gt;
+</code></pre>
+<p>Versión 2.15:</p>
+<pre><code class="language-python">&gt;&gt;&gt; out = torch.func.functionalize(f)(x)
+&gt;&gt;&gt; out.grad_fn
+&lt;SelectBackward0 object at 0x...&gt;
+</code></pre>
+<h2>Ingeniería de lanzamiento</h2>
+<h3>Las ruedas PyPI ahora se envían con CUDA 13.2, y las ruedas CUDA 12.6 y CUDA 13.0 ya no están publicadas (#196249, #198913)</h3>
+<p>La rueda PyPI predeterminada se mueve de CUDA 13.0 a CUDA 13.2. Las ruedas 2.15 son <code>cu132</code> y <code>cu134</code>; <code>cu126</code> y <code>cu130</code> ya no se fabrican. Las ruedas CUDA 13 necesitan el controlador NVIDIA 580 o posterior y una GPU de Turing (<code>sm_75</code>) o posterior, por lo que las GPU y hosts Maxwell, Pascal y Volta con un controlador CUDA 12.x deben permanecer en 2.14.
+Versión 2.15:</p>
+<pre><code class="language-bash"># PyPI wheel now uses CUDA 13.2
+pip install torch
+
+# CUDA 13.4 wheels
+pip install torch --index-url https://download.pytorch.org/whl/cu134
+
+# To stay on CUDA 12.6 or CUDA 13.0, pin PyTorch 2.14:
+pip install torch==2.14.0 --index-url https://download.pytorch.org/whl/cu126  # or cu130
+</code></pre>
+<h3>Las ruedas Python 3.10 ya no están publicadas (#198233, #199398)</h3>
+<p>PyTorch 2.15 eleva la versión mínima admitida de Python para binarios a 3.11: no se construyen ruedas <code>cp310</code> para <code>torch</code> o las ruedas Triton, y CI ya no realiza pruebas en Python 3.10. En Python 3.10, <code>pip</code> no puede encontrar una rueda 2.15. Actualice a Python 3.11 o más reciente, o permanezca en PyTorch 2.14.
+Versión 2.14:</p>
+<pre><code class="language-bash">python3.10 -m pip install torch  # cp310 wheel available
+</code></pre>
+<p>Versión 2.15:</p>
+<pre><code class="language-bash">python3.11 -m pip install torch==2.15.0  # Python 3.11 through 3.15 (including 3.14t and 3.15t)
+</code></pre>
+<h3>Las ruedas ROCm se mueven a ROCm 7.14 y 10.0; Las ruedas ROCm 7.2 y los núcleos gfx900/gfx906 se eliminan (#194919)</h3>
+<p>Los usuarios de gfx900 (MI25) y gfx906 (MI50/MI60, Radeon VII) pueden permanecer en 2.14 (<code>rocm7.2</code>) o compilar desde el código fuente con esos objetivos en <code>PYTORCH_ROCM_ARCH</code>.</p>
+<pre><code class="language-bash">pip install torch --index-url https://download.pytorch.org/whl/rocm7.14  # or rocm10.0
+</code></pre>
+<h3>Las ruedas CUDA de Linux ya no dependen de la biblioteca cuRAND (#194850)</h3>
+<p>PyTorch solo usa el dispositivo cuRAND API, por lo que <code>torch</code> ya no vincula <code>libcurand</code>, ya no lo precarga en <code>import torch</code> y los requisitos CUDA de la rueda ya no incluyen cuRAND. Las extensiones o bibliotecas que llaman al host cuRAND API (por ejemplo, <code>curandCreateGenerator</code>) y dependen de que <code>pip install torch</code> incorpore la biblioteca cuRAND pueden no cargar <code>libcurand.so</code> y ahora deben instalarlo ellas mismas.
+Versión 2.15:</p>
+<pre><code class="language-bash">pip install torch
+pip install &quot;cuda-toolkit[curand]==13.2.2&quot;  # match the toolkit version of your wheel
+</code></pre>
+<h2>CUDA</h2>
+<h3><code>torch.histc(..., out=...)</code> en CUDA ahora genera un error cuando <code>out</code> no tiene el mismo tipo de entrada (#196100)</h3>
+<p>CUDA solía transmitir silenciosamente cualquier tipo de código <code>out</code>. Ahora iguala CPU y MPS y rechaza discrepancias, incluso las que se amplían. Calcule sin <code>out</code> y transmita en su lugar.
+Versión 2.14:</p>
+<pre><code class="language-python">&gt;&gt;&gt; torch.histc(x, bins=4, min=-2.0, max=2.0, out=int64_out)  # silently truncated
+</code></pre>
+<p>Versión 2.15:</p>
+<pre><code class="language-python">RuntimeError: torch.histogram: input tensor and hist tensor should have the same dtype, but got input float and hist long int
+&gt;&gt;&gt; int64_out.copy_(torch.histc(x, bins=4, min=-2.0, max=2.0))  # workaround
+</code></pre>
+<h3>En CUDA, los espacios de trabajo cuBLAS y cuBLASLt ahora se asignan para cada operación en lugar de almacenarse en caché por identificador y flujo (#194311)</h3>
+<p>Los gráficos capturados por separado en una secuencia podrían compartir el espacio de trabajo en caché y fallar al reproducirse con <code>CUDA error: an illegal memory access was encountered</code>. Los espacios de trabajo ahora se liberan después de cada operación, por lo que <code>torch.cuda.memory_allocated()</code> los excluye y el identificador de <code>torch.cuda.current_blas_handle()</code> no tiene ningún espacio de trabajo ATen adjunto. Configure <code>TORCH_CUBLAS_WORKSPACE_CACHE=1</code> para restaurar el almacenamiento en caché (no es seguro con varios gráficos en una secuencia). <code>TORCH_CUBLASLT_UNIFIED_WORKSPACE</code> ahora sólo tiene efecto con el almacenamiento en caché habilitado. ROCm tiene un cambio coincidente (#196920).
+Versión 2.14:</p>
+<pre><code class="language-python">&gt;&gt;&gt; torch.mm(a, a, out=out)
+&gt;&gt;&gt; torch.cuda.memory_allocated() - before &gt; 0  # workspace stays allocated
+True
+</code></pre>
+<p>Versión 2.15:</p>
+<pre><code class="language-python">&gt;&gt;&gt; torch.cuda.memory_allocated() - before  # freed after the op
+0
+</code></pre>
+<h2>CPU (AArch64)</h2>
+<h3>Float32 <code>torch.sin</code> y <code>torch.cos</code> en CPU Arm (NEON y SVE) ahora usan los kernels 3.5-ULP de SLEEF en lugar de los kernels 1.0-ULP, igualando la precisión de la implementación x86 AVX2 y ejecutándose entre 1,7 y 2,4 veces más rápido en Neoverse V1/V2 (#196315)</h3>
+<p>Los resultados de Float32 <code>sin</code> y <code>cos</code> en Arm ahora pueden diferir de versiones anteriores en los últimos bits. Las comparaciones bit por bit con las salidas doradas almacenadas, <code>torch.equal</code> o <code>torch.testing.assert_close</code> con <code>rtol=0, atol=0</code> pueden fallar; Las tolerancias predeterminadas de <code>assert_close</code> no se ven afectadas. No hay ningún interruptor para restaurar los núcleos anteriores; Si necesita una mayor precisión, calcule en float64 y retroceda.
+Versión 2.14:</p>
+<pre><code class="language-python">&gt;&gt;&gt; x.cos()  # float32 on Arm: within 1 ULP
+</code></pre>
+<p>Versión 2.15:</p>
+<pre><code class="language-python">&gt;&gt;&gt; x.cos()  # float32 on Arm: within 2 ULP
+&gt;&gt;&gt; x.double().cos().float()  # workaround: correctly rounded
+</code></pre>
+<h2>diputados</h2>
+<h3>El backend de MPS ahora requiere macOS 15 (Sequoia) o posterior (#199261, #200290)</h3>
+<p>macOS 14 llegó al final de su vida útil, por lo que se eliminaron sus soluciones MPS. En macOS 14, <code>torch.backends.mps.is_available()</code> devuelve <code>False</code> y la asignación en <code>mps</code> genera el siguiente error. Para seguir usando MPS, permanezca en PyTorch 2.14 o actualice macOS; Las compilaciones de CPU todavía se ejecutan en macOS más antiguos. Extensiones de C++: se eliminó <code>at::mps::MacOSVersion::MACOS_14_4</code>.</p>
+<pre><code class="language-python">&gt;&gt;&gt; torch.ones(2, device=&quot;mps&quot;)  # 2.15 on macOS 14
+RuntimeError: The MPS backend is supported on macOS 15.0+. Current OS version can be queried using `sw_vers`
+</code></pre>
+<p>##XPU</p>
+<h3>Elimina la propiedad <code>allocator</code> de <code>torch.xpu.MemPool</code>, alineándola con otros aceleradores (#192041)</h3>
+<p><code>torch.xpu.MemPool</code> ya no expone el asignador con el que se construyó, por lo que <code>pool.allocator</code> ahora genera <code>AttributeError</code>. En su lugar, mantenga su propia referencia al asignador; pasar uno al constructor <code>MemPool</code> no cambia.
+Antes:</p>
+<pre><code class="language-python">pool = torch.xpu.MemPool(allocator.allocator())
+my_allocator = pool.allocator
+</code></pre>
+<p>Después:</p>
+<pre><code class="language-python">my_allocator = allocator.allocator()
+pool = torch.xpu.MemPool(my_allocator)
+</code></pre>
+<h2>Interfaz compleja</h2>
+<h3>Las operaciones que no están definidas para entradas complejas ahora generan <code>TypeError</code> en lugar de <code>RuntimeError</code> (#192350)</h3>
+<p>Esto cubre operaciones dependientes de la orden (<code>sort</code>, <code>argsort</code>, <code>topk</code>, <code>argmax</code>/<code>argmin</code>, <code>max</code>/<code>min</code> con <code>dim</code>, <code>maximum</code>/<code>minimum</code>, <code>fmax</code>/<code>fmin</code>, <code>aminmax</code>), <code>isposinf</code>/<code>isneginf</code>, <code>view_as_real</code>/<code>imag</code> en tensores reales y <code>view_as_complex</code> en tensores complejos, que coinciden con Python (<code>1j &lt; 2j</code> es un <code>TypeError</code>). <code>except RuntimeError:</code> ya no los detecta; atrapar <code>(RuntimeError, TypeError)</code>. Las operaciones aún no implementadas para un tipo d (por ejemplo, <code>rad2deg</code>, <code>nansum</code>, <code>heaviside</code> en complejo, <code>topk</code>/<code>argmax</code> en bool) ahora generan <code>NotImplementedError</code>, que <code>except RuntimeError:</code> aún detecta. Los <code>max()</code>/<code>min()</code>/<code>amax</code>/<code>amin</code> completos no cambian.</p>
+<pre><code class="language-python">torch.sort(torch.randn(3, dtype=torch.cfloat))
+# 2.14: RuntimeError:  Sort does not support complex dtypes on CPU
+# 2.15: TypeError:  Sort does not support complex dtypes on CPU
+</code></pre>
+<h1>Deprecaciones</h1>
+<h2>Optimizador</h2>
+<h3>Pasar un <code>set</code> simple de parámetros a un optimizador está obsoleto y ahora emite un <code>FutureWarning</code>; se convertirá en un error en una versión futura (#198710)</h3>
+<p>El orden de iteración establecido puede cambiar entre ejecuciones, por lo que el estado del optimizador podría no coincidir silenciosamente con los parámetros al recargar. La advertencia dice: <code>optimizer parameters need to be organized in ordered collections, but the ordering of tensors in sets will change between runs. Please use a list instead.</code></p>
+<pre><code class="language-python">opt = torch.optim.Adam(set(model.parameters()))  # 2.15: FutureWarning
+opt = torch.optim.Adam(list(model.parameters()))  # recommended
+</code></pre>
+<h2>Interfaz de álgebra lineal</h2>
+<h3>MAGMA está obsoleto para la factorización de LU con pivote en CUDA: <code>torch.linalg.lu_factor</code>, <code>torch.linalg.lu</code> y las operaciones que lo usan internamente (<code>torch.linalg.solve</code>, <code>torch.linalg.inv</code>, <code>torch.linalg.det</code>, <code>torch.linalg.slogdet</code>) ahora siempre usan cuSOLVER (#190661)</h3>
+<p>Esto sólo afecta al código que establece <code>torch.backends.cuda.preferred_linalg_library(&quot;magma&quot;)</code>: la LU pivotada ahora usa cuSOLVER de todos modos; un nuevo kernel LU por lotes incorporado reemplaza al de MAGMA para lotes grandes. Cuando se prefiere MAGMA, la primera llamada advierte: <code>linalg.lu_factor: MAGMA, as a linear algebra backend, is deprecated and will be removed in future releases.</code> <code>pivot=False</code> todavía usa MAGMA cuando se prefiere. Para evitar la advertencia, utilice el backend predeterminado o cuSOLVER.</p>
+<pre><code class="language-python">torch.backends.cuda.preferred_linalg_library(&quot;magma&quot;)
+LU, pivots = torch.linalg.lu_factor(A)  # 2.14: MAGMA; 2.15: cuSOLVER + UserWarning
+torch.backends.cuda.preferred_linalg_library(&quot;default&quot;)  # recommended
+</code></pre>
+<h2>Perfilador</h2>
+<h3><code>torch.autograd.profiler.load_nvprof</code>, <code>parse_nvprof_trace</code> y <code>EnforceUnique</code> están en desuso y se eliminarán en PyTorch 2.17 (#198396)</h3>
+<p><code>nvprof</code> no es compatible con GPU recientes. Ahora emiten un <code>FutureWarning</code> como <code>`torch.autograd.profiler.load_nvprof` is deprecated and will be removed in PyTorch 2.17.</code> Use <code>torch.profiler.profile</code> or Nsight Systems with <code>torch.autograd.profiler.emit_nvtx()</code>.</p>
+<pre><code class="language-python">events = torch.autograd.profiler.load_nvprof(&quot;trace.prof&quot;)  # 2.14
+with torch.profiler.profile() as prof:  # 2.15
+    run_workload()
+</code></pre>
+<h3><code>FunctionEvent.event_metadata</code> está en desuso en favor de <code>FunctionEvent.metadata</code> (#198405)</h3>
+<p><code>metadata</code> es un <code>dict[str, Any]</code> mecanografiado con todo lo que tenía <code>event_metadata</code>. Al acceder a <code>event_metadata</code> se emite <code>FutureWarning: </code>event_metadata<code>is deprecated. Use</code>metadata<code> instead.</code></p>
+<pre><code class="language-python">grid = event.event_metadata.grid  # 2.14
+grid = event.metadata[&quot;grid&quot;]  # 2.15
+</code></pre>
+<p>##Inductor</p>
+<h3>Desaprobar <code>torch._inductor.config.triton.use_block_ptr</code> porque Triton eliminó su puntero de bloque API (#191007)</h3>
+<p>Con un Triton que ya no proporciona punteros de bloque, <code>use_block_ptr=True</code> ahora no es operativo y recurre a la ruta de indexación predeterminada con un <code>FutureWarning: config.triton.use_block_ptr=True but the installed Triton no longer provides the block-pointer frontend API</code> único, en lugar de fallar con <code>CompilationError: ... Block pointers have been removed in favor of the tensor descriptor API</code>. Utilice descriptores tensoriales en su lugar.
+Versión 2.14:</p>
+<pre><code class="language-python">torch._inductor.config.triton.use_block_ptr = True
+</code></pre>
+<p>Versión 2.15:</p>
+<pre><code class="language-python">torch._inductor.config.triton.use_tensor_descriptor = True
+</code></pre>
+<h3>Desaprobar las configuraciones no operativas <code>torch._inductor.config.use_mixed_mm</code> y <code>torch._inductor.config.mixed_mm_choice</code> (#193721)</h3>
+<p>Estas configuraciones se han ignorado desde que se eliminó la ruta <code>mixed_mm</code> sintonizada. La lectura o configuración ahora emite un <code>FutureWarning</code> único, como <code>torch._inductor.config.use_mixed_mm is deprecated and does not do anything</code>. Se eliminaron <code>autoheuristic_collect.mixed_mm</code> y <code>autoheuristic_use.mixed_mm</code> y <code>&quot;mixed_mm&quot;</code> ya no es el <code>TORCHINDUCTOR_AUTOHEURISTIC_USE</code> predeterminado. Elimine estas configuraciones de su código.
+Versión 2.14:</p>
+<pre><code class="language-python">torch._inductor.config.use_mixed_mm = True  # silently ignored
+</code></pre>
+<p>Versión 2.15:</p>
+<pre><code class="language-python"># FutureWarning; delete the line
+</code></pre>
+<h3>Cambie el nombre de <code>torch._inductor.config.benchmark_epilogue_fusion</code> a <code>benchmark_template_fusion</code> y <code>max_epilogue_benchmarked_choices</code> a <code>max_template_fusion_benchmarked_choices</code> (#198430)</h3>
+<p>La configuración también cubre la fusión del prólogo, por lo que los nombres antiguos eran engañosos. Los nombres antiguos permanecen como alias obsoletos que emiten un <code>FutureWarning</code> de una sola vez. La variable de entorno ahora es <code>TORCHINDUCTOR_BENCHMARK_TEMPLATE_FUSION</code>; <code>TORCHINDUCTOR_BENCHMARK_EPILOGUE_FUSION</code> todavía se lee como alternativa.
+Versión 2.14:</p>
+<pre><code class="language-python">torch._inductor.config.benchmark_epilogue_fusion = False
+</code></pre>
+<p>Versión 2.15:</p>
+<pre><code class="language-python">torch._inductor.config.benchmark_template_fusion = False
+</code></pre>
+<h2>CUDA</h2>
+<h3><code>torch.cuda.graph_annotations.clear_kernel_annotations()</code> está en desuso y ahora emite un <code>FutureWarning</code> (#195398)</h3>
+<p>El registro de anotaciones del kernel del gráfico CUDA ahora se limpia después de sí mismo: las anotaciones se vuelven a ingresar en el gráfico ejecutable cuando se crea una instancia y se eliminan cuando se destruye ese gráfico. Una limpieza global también descarta las anotaciones de los gráficos que aún están activos. Elimine la llamada y restablezca o elimine un gráfico para eliminar sus anotaciones.
+Versión 2.14:</p>
+<pre><code class="language-python">annotations = get_kernel_annotations()
+clear_kernel_annotations()
+</code></pre>
+<p>Versión 2.15:</p>
+<pre><code class="language-python">annotations = get_kernel_annotations()
+# No clear needed; g's annotations are dropped when g is reset or destroyed.
+</code></pre>
+<h1>Nuevas características</h1>
+<h2>antorcha.nn</h2>
+<ul>
+<li>Agregue <code>torch.nn.functional.scaled_addmm</code> y <code>scaled_addmm_</code> in situ, que calculan <code>beta * input + alpha * scaled_mm(mat1, mat2)</code> en un único cuBLASLt GEMM en CUDA con las mismas recetas de escalado que <code>scaled_mm</code>; también compatible con <code>torch.compile</code> (#195409, #195410)</li>
+</ul>
+<h2>Optimizador</h2>
+<ul>
+<li>Agregue <code>torch.optim.functional</code>, un módulo público de optimizadores funcionales (<code>adam</code>, <code>adamw</code>, <code>sgd</code>, <code>muon</code> y otros) que ejecutan las mismas implementaciones que las clases de optimizador mientras la persona que llama administra los parámetros, los gradientes y el estado (#194986)</li>
+</ul>
+<h2>Autogrado</h2>
+<ul>
+<li>Agregue <code>ctx.input_grad_buffers</code> al <code>torch.autograd.Function</code> personalizado hacia atrás, exponiendo los buffers de acumulación de gradiente del motor (o <code>None</code> cuando no esté disponible) para que un núcleo fusionado pueda acumular el gradiente de una entrada en su lugar y devolver <code>None</code>. La disponibilidad depende del orden inverso, así que mantenga un respaldo fuera de lugar; los buffers deben actualizarse sincrónicamente dentro de la llamada <code>backward</code> actual y la propiedad no está disponible con <code>create_graph=True</code>, detección de anomalías o post-hooks en el nodo productor (#196491)</li>
+<li>Agregue <code>torch.autograd.graph.queue_callback(callback)</code>, un API público para ejecutar una devolución de llamada cuando finalice el paso hacia atrás actual (#193958)</li>
+</ul></section>  <p class="upstream-link"> <a href="https://github.com/pytorch/pytorch/releases/tag/v2.15.0" target="_blank" rel="noopener"> Lista de cambios · Original en GitHub <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> Fuente · Revisado </h2>  </div> <dl class="trust-source-dl"> <div> <dt>Original</dt> <dd><a href="https://github.com/pytorch/pytorch" target="_blank" rel="noopener">pytorch/pytorch<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>Lista de cambios</dt> <dd><a href="https://github.com/pytorch/pytorch/releases/tag/v2.15.0" target="_blank" rel="noopener">Original en GitHub<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>Fuente</dt> <dd>Original</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <span></span> <a href="/releases/pytorch/2.14.1/"> <span class="k">Anterior →</span> <span class="t">v2.14.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">Fuente</div> <ul class="rail-list"> <li> <a href="https://github.com/pytorch/pytorch/releases/tag/v2.15.0" target="_blank" rel="noopener"> <span>Original en GitHub</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/pytorch/pytorch" target="_blank" rel="noopener"> <span>pytorch/pytorch</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/pytorch/pytorch_v2.15.0/" hreflang="zh-Hans"> <span>traducción al chino</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Historial de versiones</summary> <ul class="rail-list"> <li> <a href="/releases/pytorch/2.15.0/" aria-current="true"> <span class="v">v2.15.0</span> <span class="d">26-10-28</span> </a> </li><li> <a href="/releases/pytorch/2.14.1/"> <span class="v">v2.14.1</span> <span class="d">26-09-30</span> </a> </li><li> <a href="/releases/pytorch/2.14.0/"> <span class="v">v2.14.0</span> <span class="d">26-09-02</span> </a> </li><li> <a href="/releases/pytorch/2.13.0/"> <span class="v">v2.13.0</span> <span class="d">26-07-08</span> </a> </li><li> <a href="/releases/pytorch/2.12.1/"> <span class="v">v2.12.1</span> <span class="d">26-06-18</span> </a> </li><li> <a href="/releases/pytorch/2.12.0/"> <span class="v">v2.12.0</span> <span class="d">26-05-13</span> </a> </li><li> <a href="/releases/pytorch/2.11.0/"> <span class="v">v2.11.0</span> <span class="d">26-03-23</span> </a> </li><li> <a href="/releases/pytorch/2.10.0/"> <span class="v">v2.10.0</span> <span class="d">26-01-21</span> </a> </li> </ul> <a href="/es/releases/pytorch/" class="mono rail-all"> Ver todo 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/es/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Inteligencia de lanzamiento de código abierto, publicada diariamente.</p> </div> <div class="footer-col"> <h3>Seguimiento</h3> <ul> <li><a href="/es/releases/">Versiones</a></li> <li><a href="/es/projects/">Proyectos</a></li> <li><a href="/es/releases.xml">Feed RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Archivo</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">Archivo chino</a></li>   </ul> </div> <div class="footer-col"> <h3>Información</h3> <ul> <li><a href="/privacy/">Política de privacidad</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Los Release note pertenecen a sus proyectos upstream.</span> <a href="/privacy/">Política de privacidad</a> <span>Sitio estático · Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Buscar versiones"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Busca lanzamientos, proyectos, versiones…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

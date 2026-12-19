@@ -1,0 +1,383 @@
+<!DOCTYPE html><html lang="ja" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>airflow 3.4.0 Upgrade call — STAGS NextStack</title><meta name="description" content="ガイドには多くの重大な変更が含まれているため、アップグレードする前に必ずガイドをバックアップして読んでください。残りは待つことができます。 チーム名/audit/psycopg3 複数の重大な変更。アップグレードする前にバックアップしてガイドを読んでください。 affects チーム名"><meta name="keywords" content="オープンソース release note、リリース トラッカー、changelog アグリゲーター、重大な変更、非推奨トラッカー、Kafka リリース、Spring Boot リリース、Kubernetes リリース"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ja/releases/airflow/3.4.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ja/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="airflow 3.4.0 Upgrade call — STAGS NextStack"><meta property="og:description" content="ガイドには多くの重大な変更が含まれているため、アップグレードする前に必ずガイドをバックアップして読んでください。残りは待つことができます。 チーム名/audit/psycopg3 複数の重大な変更。アップグレードする前にバックアップしてガイドを読んでください。 affects チーム名"><meta property="og:url" content="https://www.stags.cn/ja/releases/airflow/3.4.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ja","description":"STAGS はインフラストラクチャおよび AI プロジェクトのリリースノートを索引化し、破壊的変更・非推奨・移行情報を英語優先の単一フィードで提供します。","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ja/releases/airflow/3.4.0/#article","headline":"airflow 3.4.0 Upgrade call","datePublished":"2026-11-06","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/airflow"},"opinion":"ガイドには多くの重大な変更が含まれているため、アップグレードする前に必ずガイドをバックアップして読んでください。残りは待つことができます。"}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">本文へスキップ</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ja/" class="brand" aria-label="STAGS NextStack — オープンソースのリリース情報"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ja/projects/">プロジェクト</a><a href="/ja/releases/">リリース</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ja/projects/" class="navmenu-item">プロジェクト</a><a href="/ja/releases/" class="navmenu-item">リリース</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="リリースを検索"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">検索</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="言語"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">日</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="言語"> <p class="langmenu-head">言語</p> <a class="langmenu-item" href="/ja/releases/airflow/3.4.0/" hreflang="ja" lang="ja" aria-current="true" data-on="true"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/zh/release_note/airflow/airflow_3.4.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ja/">ホーム</a> <span class="sep">/</span> <a href="/ja/projects/">プロジェクト</a> <span class="sep">/</span> <a href="/ja/releases/airflow/">airflow</a> </nav> <h1 class="detail-title"> <span class="p">airflow</span> 3.4.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/ja/releases/airflow/">プロジェクトのバージョン記録<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">このページは機械翻訳です。内容は必ず英文原文をご確認ください。</span>  <span class="sep" aria-hidden="true"></span> <span class="k">上流</span> <a href="https://github.com/apache/airflow" target="_blank" rel="noopener">apache/airflow<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>18927 言葉 · 48 最小読み取り</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">マイナー</span> <span><span class="k">公開日</span>2026年11月6日</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ja/releases/airflow/3.4.0/">リンクをコピー</button> </div> </header> <div class="article-body">  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">STAGS 分析</p> <div class="verdict-hd"> <h2 id="verdict-h">アップグレード判断</h2> <span class="verdict-level level-upgrade">推奨されるアップグレード</span> </div> <p class="verdict-text">ガイドには多くの重大な変更が含まれているため、アップグレードする前に必ずガイドをバックアップして読んでください。残りは待つことができます。</p> <div class="verdict-row"> <span class="verdict-k">誰が気にすべきか</span> <span class="verdict-tags"> <span class="tag">チーム名</span> </span> </div> <div class="verdict-row verdict-risk"> <span class="verdict-k">リスクノート</span> <span>チーム名/audit/psycopg3 複数の重大な変更。アップグレードする前にバックアップしてガイドを読んでください。</span> </div> <div class="verdict-row verdict-evidence"> <span class="verdict-k">根拠</span> <span class="verdict-links"> <a href="https://github.com/apache/airflow/pull/63491" target="_blank" rel="noopener">根拠 1<span class="ext" aria-hidden="true">↗</span></a> </span> </div>  </section>    <section data-strength="strong" class="prose analysis-body"><h1>エアフロー 3.4.0</h1>
+<p>📦 PyPI: https://pypi.org/project/apache-airflow/3.4.0/
+📚 ドキュメント: https://airflow.apache.org/docs/apache-airflow/3.4.0/
+🛠 Release Note: https://airflow.apache.org/docs/apache-airflow/3.4.0/release_notes.html
+🐳 Docker 画像: 「docker プル アパッチ/エアフロー:3.4.0」
+🚏 制約: https://github.com/apache/airflow/tree/constraints-3.4.0</p>
+<h2>重大な変更</h2>
+<h3>タスク ループ (#73005、#74222、#74275、#74345)</h3>
+<p>Airflow 3.4.0 にタスク ループ (AIP-111) が導入されました。装飾されたタスク グループを何度でも繰り返すことができます。
+<code>.loop()</code>. A conditional loop works like a <code>do ... while</code> ループを使用して実行時に決定される時間 -
+本体は少なくとも 1 回実行され、<code>until</code> 条件によって停止するタイミングが決定されます。
+「<code>max_iterations</code>」。各反復では前の反復の結果を使用でき、反復は 1 つずつ実行されます。
+次々に実行されます (反復内のタスクは引き続き並列実行できます)。再試行は保持されます
+試行ごとの UUID の下にあるため、各反復のデータは保存され、選択的にクリアできます。</p>
+<p>詳しい使用手順については、:doc:<code>/authoring-and-scheduling/loops</code> を参照してください。</p>
+<p>.. 注::
+3.4.0 より前のバージョンへのダウングレードは、
+アップグレード後に書き込まれた XCom 行。アップグレードは次の環境でテストされました。
+300 メートル列の XCom テーブルなので、アップグレードにかかる時間を心配する必要はありません (確認済みです)
+XCom <em>データ</em> は、それを保持するために移行中に触れられたり読み取られたりしなかったこと
+速い）。</p>
+<p>これは、このリリースには新しい XCom の保存を開始する移行が含まれているためです。
+xcom_v2 テーブル内の行をダウングレードするには、それらの行を上に移動する必要があります
+古いテーブルにコピーする以外にこれを行う方法はありません。
+書き込まれた xcom 値。</p>
+<p>マッピングバックできないデータが見つかると、ダウングレードの続行が拒否されます。
+安全に。各移行は個別にコミットされるため、後の 3.4.0 移行は
+その時点ですでに取り消されています。データを修正して再実行してください。
+ダウングレードするか、「<code>airflow db migrate</code>」を実行して 3.4 に戻ります。</p>
+<p>MySQL では、これらのチェック後の失敗により、スキーマが部分的にダウングレードされたままになります。
+MySQL は DDL をロールバックできないためです。実行する前にバックアップを作成してください
+MySQL のダウングレードが推奨されるため、その場合は復元できます。</p>
+<h3>Python 以外の Dag 用の Dag インポーター (#72369、#73728、#73853、#74020、#74084、#74333、#74586)</h3>
+<p>Airflow 3.4.0 は、Dag 全体 (スケジュール、タスク、依存関係) を他の言語で作成できます。
+Pythonより。 AIP-85 は、Dag プロセッサに次のことを教えるプラグイン可能な Dag インポーターをタスク SDK に追加します。
+<code>.py</code> を超えるソース形式を認識します。各形式はインポーターを登録し、プロセッサは
+言語ランタイムが一致し、その結果の Dags が Python Dags のように Airflow に表示されます。フォーマット
+そこに配置されるのは、TypeScript、Go、Java 言語の SDK とネイティブの YAML Dag 形式 (
+<code>.yaml</code> file with a <code>$schema</code> マーカー。スキーマに対して検証され、実際の演算子に組み込まれます。
+明示的なテンプレートを使用します)。 Dag Importer フレームワークと言語 SDK は 3.4 で実験的です
+API は変更される可能性があります。</p>
+<p>詳しい使用方法については、:doc:<code>/administration-and-deployment/dag-importers</code> を参照してください。</p>
+<h3>エグゼキューターのワークロード キューを <code>BaseExecutor.executor_queues</code> に統合 (#63491)</h3>
+<p>エグゼキュータのワークロード状態は、キー付きの統一された「<code>BaseExecutor.executor_queues</code>」マッピングに保存されるようになりました。
+<code>WorkloadType</code> and scheduled through <code>trigger_workloads</code> による。以前のタイプごとの属性
+およびエントリポイント (<code>queued_tasks</code>, <code>queued_callbacks</code>, <code>supports_callbacks</code>, <code>trigger_tasks</code>、
+<code>order_queued_tasks_by_priority</code>) と Airflow 3.3 接続テスト面は折り畳まれています。
+このマッピングは、「<code>RemovedInAirflow4Warning</code>」を発行する下位互換性のあるシムとして保持されます（予定）
+エアフロー 4.0 では削除されました)。ツリー外の実行者は <code>supported_workload_types</code> を宣言する必要があり、
+<code>trigger_workloads</code>を実装します。接続テストが同じハートビートごとに許可されるようになりました
+予算をタスクとして扱い、優先順位を付けます。参照
+完全な移行ガイドについては、<code>#63491 &lt;https://github.com/apache/airflow/pull/63491&gt;</code>_ を参照してください。</p>
+<h3>psycopg3 がデフォルトの Postgres ドライバーになりました (#68496)</h3>
+<p>psycopg3 (<code>psycopg</code>) は、同期と同期の両方において、メタデータ データベースのデフォルトのドライバーになりました。
+psycopg2 と asyncpg を置き換える非同期エンジン。裸の <code>postgresql://</code> (またはレガシー)
+<code>postgres://</code> / <code>postgres+psycopg2://</code>) <code>sql_alchemy_conn</code> は次のように書き換えられます。
+「<code>postgresql+psycopg://``, and the derived async URL uses ``postgresql+psycopg_async://</code>」のとき
+psycopg3 がインストールされています (インストールされていない場合は asyncpg に戻ります)。エアフローは psycopg3 も無効にします
+サーバー側のステートメントの準備 (<code>prepare_threshold = None</code>) により、メタデータ データベースが機能します。
+トランザクション モード PgBouncer の背後にあるボックスの、推奨される実稼働セットアップです。 psycopg2 を維持するには、または
+asyncpg、追加の <code>apache-airflow-providers-postgres[psycopg2]</code> / <code>[asyncpg]</code> をインストールし、
+接続を明示的に構成します。再度有効にする方法などの詳細については、#68496 および #69469 を参照してください。
+声明の準備。</p>
+<h3>アセットトリガーの Dag はデフォルトでイベントごとに 1 つの実行を作成します (#68517)</h3>
+<p>単一アセットのスケジュールとアセット OR 式では、イベントごとに 1 つの Dag 実行が作成されるようになりました。
+キューに入れられたすべてのイベントを 1 回の実行で消費します。これは「<code>AssetOrTimeSchedule</code>」にも当てはまります。
+「<code>PartitionedAssetTimetable</code>」。</p>
+<p>バッチ処理を維持するには、<code>batch_asset_events=True</code> on the timetable or enable <code>[scheduler] を設定します。 atch_asset_events</code> を実行し、影響を受ける Dag を再解析します。すでにシリアル化されている時刻表はこれなし
+オプションは、再解析されるまで以前のバッチ動作を保持します。</p>
+<p>「<code>schedule=[a, b]</code>」、アセット AND 式、および
+<code>RollupMapper</code> を使用してパーティション化された timetable は、デフォルトでバッチ処理を続行します。明示的に設定する
+これらのスケジュールに対して「<code>batch_asset_events=False</code>」を指定すると、タイムテーブル検証エラーが発生します。</p>
+<h3>カスタム グラフの色は <code>ui_color</code> and <code>ui_fgcolor</code> 経由で返されます (#68760)</h3>
+<p>オペレーターとタスクグループの <code>ui_color</code> and <code>ui_fgcolor</code> 属性は、グラフ ビューを色付けします。
+もう一度 -- で行ったように、<code>ui_color</code> and the operator label from <code>ui_fgcolor</code> からノードを埋めます。
+エアフロー 2。エアフロー 3.0 以降、これらは黙って無視されました。</p>
+<p>値は生の色 (<code>#e8b7e4</code> のような 16 進コードまたは CSS 名) または Chakra テーマのトークンにすることができます。
+に適合する <code>blue.500</code> or a semantic token such as <code>brand.solid</code> などのパレット トークン
+ライト モードとダーク モード (カスタム UI テーマを通じて追加されたトークンを含む)。トークンは、
+テーマで制御される CSS 変数。ノードの境界線はタスク インスタンスの実行状態を反映し続けます。の
+カスタム カラーは塗りつぶしとラベルにのみ適用されます。</p>
+<h3><code>validate_key</code> now raises <code>ValueError</code> instead of <code>AirflowException</code> (#68890)</h3>
+<p><code>airflow.utils.helpers.validate_key</code> utility now raises <code>ValueError</code> の代わりに
+無効なキーが指定された場合の「<code>AirflowException</code>」 (無効な形式や
+長さ制限違反）。</p>
+<h3>非推奨の <code>Dataset</code> alias has been removed from the <code>airflow</code> モジュール (#70154)</h3>
+<p>代わりに「<code>Asset`` from ``airflow.sdk</code>」を使用してください。</p>
+<h3>Dag に関連付けられていない監査ログ行には <code>AUDIT_LOGS_ALL</code> ビューが必要になりました (#70759)</h3>
+<p><code>dag_id</code> is <code>NULL</code> が Dag に関連付けられていない操作を記録する監査ログ内の行、
+接続、変数、プールの変更など。それらは、読み取り可能な呼び出し元に返されました。
+イベント ログはまったくありません。イベント ログを認証するための Dag ごとのキーがなく、両方の読み取りパスが失敗したためです。
+Dag レベルの監査ログ チェックに戻ります。</p>
+<p>これらは現在、同じ方法で専用の <code>AccessView.AUDIT_LOGS_ALL</code> でゲートされています。
+<code>AccessView.IMPORT_ERRORS_ALL</code> は、Dag が登録されていないファイルのインポート エラーを防ぎます。バインドされた行
+Dag に対しては、既存の Dag ごとのチェックを維持します。</p>
+<ul>
+<li>新しいメッセージを持たない発信者への「<code>GET /eventLogs`` no longer returns rows with a ``NULL`` ``dag_id</code>」
+ビューを表示し、<code>total_entries</code> and pagination. <code>GET /eventLogs/{event_log_id}</code> から除外します。
+<code>403</code> for such a row. An id matching no row still returns <code>404</code> を返します。</li>
+<li>単純な認証マネージャーでは、ビューは <code>ADMIN</code> ロールにのみ付与されます。 FAB認証を使用する場合
+マネージャは新しい <code>All Audit Logs</code> resource, which ships in the <code>Admin</code> ロールにマップされます。カスタム
+これらの行を読み取る必要があるロールには、「<code>All Audit Logs.can_read</code>」を明示的に付与する必要があります。</li>
+<li>要求された <code>AccessView</code> をマッピングできない認証マネージャーは、そのビューを拒否し、
+「<code>UserWarning`` instead of raising ``KeyError</code>」。これは、コアよりも古い認証マネージャーに影響します。
+以前にサーバー エラーでリクエストが失敗したものに対して実行されます。</li>
+</ul>
+<h3>チーム名は小文字にする必要があり、2 つの連続したアンダースコアを含めることはできません (#70886)</h3>
+<p><code>airflow teams create</code> and <code>airflow teams sync</code> は一致する名前のみを受け入れるようになりました
+<code>(?!.*__)[a-z0-9_-]{3,50}</code> -- 小文字、数字、ハイフン、単一のアンダースコア。アッパー
+以前は大文字と「<code>__</code>」が受け入れられていました。</p>
+<p>チーム名は、<code>AIRFLOW_CONN__&lt;TEAM&gt;___&lt;ID&gt;</code> 環境変数名前空間に埋め込まれます。
+チームスコープのシークレットを保持し、バックエンドはその変数を構築するときに名前を大文字にします。
+したがって、<code>data_eng</code> and <code>Data_Eng</code> は、それらの間の単一の名前空間と名前を解決しました。
+<code>___</code> を含むものはセパレータからは区別できませんでした。</p>
+<p><code>airflow db migrate</code> は、保存されているすべてのチーム名を小文字にし、そのチームの Dag バンドルを移動します。
+接続、変数、プール、トリガー。大文字と小文字のみが異なる 2 つの保存された名前は、
+1 つの行に折りたたんで 2 つのチームをサイレントにマージするため、そのようなチームが存在する間は移行の開始が拒否されます。
+ペアが存在します -- まず 1 つを除くすべての名前を変更します。別の理由で無効のままの名前。
+<code>__</code>, are migrated as they are; they keep working, but <code>airflow teams sync</code> を含むものが終了します
+名前が変更されるまではゼロ以外の値になります。</p>
+<h3>保留中のアセット イベントが Dag 実行をトリガーする方法の変更 (#70972)</h3>
+<p>「<code>airflow db clean</code>」を使用して資産イベント レコードを削除すると、次の資産イベントも削除されるようになりました。
+下流の Dag はまだ保留中です。これは主に、マルチアセット条件で待機している Dag に影響します。
+ここでは、条件が満たされる前に保留中のイベントをパージできます。アセットイベントを今すぐ削除します
+一貫して実行をトリガーしないことを意味します。以前は、そのような保留中のトリガーはまだ起動できました
+イベントが粛清された後。</p>
+<p>関連して、そのアセットでスケジュールされている間に Dag のキューに入れられたアセット イベントは、依然として
+実行をトリガーするために使用され、アセットが後であっても、実行のトリガー イベントの中に表示されます。
+Dagのスケジュールから削除されました。以前は、サイレントにドロップされていました。</p>
+<h3>コールバックは実行前に使い捨てトークンを引き換えるようになりました (#71192)</h3>
+<p>ワーカーは、API サーバー (<code>PATCH'') を使用してコールバックの使い捨てトークンを引き換えるようになりました。 /execution/callbacks/{callback_id}/run</code>) をインポートしてコールバックを実行する前に実行してください。償還
+トークンはコールバックをキューから実行中に移動し、有効期間が短い実行スコープのコールバックと交換します。
+トークン。この変更が行われる前は、ワーカーが認証された呼び出しを行わずにコールバックが実行されたため、
+トークンはチェックされなかったため鋳造されました。</p>
+<p>トークンは使い捨てであるため、再配信または再生されたメッセージがコールバックに到達すると、
+すでに実行中または終了している場合は、再実行せずに拒否されます。 3.4 のワーカーには API サーバーが必要です
+このエンドポイントにサービスを提供します。古い API サーバーと通信しているワーカーは、API バージョンをネゴシエートし、
+エンドポイントが存在しないかのように動作します。</p>
+<h3>タスクをクリアすると、デフォルトでタスク状態ストアのエントリが破棄されるようになりました (#72100)</h3>
+<p>タスク インスタンスをクリアすると、その <code>task_state_store</code> エントリが破棄されるようになり、次の試行が開始されます。
+チェックポイントから再開したり、外部ジョブに再接続したりするのではなく、最初からやり直します。
+クリアされた試行によって記録されます。再試行は影響を受けず、タスクの状態は以前と同様に維持されます。これが当てはまります
+個々のタスク インスタンスをクリアする (クリア エンドポイント/ダイアログと <code>airflowctl tasks</code>/<code>dags) クリア</code>); Dag 実行全体をクリアしても、タスクの状態は維持されます (追跡されます)
+<code>#72929 &lt;https://github.com/apache/airflow/issues/72929&gt;</code>_)。古い動作を維持するには、次のように渡します。
+<code>keep_task_state=True</code> (または、クリア ダイアログで [タスクの状態を維持する] にチェックを入れます。ブラウザごとのデフォルトは次のとおりです。
+[設定] &gt; [クリア] で利用できます)。タスクインスタンスをクリアすると削除も行われることに注意してください
+そのタスク インスタンスの <code>task_state_store</code> 行。</p>
+<h3><code>[core] execute_tasks_new_python_interpreter</code> が Airflow 3 タスク プロセスに適用されるようになりました (#72164)</h3>
+<p>Airflow 3 では、このオプションはタスクの実行には影響しませんでした (Edge ワーカーのみがそれを読み取りました)。に設定すると
+<code>True</code>, the task supervisor now <code>exec</code> はタスクをフォークした直後の新しいインタープリタです
+このプロセスは、スーパーバイザ スレッド (永続的なスレッド) によって保持されているロックをフォークが継承するのを防ぎます。
+タスクの最初の TLS 呼び出しでハングします)。 Airflow 2 のオプション「<code>True</code>」を維持したデプロイメントは、
+追加のアクションを行わずにアップグレードした場合の、この動作とそのタスクごとのインタープリタの起動コスト。セット
+<code>False</code> にしてフォークを裸のままにします。タスクプロセスはグローバル値を読み取るため、チームスコープのEdge
+設定だけではオンになりません。オプション <code>True</code> を使用したエッジ ワーカーは、すでに新しいものを開始しています
+スーパーバイザーのインタープリターが起動し、タスク用に 2 番目のインタープリターが開始されます。 Dagプロセッサ、
+トリガーとタスクのコールバック (コールバック スーパーバイザーは、実行できないクロージャから実行されます)
+実行された子にちなんで名付けられました) は影響を受けず、裸のフォークのままになります。</p>
+<h3>アクティブな実行をドレインすることで Dags を正常に一時停止します (#72407、#73225、#73055、#73763)</h3>
+<p>Airflow は、Dags の「<code>draining</code>」スケジューリング状態をサポートするようになりました。ドレインするとスケジューラが停止します
+すでにキューに入っている Dag と実行中の Dag を許可しながら、新しいスケジュール済みまたはアセットトリガーの Dag 実行を作成します。
+続行するには実行します。明示的にトリガーされた実行は引き続き許可されます。</p>
+<p>未処理の Dag 実行が終了すると、Dag は自動的に「<code>paused</code>」に移行します。ユーザーは次のことができます
+ドレインをキャンセルして Dag を <code>active</code> に戻します。</p>
+<p>一時停止した Dag での手動実行、バックフィル、アセットの具体化により、Dag が空になる可能性があります。
+一時停止を解除するには、UI で <strong>Drain</strong> を選択するか、REST API リクエストで <code>drain_dag</code> を設定します。水抜き
+Dag の未完了の実行を開始または再開できるようにします。ただし、一時停止されたバックフィルによって保持されているものを除き、何も作成されません。
+スケジュールされた実行を実行し、未完了の実行がすべて終了すると、Dag を再び一時停止します。一時停止されたバックフィルが残る
+一時停止しており、実行を終了して排水を完了するには再開する必要があります。</p>
+<p>UI、REST API、および <code>airflowctl</code> expose the <code>active</code>, <code>draining</code>, and <code>paused</code> のスケジューリング
+Dag リストでは、選択した複数の Dag を一度に一時停止、ドレイン、または一時停止解除できます。既存の
+<code>is_paused</code> API usage remains supported; use <code>scheduling_state</code> 排水状態でなければならない場合
+明示的に選択または報告されます。</p>
+<h3>Dag が登録されていないファイルを再解析するには、<code>REPARSE_ALL</code> ビューが必要になりました (#72896)</h3>
+<p>Dag を定義する前にインポートに失敗したファイルには、再解析を許可するための Dag ごとのキーがありません
+反対なので、「<code>PUT /parseDagFile/{file_token}`` previously returned ``404</code>」です。そのようなものを再解析する
+ファイルは現在、専用の <code>AccessView.REPARSE_ALL</code> でゲートされています -- 独自の、別個の書き込みアクションです
+インポート エラーを表示する権限から、Dag インポート エラー モーダルに再解析アクションが追加されます。
+これらのファイルの場合。</p>
+<ul>
+<li>Dag が登録されていないファイルの <code>PUT /parseDagFile/{file_token}</code> は、
+「<code>REPARSE_ALL`` and returns ``403`` when the caller lacks it, instead of ``404</code>」。あるファイル
+登録された Dag は、既存の Dag ごとの「<code>can_edit</code>」チェックを保持します。</li>
+<li>単純な認証マネージャーでは、ビューは <code>ADMIN</code> ロールにのみ付与されます。 FAB認証を使用する場合
+マネージャは新しい <code>All Reparses</code> resource, which ships in the <code>Admin</code> ロールにマップされます。カスタム
+このようなファイルを再解析する必要があるロールには、「<code>All Reparses.can_read</code>」を明示的に付与する必要があります。</li>
+</ul>
+<h3><code>--file-io</code> option from the <code>airflow info</code> コマンドを削除しました (#73054)</h3>
+<p><code>--file-io</code> はレポートを file.io にアップロードし、共有可能なリンクを印刷しました。 file.io は廃止されました
+匿名アップロードを受け入れるため、このオプションは成功しませんでした。また、未処理のトレースバックで終了しました
+失敗を報告するのではなく。</p>
+<p>代わりに出力をリダイレクトします::</p>
+<pre><code>気流情報 --anonymize &gt; airflow-info.txt
+</code></pre>
+<p><code>--file-io</code> applied <code>--anonymize</code> implicitly. Pass <code>--anonymize</code> を明示的に指定する場合に注意してください。
+レポートの共有: プレーン <code>airflow info</code> は、パスワードを含む接続文字列を出力します。
+平文。</p>
+<h3>タスクのハートビートが <code>[workers] execution_api_retries</code> によって再試行されなくなりました (#73244)</h3>
+<p>ハートビートには 2 つの重複する再試行メカニズムがありました。タスク SDK API client はすべてのリクエストを再試行しました。
+ハートビートを含み、スーパーバイザは連続するハートビートの失敗を個別にカウントしました。
+「<code>[workers] max_failed_heartbeats</code>」。 client の再試行には、次のような望ましくない副作用もありました。
+バックオフ中にスーパーバイザのモニタ ループがブロックされるため、API サーバの停止中に、
+スーパーバイザはタスク ログの転送が遅れたり、タスク サブプロセスが
+出ました。</p>
+<p>ハートビートの再試行は「<code>max_failed_heartbeats</code>」によってのみ制御されるようになりました。そのデフォルトは
+到達不能な API サーバーに対する許容範囲をほぼ同じに保つために、「<code>3`` to ``30</code>」から調整されました。
+前に示した 2 つのメカニズムを組み合わせたものです。</p>
+<p><code>[workers] max_failed_heartbeats</code> を明示的に設定した場合は、値を再検討してください。
+選択しました。これが再試行予算全体になりました。デフォルトの「[workers]」が使用されます。
+min_heartbeat_interval<code>of 5 seconds, the worker tolerates roughly</code>5 * max_failed_heartbeats``
+API が数秒間使用できなくなると、実行中のタスクが終了します。おそらく、
+設定された「<code>[scheduler] task_instance_heartbeat_timeout</code>」を下回る結果の値 (デフォルトは 300)
+秒）。</p>
+<h3>期限アラート コールバックは解析時に検証されます。数値間隔は非推奨になりました (#73294)</h3>
+<p><code>DeadlineAlert</code> now refuses a <code>callback</code> that is not exactly <code>AsyncCallback</code> または
+<code>SyncCallback</code> なので、スケジューラーが読み取るときではなく、Dag が解析されるときにサブクラスが失敗します。
+それを戻します。  スケジューラーは保存されたコールバックを正確なクラス名でデコードするため、Dag によって名前が付けられたクラスは存在しません。
+author はそこでインポートまたはインスタンス化されます。これは、サブクラスが作成される可能性がありますが、その後は作成されないことを意味します。
+読んでください。</p>
+<p><code>interval</code> is deprecated and now emits <code>RemovedInAirflow4Warning</code> として番号を渡します。それ
+は引き続き受け入れられ、秒数として取得されますが、サポートされているタイプは <code>timedelta</code> と
+<code>VariableInterval</code>.  A <code>timedelta</code> subclass such as <code>pendulum.duration(...)</code> は受け入れられ、
+プレーンな <code>timedelta</code> に正規化されます。以前は検証に合格しましたが、途中で失敗しました。
+連載化。  <code>interval=True</code> is refused, because <code>bool</code> is an <code>int</code> サブクラスとなります。
+それ以外の場合は 1 秒とみなされます。</p>
+<h3><code>POST /assets/{asset_id}/materialize</code> エンドポイントには JSON リクエスト本文が必要になりました (#73328)</h3>
+<p>以前は、本文のないリクエストが受け入れられ、アセットはデフォルト値で実体化されていました。
+エンドポイントには、他の変更エンドポイントと一致する明示的な JSON 本体が必要になります。
+本文のないリクエストは <code>422</code> で拒否され、空の HTML フォームは有効な入力ではありません
+もう。すべての本文フィールドはオプションのままであるため、空のオブジェクト (<code>{}</code>) は有効な本文です。</p>
+<h3>TaskInstance の試行回数は、次の試行が開始される前に増加するようになりました (#73554)</h3>
+<p>.. 注::</p>
+<p>再試行可能 TI のタスク ログまたは TI 状態を調べる外部システムがある場合は、
+この変更を認識してコードを更新する必要があります。</p>
+<p>例えば「GET」というリクエストをしたとします。
+/api/v2/dags/{dag_id}/dagRuns/{dag_run_id}/taskInstances/{task_id}<code> に関する情報を取得することを期待しています    失敗した試行の場合は、「GET」を確認する必要があります。    /api/v2/dags/{dag_id}/dagRuns/{dag_run_id}/taskInstances/{task_id}/tries/{try_number - 1}</code></p>
+<p>タスクが再試行可能である場合、try_number は今後の試行を識別するようになりました。取得するには、それを試してください
+失敗しました。<code>/tries/{try_number - 1}</code> をリクエストしてください。 UI には保留中の試行が表示され、へのリンクが提供されます。
+前回のトライのログ。</p>
+<p>Airflow は、タスク インスタンスの UUID と試行番号を不変に一緒に割り当て、一貫性を保つようになりました。
+同じトライを識別します。</p>
+<p>以前は、タスクが再試行クールダウン期間に入ると、新しい UUID が与えられていましたが、そのまま残ります。
+番号 N を試し、その期間が終了するまで UP_FOR_RETRY 状態になります (その時点で試行が終了します)
+FAILED とマークされ、試行回数が増加します)。代わりに、失敗した試行はすぐに
+FAILED の状態でマークされ、UP_FOR_RETRY 状態で新しい試行が作成されます。</p>
+<h3>cyclic TaskGroup の依存関係を非推奨にする (#73746)</h3>
+<p>各 TaskGroup が単一として扱われる場合、TaskGroup がサイクル内で相互に依存する Dag
+ユニットでは、解析時に <code>TaskGroupCycleDeprecationWarning</code> が発行され、Dag 警告が表示されるようになりました。
+TaskGroup と関係するタスクに名前を付ける UI。これらの Dag は依然として解析して実行されます。
+タスクの依存関係は acyclic ですが、Airflow 3.5 は解析時にそれらを拒否する予定です。</p>
+<p>TaskGroup 内のタスクへの、またはタスクからの依存関係は、グループ全体の依存関係としてカウントされるため、
+TaskGroup から出て、TaskGroup に戻るパスはサイクルです。たとえば、「<code>a &gt;&gt; bridge &gt;&gt; b</code>」、
+その外側に <code>a</code> and <code>b</code> in the same TaskGroup and <code>bridge</code> があると、グループが依存します
+<code>bridge</code> and <code>bridge</code> depend on the group, even if <code>a &gt;&gt; b</code>も設定されております。</p>
+<ul>
+<li>タスクグループ間でタスクを移動したり、タスクグループ外にタスクを移動したりして、各グループが 1 つのグループ内で他のグループに依存するようにします。
+方向のみ。上の例では、<code>bridge</code> into the group, or move <code>b</code> を外に移動します。</li>
+<li>CI でこれらの Dag を検出するには、「-W」を指定して Dag テストを実行します。
+error::airflow.sdk.Exceptions.TaskGroupCycleDeprecationWarning<code>。 Dag が次の場合にチェックが実行されます。 </code>DagBag<code>, so only tests that load your Dags into a </code>DagBag`` に追加され、存在することをアサートします。
+インポートエラーはそれらをキャッチしません。 Dag ファイルのみをインポートするテストではインポートされません。</li>
+</ul>
+<p>Dags ドキュメントの「Cyclic TaskGroup の依存関係」を参照してください。</p>
+<h3>言語 SDK コーディネーターが Dag バンドルからタスク ハンドラーをロードする (#73970)</h3>
+<p>実験的な <code>jars_root</code> (Java) and <code>executables_root</code> (Go) コーディネーター kwarg は削除されました。
+<code>[dag_processor] dag_bundle_config_list</code>に登録されているDagバンドルにアーティファクトを入れて設定します
+<code>task_handler_bundle_name</code> in the coordinator's <code>kwargs</code>、またはタスクの使用を未設定のままにしておきます
+独自の Dag バンドル。削除された kwarg を設定したままの設定は、「インスタンス化できません」というエラーで失敗します。
+コーディネータ '<key>'``。</p>
+<h3>Python 3.10 のサポートが削除されました (#74151)</h3>
+<p>エアフローには Python 3.11 以降が必要になりました。 Python 3.10 は 2026 年 10 月に生産終了となります。
+Airflow は、サポートが終了するとすぐに、「<code>main</code>」の Python バージョンのサポートを終了します。の
+<code>apache-airflow</code> distribution, the Task SDK, <code>airflowctl</code> およびからリリースされたすべてのプロバイダー
+「<code>main`` declare ``requires-python = &quot;&gt;=3.11&quot;</code>」。</p>
+<h3>カスタム期限参照の <code>required_kwargs</code> 属性を非推奨にする (#70714)</h3>
+<p>代わりに <code>_evaluate_with()</code> with a <code>dagrun</code> パラメータを実装します。</p>
+<h3>CI および実稼働イメージは、Docker 強化されたイメージおよび Debian 13 (#73038) に基づいています。</h3>
+<p>Airflow の CI および運用イメージは、<code>Docker Hardened Images &lt;https://dhi.io&gt;</code>_ に基づいています。
+Python および Debian 13「トリクシー」。</p>
+<p>Python はイメージのビルド中にソースからコンパイルされなくなりました - 強化されたベースから取得されます
+代わりにイメージを使用すると、ソースのダウンロード、署名の検証、コンパイルが削除されます。
+それ自体はビルドからのものです。 Python はまだ <code>/usr/python</code> 内に存在しており、現在は Python へのシンボリックリンクとなっています。
+基本イメージが使用する <code>/opt/python</code> の場所なので、イメージ内のパスは変更されません。</p>
+<p><code>BASE_IMAGE</code> ビルド引数はデフォルトで次のようになります。
+「<code>ghcr.io/apache/airflow/base/python:&lt;version&gt;-debian13-dev</code>」、Airflow の公開ミラー
+アップストリームの「<code>dhi.io/python</code>」イメージなので、イメージの構築にレジストリ資格情報は必要ありません。誰でも
+<code>BASE_IMAGE</code> with a plain <code>debian:bookworm-slim</code> イメージをオーバーライドする場合は、次のイメージに切り替える必要があります。
+すでに Python を提供しているか、<code>legacy</code> フレーバーを構築します。</p>
+<p>ベース OS は Debian 12「bookworm」から Debian 13「trixie」に移行しました。ライブラリパッケージの名前が変更されました
+trixie の 64 ビット <code>time_t</code> transition (for example <code>libssl3</code> is now <code>libssl3t64</code>) は次のようにする必要があります。
+カスタム<code>RUNTIME_APT_DEPS</code> / <code>ADDITIONAL_RUNTIME_APT_DEPS</code>で更新され、MySQL互換
+client は MariaDB 11.8 から来ています。</p>
+<p>3.4.x ラインの場合、プロダクション イメージは以前の方法で構築されました (ソースからコンパイルされた Python)
+<code>debian:bookworm-slim</code> - are still published as the deprecated <code>legacy</code> フレーバー、で選択
+新しい<code>AIRFLOW_IMAGE_FLAVOR=&quot;legacy&quot;</code>ビルド引数。これらはエアフロー 3.5.0 で削除されます。</p>
+<p><code>PYTHON_LTO</code> build argument is gone. To build a FIPS-compliant image, point <code>BASE_IMAGE</code>
+代わりに強化されたイメージの FIPS バリアント (例: <code>dhi.io/python:3.13.16-debian13-fips-dev</code>)。</p>
+<h3>タスク SDK API client <code>certifi</code> の代わりにシステム証明書ストアを rusts します (#73116)</h3>
+<p><code>[api] client_use_public_certs</code> が有効 (デフォルト) の場合、タスク SDK client は、
+API の実行は、代わりに <code>truststore</code> を介してオペレーティング システムの証明書ストアを trust するようになりました。
+<code>certifi</code> CA bundle. CAs from <code>[api] ssl_ca_file</code> and <code>[api] ssl_cert</code> はまだ trust です
+システム ストアに加えて、<code>certifi</code> はタスク SDK の依存関係ではなくなりました。</p>
+<p>作業者は、信頼するパブリック CA をシステム ストアにインストールする必要があります (たとえば、
+Debian ベースのイメージ上の「<code>ca-certificates</code>」パッケージ)。 macOS および Windows では、証明書の検証
+オペレーティング システムに委任され、OpenSSL が受け入れたサーバー証明書を拒否する可能性があります。
+「<code>serverAuth</code>」拡張キーを使用しないプライベート CA 証明書など。</p>
+<h3>古いワーカーは、<code>next_kwargs</code> がカスタム クラスを保持する遅延タスクを再開できなくなりました (#73577)</h3>
+<p>古いタスク SDK を持つワーカー上で遅延タスクが再開されると、API サーバーは格納されている <code>next_kwargs</code> to convert them to the legacy format. Built-in value types, assets and asset aliases (including asset access control) are still converted, without constructing them. A deferred task whose <code>next_kwargs</code> から任意のクラスを再構築しなくなり、そのようなワーカーでは他のクラスが失敗し、デコードできないペイロードでクラッシュするのではなく、型を指定してタスク SDK をアップグレードするよう求めるエラーが表示されます。</p>
+<p><strong>対処方法:</strong> 古いワーカーで再開される可能性のあるタスクの <code>apache-airflow-task-sdk</code> 1.1.x or older and your deferrable operators or triggers pass instances of custom classes in <code>next_kwargs</code> (for example via <code>self.defer(..., kwargs=...)</code> or in the trigger event payload), upgrade the Task SDK on those workers to 1.2.0 or later. Newer workers receive <code>next_kwargs</code> unchanged and are not affected. Until all workers are upgraded, pass only built-in values, assets and asset aliases in <code>next_kwargs</code> を使用してワーカーを実行している場合。</p>
+<h3>Deadline Alert コールバック kwargs は、コールバックが実行される場所でデコードされます (#74830)</h3>
+<p>Deadline Alert コールバックのキーワード引数は、スケジューラによってデコードされなくなりました。彼らは
+シリアル化された形式で保持され、コールバックが実行される場所でデコードされます。
+「<code>AsyncCallback``, and by the callback runner on the worker for a ``SyncCallback</code>」。</p>
+<p>「<code>SyncCallback</code>」期限アラートを実行するワーカーには、この変更を含むタスク SDK が必要です。
+ワーカーの<code>apache-airflow</code> and <code>apache-airflow-task-sdk</code>を一緒にアップグレードしてください。を持つ労働者
+アップグレードされた「<code>apache-airflow</code>」と古いタスク SDK は、代わりにエラーでそのようなコールバックに失敗します。
+それらを実行することについて。アップグレード前に作成されたコールバックは以前と同様に実行されます。</p>
+<h3>タスク ループをサポートするために <code>serialize_value</code> must implement <code>store_value</code> をオーバーライドするカスタム XCom バックエンド (#74858)</h3>
+<p>ループ内のタスクのすべての反復は独自のタスク インスタンスですが、<code>serialize_value</code>
+すべてに対して同じ <code>dag_id</code>, <code>run_id</code>, <code>task_id</code>, <code>map_index</code> and <code>key</code> を受け取ります
+したがって、それらからストレージの場所を構築するバックエンドは、すべての反復の XCom を作成します。
+最後の反復の値として読み戻します。バックエンドは「<code>store_value</code>」をオーバーライドする必要があり、
+<code>load_value</code> instead, and build the storage location with <code>XComCoordinate.build_path</code>、
+これはタスク インスタンスごと、または書き込みがタスク インスタンスを認識できない場合は書き込みごとに一意です。</p>
+<p>構成された XCom バックエンドがまだ値を保存している場合、ループを使用する Dag は起動時に失敗します。
+すでに一意の場所に書き込まれている場合でも、<code>serialize_value</code> を介して実行されます。これには以下が含まれます
+「<code>XComObjectStorageBackend`` from ``apache-airflow-providers-common-io</code>」 1.10.1 以前。
+タスク ループを使用する前にプロバイダーをアップグレードしてください。</p>
+<p>カスタム タスク状態ストア バックエンドにも同様に以下を含める必要があります。
+ループ内のマップされたタスクをサポートするためのストレージ キーの <code>scope.region_id</code>
+ループの繰り返しはクリアによって再生成されます。</p>
+<h3><code>airflow.utils.email</code> は SMTP プロバイダーを優先して非推奨になりました (#75414)</h3>
+<p><code>airflow.utils.email</code> (<code>send_email</code>, <code>send_email_smtp</code>, <code>send_mime_email</code> の関数、
+<code>build_mime_message</code> and <code>get_email_address_list</code>) に現在住んでいます
+「<code>airflow.providers.smtp.utils.emailer``. The old names still work and raise a ``DeprecatedImportWarning</code>」。
+エアフローには「<code>apache-airflow-providers-smtp&gt;=3.2.0</code>」が必要になりました。</p>
+<p>「<code>[email] email_backend`` set to ``airflow.utils.email.send_email_smtp</code>」をそのままにしておきます。エアフローはその値を次のように扱います。
+「<code>SmtpNotifier</code> でタスク電子メールを送信」。これにより、Connection からすべての SMTP 設定が読み取られます。に変更します
+代わりに、プロバイダー パスは <code>[smtp]</code> 設定を通じて送信されます。</p>
+<p>これらの関数を直接呼び出すと、次のようになります。</p>
+<ul>
+<li>SMTP 接続は <code>BaseHook.get_connection</code> で検索されます。 Airflow の外部で実行されるスクリプト
+プロセスには、メタデータだけでなく、環境変数またはシークレット バックエンドにも接続が必要です
+データベース。</li>
+<li>設定はタスク SDK 構成を通じて読み取られるため、値は実行時に変更されます。
+<code>airflow.configuration.conf.set()</code> are not seen. <code>airflow.cfg</code> と環境変数は以前と同様に機能します。</li>
+<li>パッチ「<code>airflow.utils.email.send_mime_email</code>」が、次の呼び出しを傍受しなくなることをテストします。
+代わりに「<code>send_email_smtp``. Patch ``airflow.providers.smtp.utils.emailer.send_mime_email</code>」を使用してください。</li>
+</ul>
+<ul>
+<li>
+<p>API サーバーは 2 番目のデータベース接続プールを使用します</p>
+<p>API サーバー ワーカーは、同期エンジンだけでなく非同期エンジンでも一部のデータベース作業を実行するようになり、各エンジンには同じ <code>[database] sql_alchemy_pool_size</code> and <code>[database] sql_alchemy_max_overflow</code> settings. What uses the async pool depends on the <code>--apps</code> option of <code>airflow api-server</code> によってサイズ設定された独自の接続プールがあります。</p>
+<ul>
+<li><code>execution</code>: タスクのハートビートといくつかの実行 API 読み取り。</li>
+<li><code>core</code>: REST API または UI を介して書き込みリクエストごとに記録された監査ログ エントリ。</li>
+<li><code>all</code> (デフォルト): 上記の両方。</li>
+</ul>
+<p>したがって、どのモードでも、作業者は最大 2 回「<code>sql_alchemy_pool_size + sql_alchemy_max_overflow`` connections (30 with the defaults) and keep up to twice ``sql_alchemy_pool_size`` of them idle. Account for this, per ``[api] workers``, when sizing PgBouncer or the database's ``max_connections</code>」を開くことができます。
+非同期プールは、#67800、#73403、#73407、#76416 以降使用されています。 (#76430)</p>
+</li>
+</ul></section>  <p class="upstream-link"> <a href="https://github.com/apache/airflow/releases/tag/3.4.0" target="_blank" rel="noopener"> 変更リスト · GitHub で見る <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> 出典 · レビュー済み </h2>  </div> <dl class="trust-source-dl"> <div> <dt>上流</dt> <dd><a href="https://github.com/apache/airflow" target="_blank" rel="noopener">apache/airflow<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>変更リスト</dt> <dd><a href="https://github.com/apache/airflow/releases/tag/3.4.0" target="_blank" rel="noopener">GitHub で見る<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>根拠</dt> <dd> <a href="https://github.com/apache/airflow/pull/63491" target="_blank" rel="noopener">根拠 1<span class="ext" aria-hidden="true">↗</span></a> </dd> </div> <div> <dt>出典</dt> <dd>上流</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/airflow/1.0.0/"> <span class="k">← 次へ</span> <span class="t">v1.0.0</span> </a> <a href="/releases/airflow/3.3.2/"> <span class="k">前へ →</span> <span class="t">3.3.2</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">出典</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/airflow/releases/tag/3.4.0" target="_blank" rel="noopener"> <span>GitHub で見る</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/apache/airflow" target="_blank" rel="noopener"> <span>apache/airflow</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/airflow/airflow_3.4.0/" hreflang="zh-Hans"> <span>中国語訳</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">バージョン履歴</summary> <ul class="rail-list"> <li> <a href="/releases/airflow/1.0.0/"> <span class="v">v1.0.0</span> <span class="d">26-11-13</span> </a> </li><li> <a href="/releases/airflow/3.4.0/" aria-current="true"> <span class="v">3.4.0</span> <span class="d">26-11-06</span> </a> </li><li> <a href="/releases/airflow/3.3.2/"> <span class="v">3.3.2</span> <span class="d">26-09-17</span> </a> </li><li> <a href="/releases/airflow/3.3.1/"> <span class="v">3.3.1</span> <span class="d">26-08-12</span> </a> </li><li> <a href="/releases/airflow/3.3.0/"> <span class="v">3.3.0</span> <span class="d">26-07-06</span> </a> </li><li> <a href="/releases/airflow/1.22.0/"> <span class="v">1.22.0</span> <span class="d">26-06-13</span> </a> </li><li> <a href="/releases/airflow/0.1.5/"> <span class="v">0.1.5</span> <span class="d">26-06-03</span> </a> </li><li> <a href="/releases/airflow/3.2.2/"> <span class="v">3.2.2</span> <span class="d">26-05-29</span> </a> </li> </ul> <a href="/ja/releases/airflow/" class="mono rail-all"> すべての 79 件を見る →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ja/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>オープンソースのリリース インテリジェンスが毎日公開されます。</p> </div> <div class="footer-col"> <h3>追跡</h3> <ul> <li><a href="/ja/releases/">リリース</a></li> <li><a href="/ja/projects/">プロジェクト</a></li> <li><a href="/ja/releases.xml">RSS フィード</a></li> </ul> </div> <div class="footer-col"> <h3>アーカイブ</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">中文アーカイブ</a></li>   </ul> </div> <div class="footer-col"> <h3>情報</h3> <ul> <li><a href="/privacy/">プライバシーポリシー</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release note は上流プロジェクトに属します。</span> <a href="/privacy/">プライバシーポリシー</a> <span>静的サイト・Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="リリースを検索"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="リリース、プロジェクト、バージョンを検索…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

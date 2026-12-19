@@ -1,0 +1,419 @@
+<!DOCTYPE html><html lang="ja" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>trl v1.13.0 Release review — STAGS NextStack</title><meta name="description" content="A new long-context guide plus a runnable example that trains a book-length sequence per step on a single 8×H100 node."><meta name="keywords" content="オープンソース release note、リリース トラッカー、changelog アグリゲーター、重大な変更、非推奨トラッカー、Kafka リリース、Spring Boot リリース、Kubernetes リリース"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ja/releases/trl/1.13.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ja/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="trl v1.13.0 Release review — STAGS NextStack"><meta property="og:description" content="A new long-context guide plus a runnable example that trains a book-length sequence per step on a single 8×H100 node."><meta property="og:url" content="https://www.stags.cn/ja/releases/trl/1.13.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ja","description":"STAGS はインフラストラクチャおよび AI プロジェクトのリリースノートを索引化し、破壊的変更・非推奨・移行情報を英語優先の単一フィードで提供します。","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ja/releases/trl/1.13.0/#article","headline":"trl v1.13.0 Release review","datePublished":"2026-09-10","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/huggingface/trl"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">本文へスキップ</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ja/" class="brand" aria-label="STAGS NextStack — オープンソースのリリース情報"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ja/projects/">プロジェクト</a><a href="/ja/releases/">リリース</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ja/projects/" class="navmenu-item">プロジェクト</a><a href="/ja/releases/" class="navmenu-item">リリース</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="リリースを検索"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">検索</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="言語"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">日</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="言語"> <p class="langmenu-head">言語</p> <a class="langmenu-item" href="/ja/releases/trl/1.13.0/" hreflang="ja" lang="ja" aria-current="true" data-on="true"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/zh/release_note/trl/trl_v1.13.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ja/">ホーム</a> <span class="sep">/</span> <a href="/ja/projects/">プロジェクト</a> <span class="sep">/</span> <a href="/ja/releases/trl/">trl</a> </nav> <h1 class="detail-title"> <span class="p">trl</span> v1.13.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/ja/releases/trl/">プロジェクトのバージョン記録<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">このページは機械翻訳です。内容は必ず英文原文をご確認ください。</span>  <span class="sep" aria-hidden="true"></span> <span class="k">上流</span> <a href="https://github.com/huggingface/trl" target="_blank" rel="noopener">huggingface/trl<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>5547 言葉 · 14 最小読み取り</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">マイナー</span> <span><span class="k">公開日</span>2026年9月10日</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ja/releases/trl/1.13.0/">リンクをコピー</button> </div> </header> <div class="article-body">    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">アーキテクチャを変更する</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：trl v1.13.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">trl v1.13.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Docs, guides</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Long-cont</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No dedicated l</text>
+<text x="287.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New long_conte</text>
+<text x="287.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6846, #7003</text>
+<rect x="315.4" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="70" r="5" fill="var(--live)"/>
+<text x="329.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Context-p</text>
+<text x="329.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">None</text>
+<text x="420.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Runnable 1M-to</text>
+<text x="420.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6846</text>
+<rect x="448.9" y="54" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="552.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="462.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Docs taxo</text>
+<text x="462.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Single trainer</text>
+<text x="554.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="462.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Split into sta</text>
+<text x="554.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7022</text>
+<rect x="582.3" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="70" r="5" fill="var(--live)"/>
+<text x="596.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Objective</text>
+<text x="596.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not documented</text>
+<text x="687.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Guide on chang</text>
+<text x="687.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6918</text>
+<rect x="715.7" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="819.1" cy="70" r="5" fill="var(--live)"/>
+<text x="729.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Hub kerne</text>
+<text x="729.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not documented</text>
+<text x="821.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Docs on choosi</text>
+<text x="821.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6998</text>
+<rect x="849.1" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="952.6" cy="70" r="5" fill="var(--live)"/>
+<text x="863.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Docs land</text>
+<text x="863.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Missing TRL bl</text>
+<text x="954.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="863.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Blog posts add</text>
+<text x="954.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7023</text>
+<rect x="982.6" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--live)"/>
+<text x="996.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Contribut</text>
+<text x="996.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">None</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="996.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Agent skills s</text>
+<text x="1088.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6901</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Trainer flow</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="174.8" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="338.8" cy="202" r="5" fill="var(--amber)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Distillat</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Included fused</text>
+<text x="340.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Fused JSD drop</text>
+<text x="340.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7064</text>
+<rect x="368.8" y="186" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="202" r="5" fill="var(--accent)"/>
+<text x="382.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">QLoRA tes</text>
+<text x="382.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Legacy QLoRA u</text>
+<text x="527.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Migrated to qu</text>
+<text x="527.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6909, #6910, #6927</text>
+<rect x="555.6" y="186" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="202" r="5" fill="var(--live)"/>
+<text x="569.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Liger par</text>
+<text x="569.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not run / part</text>
+<text x="714.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">GRPO liger vs </text>
+<text x="714.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6814, #7067</text>
+<rect x="742.4" y="186" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="202" r="5" fill="var(--live)"/>
+<text x="756.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SFT train</text>
+<text x="756.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">fp32 SIMT GEMM</text>
+<text x="901.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">bf16 tensor-co</text>
+<text x="901.2" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6863</text>
+<rect x="929.2" y="186" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="943.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Distillat</text>
+<text x="943.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Paid fp32 upca</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="943.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Same tensor-co</text>
+<text x="1088.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6863</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core loss en</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trl.losse</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Imported liger</text>
+<text x="309.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Vendored Fused</text>
+<text x="309.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7059</text>
+<rect x="337.7" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="351.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DPO/KTO L</text>
+<text x="351.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Gaps in fused </text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Gaps fixed</text>
+<text x="465.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7062</text>
+<rect x="493.3" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chunked l</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Less robust</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Hardened</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7065</text>
+<rect x="649.0" y="318" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--accent)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vLLM supp</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Supported up t</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Supports 0.28.</text>
+<text x="776.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7001, #7002</text>
+<rect x="804.7" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">use_liger</text>
+<text x="818.7" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GRPO/DPO </text>
+<text x="974.3" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Dependencies</text>
+<rect x="182.0" y="450" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">peft depe</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">peft with 0.12</text>
+<text x="340.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">peft&gt;=0.13.</text>
+<text x="340.8" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7102, #7119</text>
+<rect x="368.8" y="450" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="466" r="5" fill="var(--accent)"/>
+<text x="382.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">deepspeed</text>
+<text x="382.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">deepspeed with</text>
+<text x="527.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">deepspeed&gt;=</text>
+<text x="527.6" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7118</text>
+<rect x="555.6" y="450" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="466" r="5" fill="var(--accent)"/>
+<text x="569.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">transform</text>
+<text x="569.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unspecified fo</text>
+<text x="714.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Needs transfor</text>
+<rect x="742.4" y="450" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="756.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">liger-ker</text>
+<text x="756.4" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="929.2" y="450" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">quantizat</text>
+<text x="943.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A performance- and docs-focused release: tensor-core chunked-CE gains up to 1.69× throughput, Liger losses vendored in-repo, 1M-token long-context training documented, with raised dependency floors (peft, deepspeed) and vLLM 0.28 support.</text>
+</svg></div> <figcaption>STAGS Research によって描かれました</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><p>#trl v1.13.0</p>
+<h2>特徴</h2>
+<h3>100万トークンを超えるトレーニング</h3>
+<img width="1672" height="941" alt="image" src="https://github.com/user-attachments/assets/806f9153-d098-4a45-bef4-5d4119b7ef25" />
+新しい [ロングコンテキスト ガイド](https://huggingface.co/docs/trl/long_context_training) と、単一の 8×H100 ノードでステップごとに本の長さのシーケンスをトレーニングする実行可能なサンプル。
+測定値: **1,048,576 トークン、380 秒/ステップ、GPU あたり 56.2 GB での Qwen3-8B** (bf16、`per_device_train_batch_size=1`、`loss_type="chunked_nll"`)。エンドツーエンドで実行して保存します。このガイドには、レバーを押す順序 (`chunked_nll`、勾配チェックポイント `offload`、YaRN RoPE) と制約 (フル アテンションのみ、パッキングなし) が記載されています。 `offload` のチェックポイント設定には `transformers >= 5.16` が必要です。
+* 1M トークンのトレーニングを文書化し、https://github.com/huggingface/trl/pull/6846 の @qgallouedec によるコンテキスト並列処理の例を追加
+* https://github.com/huggingface/trl/pull/7003 の @qgallouedec による長いコンテキスト ガイドを書き直す
+### Chunked-CE `lm_head` プロジェクションが tensor コアで実行されるようになりました
+デフォルトの `loss_type="chunked_nll"` の内部ループは `h.float() @ w.float().t()` を実行していました。両方のオペランドはすでに bf16 であるため、アップキャストは情報を取得しませんでした。GEMM をテンソル コアから fp32 SIMT パスに移動し、`lm_head` ウェイト全体 (248k ボキャブラリの場合 2.03 GB) の fp32 コピーを実体化し、チャンクごとに再構築し、勾配チェックポイントの再計算ごとに再構築しました。 Qwen3.6-35B-A3B 上の `trl sft` の 8×H100 プロファイルでは、これら 2 つの fp32 SIMT GEMM はすべての GPU カーネル時間の **21.6%** でした。
+1 チャンク、256 トークン × 語彙 248,320 × 隠し 2048、1×H100、bf16、fwd+bwd:
+| |順方向+逆方向 |ピークメモリ |
+| --- | --- | --- |
+|前 | 23.37ミリ秒 | 5.99 GB |
+|後 | **3.86 ミリ秒 (6.0×)** | **3.03 GB** |
+エンドツーエンド、ステップごとに 16,384 トークン、トークン/秒/GPU:
+|モデル |モード |前 |後 | |
+| --- | --- | --- | --- | --- |
+| gemma-3-270m (語彙 262k) |フルフィート、1×H100 | 24036 | **31609** | 1.32× |
+| Qwen3-0.6B (語彙 152k) |フルフィート、1×H100 | 21276 | **26641** | 1.25× |
+|クウェン3-8B |フルFT、2×H100 FSDP2 | 3554 | **6009** | **1.69×** |
+|クウェン3-8B | LoRA r16、2×H100 FSDP2 | 4531 | **7125** | **1.57×** |
+| Qwen3-30B-A3B (MoE) | LoRA 属性、2×H100 FSDP2 | 4251 | **5101** | 1.20× |
+同じ修正が蒸留トレーナーにも適用されました (学生と教師のチャンクごとに 2 回支払いました)。高速混合精度では、数値はビット同一です (自動キャストはすでにオペランドをキャストし直していました)。プロジェクション上のオートキャストがなければ、GEMM は bf16 テンソル コアに移動します。これはまさに `loss_type="nll"` がすでに行っていることです。
+@qgallouedec 著、https://github.com/huggingface/trl/pull/6863
+### `trl.losses` に組み込まれた融合線形損失
+TRL が `liger-kernel` からインポートしたのは `liger_kernel.chunked_loss` (融合線形 DPO / KTO / GRPO / JSD 損失) だけでした。このモジュールは純粋な PyTorch であり、その中の GRPO および DPO バリアントのほとんどは TRL 用に書かれています。アップストリームのレビューが停滞していたので、コードは `trl.losses` として返されます: `FusedLinearDPOLoss`、`FusedLinearKTOLoss`、`FusedLinearGRPOLoss`、`FusedLinearJSDLoss` (Liger-Kernel v0.8.2 からコピー、BSD-2 通知は保持されており、ランダム入力にインストールされた Liger とビット単位で同一です)。
+新しい構成フラグはありません: `use_liger_kernel=True` は以前とまったく同じように溶融損失を選択し続けますが、変圧器の `Trainer` がモデル カーネルにパッチを適用するため、`liger-kernel` をインストールする必要があります。
+* Liger-Kernel から `trl.losses` への線形損失の融合を、https://github.com/huggingface/trl/pull/7059 の @qgallouedec によって提供します。
+* https://github.com/huggingface/trl/pull/7062 の @kashif による DPO と KTO ライガーの損失ギャップを修正
+* https://github.com/huggingface/trl/pull/7065 の @kashif によるチャンクログの確率を強化
+* https://github.com/huggingface/trl/pull/7064 の @kashif による `DistillationTrainer` からの融合 JSD のドロップ
+* https://github.com/huggingface/trl/pull/6814 の @kashif によるライガーと非ライガーの GRPO 損失パリティのテスト
+* https://github.com/huggingface/trl/pull/7067 の @qgallouedec によってのみベンダー提供の損失パリティ スイートを低速テストとして実行します
+### `.agents/skills` での貢献者のスキル
+TRL に貢献するためのエージェント スキルが、`.agents/skills` のリポジトリに同梱されるようになりました。
+@qgallouedec 著、https://github.com/huggingface/trl/pull/6901
+### ドキュメント: 安定した分類法と実験的な分類法、および目的を変更する方法
+* **ドキュメント分類を安定したトレーナーと実験的なトレーナーに分割** (https://github.com/huggingface/trl/pull/7022 の @qgallouedec)
+* **トレーナーをサブクラス化してトレーニング目標を変更する方法を文書化** (https://github.com/huggingface/trl/pull/6918 の @sergiopaniego 著)
+* **Hub カーネル バージョンを選択して固定する方法を文書化** (https://github.com/huggingface/trl/pull/6998 の @albertvillanova による)
+* https://github.com/huggingface/trl/pull/7023 の @qgallouedec により、不足している TRL ブログ投稿をドキュメントのランディング ページに追加します
+### `quantization_config` 引数に関する QLoRA
+QLoRA テスト スイートは、v1.8 で追加された `quantization_config` トレーナー引数に移動し、VLM パスのカバレッジを獲得します。
+* https://github.com/huggingface/trl/pull/6909 の @albertvillanova により QLoRA テストを GRPO および RLOO VLM テスト スイートに追加
+* https://github.com/huggingface/trl/pull/6910 の @albertvillanova により、`quantization_config` をサポートするトレーナーに QLoRA テストを追加します
+* https://github.com/huggingface/trl/pull/6927 の @albertvillanova による QLoRA テストを `quantization_config` トレーナー引数に変換
+### 依存関係の下限が引き上げられました
+* `peft>=0.13.0` が必要で、https://github.com/huggingface/trl/pull/7102 の @qgallouedec による 0.12 バージョン ガードを削除します
+* `deepspeed>=0.18.6` が必要で、https://github.com/huggingface/trl/pull/7118 の @albertvillanova による 0.16.4 ガードを削除
+* https://github.com/huggingface/trl/pull/7119 の @albertvillanova による `peft<0.17.0` 用のガード `target_parameters` の使用
+* https://github.com/huggingface/trl/pull/7001 の @qgallouedec による vLLM 0.28.0 のサポートを追加
+* https://github.com/huggingface/trl/pull/7002 で @qgallouedec による vLLM 0.19.0 サポートを削除
+### その他
+* **テンソル並列処理の下で `num_tokens` で各トークンを 1 回カウントします** (https://github.com/huggingface/trl/pull/7101 の @qgallouedec による)
+* **XPO / NashMD パフォーマンス**: https://github.com/huggingface/trl/pull/4755 で @ciaoyizhen によって `last_hidden_state` のみが使用されている場合は、`output_hidden_states` を回避します。
+* https://github.com/huggingface/trl/pull/7097 および (実験的) https://github.com/huggingface/trl/pull/7128 の @albertvillanova により、モデル設定パッドのトークン ID をトレーナーのトークナイザーと同期します。
+* https://github.com/huggingface/trl/pull/6978 の @kashif による、自動ロードされた `processing_class` へのモデル リビジョンのフォワード
+* https://github.com/huggingface/trl/pull/7099 の @albertvillanova によってモデル リビジョンを具体的な設定ロードにも挿入します
+* https://github.com/huggingface/trl/pull/6985 で @albertvillanova によるアテンションの実装をチェックするときに、リポジトリ ID でハブ カーネルを照合します。
+* https://github.com/huggingface/trl/pull/6823 および https://github.com/huggingface/trl/pull/6987 の @kashif による最近の AsyncGRPO の変更について `AsyncDistillationTrainer` を確認してください
+* https://github.com/huggingface/trl/pull/7117 の @albertvillanova によって残った `dataset_formatting` モジュールを削除します
+* https://github.com/huggingface/trl/pull/7013 の @albertvillanova により、未使用の `FLASH_ATTENTION_VARIANTS` 定数を DPO トレーナーから削除しました
+* パディングフリーが DPO で一時的に利用できないという文書 (@albertvillanova による https://github.com/huggingface/trl/pull/7014)
+* https://github.com/huggingface/trl/pull/7145 の @qgallouedec により、トレーナー間で重複したコメントを再調整しました
+## 壊れる
+### ⚠️ PPO が削除されました
+`PPOTrainer`、`PPOConfig`、`modeling_value_head.py` (`PreTrainedModelWrapper`、`AutoModelForCausalLMWithValueHead`、`AutoModelForSeq2SeqLMWithValueHead`) は、そのテスト、ドキュメント ページ、例とともに廃止されました。
+TRL について少し説明します。`PPOTrainer` は、このリポジトリ内のすべての PR よりも前に存在します。このパッケージは 2020 年 3 月 28 日に `dfb6a580` に着陸しました。これは、パッケージが `lm_ppo` と呼ばれていた当時、最初にライブラリを追加したコミットです。これは TRL の中で最も古いものであり、元のコードベースの最後の部分でした。
+なぜ今なのか: メンテナンスされていない (1 年以上機能が動作しておらず、#4482 以降のすべての PPO コミットはドライブバイ修正)、唯一のトレーナーが入力形式に合わせていない (依然としてトークン化された `input_ids` が必要)、記録された使用量はほぼゼロ、そして誰も実行しないコードに対して実際のレポートを提出する自動化されたバグ ハンターを引き寄せます。誰も何も失いません。`from trl import PPOTrainer` は v1.10 ですでに機能しなくなっているため、実際に PPO を実行している人は古い TRL に固定され、それらのインストールは現在とまったく同じように解決され続けます。
+`create_reference_model` はそのままです (BCO、A2PO、オンライン DPO が使用します)。
+@qgallouedec 著、https://github.com/huggingface/trl/pull/7020
+## 修正
+* **`_ChunkedLogProbFunction` で欠落しているエントロピー勾配を後方に修正** — `backward` は `grad_entropy` を受け入れましたが、一度も使用しなかったため、`entropy` 出力を介して逆伝播する損失は、エラーや警告なしにその項から静かにゼロ勾配を取得しました。 `AsyncGRPOTrainer` のみが `entropy` (ロギング用の `no_grad` の下) を読み取るため、現在ユーザー向けのリグレッションはありませんが、これはエクスポートされた非実験コードであり、エントロピー ボーナス損失項が静かにヒットする可能性があります。 @verma8076 著、https://github.com/huggingface/trl/pull/6625
+* **vLLM ウェイト同期がハングする代わりに失敗するようになりました** (https://github.com/huggingface/trl/pull/6913 の @AmineDiro により)
+* **デフォルトの非同期 GRPO 重量転送の互換性のない vLLM でフェイルファスト** (https://github.com/huggingface/trl/pull/6830 の @DimensionSTP による)
+* **AsyncGRPO での VLM サポートを修正** (https://github.com/huggingface/trl/pull/6839 の @AmineDiro による)
+* https://github.com/huggingface/trl/pull/7046 の @albertvillanova による BCO ドキュメントの変数参照を修正
+* https://github.com/huggingface/trl/pull/7123 の @albertvillanova によるテストにおける IW-OPD の自己蒸留損失の主張を修正
+* https://github.com/huggingface/trl/pull/7146 の @qgallouedec によるヘルプ文字列とエラー メッセージのタイプミスを修正
+* https://github.com/huggingface/trl/pull/7147 の @qgallouedec による誤った動作を説明する 2 つのメッセージを修正
+* https://github.com/huggingface/trl/pull/7155 の @qgallouedec による 3 つの壊れたドキュメント リンクを修正
+* https://github.com/huggingface/trl/pull/7156 の @qgallouedec によるスクリプト docstrings 内のコマンド例を修正
+* https://github.com/huggingface/trl/pull/7054 の @albertvillanova によるジョブ ガイドで TRL Docker 画像が提供する内容を修正
+* `paper_index` パスを修正し、https://github.com/huggingface/trl/pull/7051 の @YeonwooSung による GOLD、IW-OPD、および AsyncDistillation テレメトリを追加
+* https://github.com/huggingface/trl/pull/7158 の @qgallouedec による実験クラスへのドキュメント参照の修飾
+## ドキュメント
+docstring とドキュメントの一貫性は、すべて @qgallouedec によってリポジトリ全体に渡されます。
+* docstring タイプの仕様を修正 (#7148)、5 つの docstring をリポジトリ スタイルに再フォーマット (#7149)、docstring コンテンツのドリフトを修正 (#7150)、設定フィールドの順序を docstring の順序に一致 (#7151)、2 つの docstring を doc-builder の幅にリフロー (#7153)、`DistillationTrainer` 署名の注釈を修正 (#7152)、ドキュメントのフォーマットパス (#7154)、きちんとした pyproject / Makefile / .gitignore (#7157)
+* https://github.com/huggingface/trl/pull/7055 の @albertvillanova による TRL Docker イメージ タグを文書化します。
+## CI
+**Docker イメージ** - リリースされたビルドと開発ビルドは別個のワークフローになり、イメージのバージョンはリリース タグから取得され、インストールされた TRL バージョンは固定されます。
+* https://github.com/huggingface/trl/pull/6990 の @albertvillanova により、リリースされた開発 Docker イメージ ビルドを別のワークフローに分割します。
+* https://github.com/huggingface/trl/pull/6991 の @albertvillanova によるリリース タグから Docker イメージ バージョンを読んでください。
+* Docker 画像にインストールされている TRL バージョンを @albertvillanova によって https://github.com/huggingface/trl/pull/6992 に固定します
+* https://github.com/huggingface/trl/pull/7030 の @albertvillanova によって、欠落している末尾の改行を開発 Docker ファイルに追加します
+* 雑務: https://github.com/huggingface/trl/pull/6997 の @hf-security-analysis[bot] による `docker-build.yml` の更新
+**小さなモデルの構成の調整** — すべての小さなテスト モデルの構成を参照モデルと一致させるスイープ。すべて @albertvillanova によるものです。
+* Qwen2.5 (#7098)、Qwen3 tiny+small (#7106)、Qwen3 Instruct-2507 (#7107)、GptOss (#7108)、GPTNeoX / pythia-14m (#7109)、Llama 3.2 + Remote (#7110)、Llama 3 (#7112)、Llama 3.1 (#7113)
+* ピン `layer_types` により、小さな Gemma3 / Olmo3 がアテンション タイプ (#6962) と小さな Cohere2 (#6963) の両方をカバーします
+* tiny-model config diff でリストの長さを表示し、切り捨てをマークします (#7105)
+**その他の CI**、主に @albertvillanova によるもの:
+* doc-builder のコミット前フック (#6799) を使用し、そのリビジョンをバンプ (#6969、#7078)
+* 再実行フィルターがミスした cuBLAS 割り当てエラーで再試行テストが失敗する (#6916)
+* `extend-select` の代わりに ruff `select` を使用して、ルールセットを明示的に保ち (#6964)、依存ボットが ruff プリコミットバンプを開かないようにし (#6965)、コードを明確にするためにラムダ関数を再フォーマットします (#7092)
+* パディングフリー テストに合格したので flash-attn2 xfail マーカーを削除し (#7057)、不変スイートの記録命令を修正します (#7058)
+* https://github.com/huggingface/trl/pull/6979 の @qgallouedec によって、インバリアント スイートの FA2 ハブ カーネルを v2 ブランチに固定します
+* 良性のトーチ DataParallel スカラーギャザー警告をフィルター処理 (#7019)
+* Slack 後の複合アクションの入力メタデータを修正 (#7029)
+* 単一 PR での dependabot GitHub アクションと事前コミット更新 (#7088) をグループ化し、2 つの dependabot github アクション エントリを 1 つにマージします (#7091)
+* #6958、#7000、#7079、#7089 での dependabot のバンプ
+## 新しい貢献者
+* @ciaoyizhen が https://github.com/huggingface/trl/pull/4755 に初めて投稿しました
+* @DimensionSTP が https://github.com/huggingface/trl/pull/6830 で最初の貢献を行いました
+* @YeonwooSung が https://github.com/huggingface/trl/pull/7051 に初めて投稿しました
+## 何が変わったのか
+* ⬆️ https://github.com/huggingface/trl/pull/6939 の @qgallouedec による開発バージョンを修正
+* ⬆️ @qgallouedec による開発バージョンのバンプ (https://github.com/huggingface/trl/pull/6940)
+* https://github.com/huggingface/trl/pull/6909 の @albertvillanova により QLoRA テストを GRPO および RLOO VLM テスト スイートに追加
+* https://github.com/huggingface/trl/pull/6910 の @albertvillanova により、quantization_config をサポートするトレーナーに QLoRA テストを追加します
+* https://github.com/huggingface/trl/pull/6927 の @albertvillanova によって QLoRA テストを quantization_config トレーナー引数に変換します
+* https://github.com/huggingface/trl/pull/6625 の @verma8076 により、_ChunkedLogProbFunction の欠落しているエントロピー勾配を後方修正
+* https://github.com/huggingface/trl/pull/6918 の @sergiopaniego によってトレーナーをサブクラス化してトレーニングの目標を変更する方法を文書化します。
+* https://github.com/huggingface/trl/pull/6799 の @albertvillanova による doc-builder プリコミット フックを使用します。
+* cuBLAS 割り当てエラーで再試行テストが失敗する、https://github.com/huggingface/trl/pull/6916 の @albertvillanova が再実行フィルターを見逃した
+* 修正: https://github.com/huggingface/trl/pull/6913 で @AmineDiro によってハングするのではなく、vLLM 重みの同期が失敗する
+* https://github.com/huggingface/trl/pull/6958 の @dependabot[bot] による 5 つの更新を含む 1 つのディレクトリにアクション グループをバンプします
+* https://github.com/huggingface/trl/pull/6969 の @dependabot[bot] により、https://github.com/huggingface/doc-builder を 0ab9ea03baf111ed8dd83e88233430b663127368 から 1b16dac5e33043af565fdf4c1b5b0fe81d0891c8 にバンプします
+* 小さな Gemma3 モデルと Olmo3 モデルが両方の注意タイプをカバーできるように、layer_types を固定します (https://github.com/huggingface/trl/pull/6962 の @albertvillanova による)
+* 小さな Cohere2 モデルが両方のアテンション タイプをカバーできるように、layer_types を固定します (https://github.com/huggingface/trl/pull/6963 の @albertvillanova による)
+* https://github.com/huggingface/trl/pull/6964 で @albertvillanova によって設定されたルールを明示的に保つには、`extend-select` の代わりに ruff `select` を使用します。
+* https://github.com/huggingface/trl/pull/6839 の @AmineDiro による vlm サポートの asyncgrpo を修正
+* https://github.com/huggingface/trl/pull/6990 の @albertvillanova により、リリースされた開発 Docker イメージ ビルドを別のワークフローに分割します。
+* 雑務: https://github.com/huggingface/trl/pull/6997 の @hf-security-analysis[bot] による docker-build.yml の更新
+* https://github.com/huggingface/trl/pull/6965 の @albertvillanova による、依存ボットがラフ プリコミット バンプを開かないようにする
+* https://github.com/huggingface/trl/pull/6991 の @albertvillanova によるリリース タグから Docker イメージ バージョンを読んでください。
+* Docker 画像にインストールされている TRL バージョンを @albertvillanova によって https://github.com/huggingface/trl/pull/6992 に固定します
+* https://github.com/huggingface/trl/pull/7000 の @dependabot[bot] によるアクション グループ内の trufflesecurity/trufflehog を 3.97.0 から 3.97.1 に変更
+* https://github.com/huggingface/trl/pull/6985 で @albertvillanova によるアテンションの実装をチェックするときに、リポジトリ ID でハブ カーネルを照合します。
+* https://github.com/huggingface/trl/pull/7013 の @albertvillanova により、未使用の FLASH_ATTENTION_VARIANTS 定数を DPO トレーナーから削除しました
+* パディングフリーが DPO で一時的に利用できないという文書 (@albertvillanova による https://github.com/huggingface/trl/pull/7014)
+* https://github.com/huggingface/trl/pull/7002 で @qgallouedec による vLLM 0.19.0 サポートを削除
+* https://github.com/huggingface/trl/pull/6979 の @qgallouedec により、インバリアント スイートの FA2 ハブ カーネルを v2 ブランチに固定します
+* https://github.com/huggingface/trl/pull/7019 の @albertvillanova による CI の良性トーチ DataParallel スカラー収集警告をフィルター処理します
+* https://github.com/huggingface/trl/pull/6814 の @kashif によるライガーと非ライガーの GRPO 損失パリティのテスト
+* https://github.com/huggingface/trl/pull/7030 の @albertvillanova によって、不足している末尾の改行を開発 Docker ファイルに追加します
+* https://github.com/huggingface/trl/pull/7029 の @albertvillanova による Slack 後の複合アクションの入力メタデータを修正
+* https://github.com/huggingface/trl/pull/6823 の @kashif による最近の AsyncGRPO の変更による AsyncDistillationTrainer の最新情報をキャッチします。
+* 1M トークンのトレーニングを文書化し、@qgallouedec によるコンテキスト並列処理の例を https://github.com/huggingface/trl/pull/6846 に追加
+* https://github.com/huggingface/trl/pull/7003 の @qgallouedec による長いコンテキスト ガイドを書き直す
+* Hub カーネルのバージョンを選択して固定する方法を @albertvillanova が https://github.com/huggingface/trl/pull/6998 で文書化
+* https://github.com/huggingface/trl/pull/7046 の @albertvillanova による BCO ドキュメントの変数参照を修正
+* https://github.com/huggingface/trl/pull/7020 の @qgallouedec による PPOTrainer を削除
+* https://github.com/huggingface/trl/pull/7054 の @albertvillanova によるジョブ ガイドで TRL Docker イメージが提供する内容を修正
+* https://github.com/huggingface/trl/pull/7055 の @albertvillanova による TRL Docker イメージ タグを文書化します。
+* https://github.com/huggingface/trl/pull/6863 の @qgallouedec により、fp32 ではなく tensor コアでチャンク CE `lm_head` プロジェクションを実行します
+* https://github.com/huggingface/trl/pull/6901 の @qgallouedec による `.agents/skills` に貢献者のスキルを追加
+* https://github.com/huggingface/trl/pull/7022 の @qgallouedec によってドキュメント分類法を安定したトレーナーと実験的なトレーナーに分割しました
+* Liger-Kernel から `trl.losses` への線形損失の融合を https://github.com/huggingface/trl/pull/7059 の @qgallouedec によって提供
+* https://github.com/huggingface/trl/pull/7064 の @kashif による DistillationTrainer からの融合 JSD のドロップ
+* https://github.com/huggingface/trl/pull/7062 の @kashif による DPO と KTO ライガーの損失ギャップを修正
+* https://github.com/huggingface/trl/pull/7065 の @kashif によるチャンクログの確率を強化
+* https://github.com/huggingface/trl/pull/7067 の @qgallouedec によってのみベンダー提供の損失パリティ スイートを低速テストとして実行します
+* XPO/NashMD パフォーマンス: https://github.com/huggingface/trl/pull/4755 で @ciaoyizhen によって `last_hidden_state` のみが使用されている場合は、`output_hidden_states` を回避します
+* https://github.com/huggingface/trl/pull/7078 の @dependabot[bot] により、https://github.com/huggingface/doc-builder を 1b16dac5e33043af565fdf4c1b5b0fe81d0891c8 から c2d27f6f231df3d1b07f3a7ea54fe3d0f8bc3e27 にバンプします
+* https://github.com/huggingface/trl/pull/7079 の @dependabot[bot] による 5 つの更新でアクション グループを強化します
+* https://github.com/huggingface/trl/pull/7088 の @albertvillanova による 1 つの PR でのグループ依存ボット GitHub アクションと事前コミット更新
+* https://github.com/huggingface/trl/pull/7058 で @albertvillanova による不変のスイート録音命令を修正
+* パディングフリー テストが https://github.com/huggingface/trl/pull/7057 の @albertvillanova によってパスされるようになったので、flash-attn2 xfail マーカーを削除します。
+* https://github.com/huggingface/trl/pull/7089 の @dependabot[bot] により、複数のエコシステムにわたる 2 つの更新で「github-actions-and-pre-commit」グループをバンプします。
+* https://github.com/huggingface/trl/pull/7091 の @albertvillanova により、2 つの dependabot github-actions エントリを 1 つにマージします。
+* コードを明確にするためにラムダ関数を再フォーマット (https://github.com/huggingface/trl/pull/7092 の @albertvillanova による)
+* https://github.com/huggingface/trl/pull/6830 の @DimensionSTP によるデフォルトの非同期 GRPO ウェイト転送の互換性のない vLLM でフェイルファストが発生する
+* https://github.com/huggingface/trl/pull/7099 の @albertvillanova によってモデル リビジョンを具体的な設定ロードにも挿入します
+* 小さな/小さな Qwen2.5 構成を Qwen/Qwen2.5-32B と調整します - https://github.com/huggingface/trl/pull/7098 の @albertvillanova による指示
+* 非同期距離を同期します。 https://github.com/huggingface/trl/pull/6987 の @kashif による最近の AsyncGRPO 変更を含むトレーナー
+* https://github.com/huggingface/trl/pull/7106 の @albertvillanova による、小規模および小規模の Qwen3 構成を参照モデルと調整します。
+* https://github.com/huggingface/trl/pull/7107 の @albertvillanova による小さな Qwen3 Instruct-2507 構成を Qwen/Qwen3-4B-Instruct-2507 と調整します
+* peft>=0.13.0 が必要であり、https://github.com/huggingface/trl/pull/7102 の @qgallouedec によって 0.12 バージョン ガードを削除します
+* https://github.com/huggingface/trl/pull/7108 の @albertvillanova による小さな GptOss 構成を openai/gpt-oss-20b と調整します
+* deepspeed>=0.18.6 が必要で、https://github.com/huggingface/trl/pull/7118 の @albertvillanova による 0.16.4 ガードを削除します
+* https://github.com/huggingface/trl/pull/7117 の @albertvillanova によって残った dataset_formatting モジュールを削除
+* https://github.com/huggingface/trl/pull/7109 の @albertvillanova による小さな GPTNeoX 構成を EleutherAI/pythia-14m と調整します
+* 小さな Llama 3.2 とリモート設定を、https://github.com/huggingface/trl/pull/7110 の @albertvillanova による metal-llama/Llama-3.2-1B-Instruct と調整します。
+* 小さな Llama 3 構成を、https://github.com/huggingface/trl/pull/7112 の @albertvillanova による metal-llama/Meta-Llama-3-8B-Instruct と調整します。
+* 小さな Llama 3.1 構成を、https://github.com/huggingface/trl/pull/7113 の @albertvillanova による metal-llama/Llama-3.1-8B-Instruct と調整します
+* https://github.com/huggingface/trl/pull/7105 の @albertvillanova による tiny-model config diff でリストの長さを表示し、切り捨てをマークします
+* https://github.com/huggingface/trl/pull/7123 の @albertvillanova によるテストでの IW-OPD 自己蒸留損失の主張を修正
+* https://github.com/huggingface/trl/pull/7097 の @albertvillanova により、モデル設定パッドのトークン ID をトレーナーのトークナイザーと同期します
+* https://github.com/huggingface/trl/pull/7128 の @albertvillanova により、モデル設定パッドのトークン ID を実験的トレーナーのトークナイザーと同期します。
+* https://github.com/huggingface/trl/pull/7119 の @albertvillanova による peft<0.17.0 に使用する target_parameters をガードします
+* https://github.com/huggingface/trl/pull/6978 の @kashif によってモデル リビジョンを自動ロードされた処理クラスに転送します
+* 欠落していた TRL ブログ投稿をドキュメントのランディング ページに @qgallouedec によって追加 (https://github.com/huggingface/trl/pull/7023)
+* https://github.com/huggingface/trl/pull/7001 に @qgallouedec による vLLM 0.28.0 のサポートを追加
+* https://github.com/huggingface/trl/pull/7101 の @qgallouedec によるテンソル並列処理の下で、num_tokens で各トークンを 1 回カウントします
+* https://github.com/huggingface/trl/pull/7145 の @qgallouedec により、トレーナー間で重複したコメントを再調整しました
+* https://github.com/huggingface/trl/pull/7146 の @qgallouedec によるヘルプ文字列とエラー メッセージのタイプミスを修正
+* https://github.com/huggingface/trl/pull/7147 の @qgallouedec による誤った動作を説明する 2 つのメッセージを修正
+* https://github.com/huggingface/trl/pull/7148 の @qgallouedec による docstring 型の仕様を修正
+* 5 つのドキュメント文字列を、https://github.com/huggingface/trl/pull/7149 の @qgallouedec によるリポジトリ スタイルに再フォーマットします。
+* https://github.com/huggingface/trl/pull/7150 の @qgallouedec による docstring コンテンツのドリフトを修正
+* https://github.com/huggingface/trl/pull/7151 の @qgallouedec による設定フィールドの順序をドキュメント文字列の順序に一致させます
+* https://github.com/huggingface/trl/pull/7153 の @qgallouedec により 2 つのドキュメント文字列をドキュメントビルダーの幅にリフローします
+* https://github.com/huggingface/trl/pull/7152 の @qgallouedec による DistillationTrainer 署名の注釈を修正
+* ドキュメントのフォーマットは https://github.com/huggingface/trl/pull/7154 の @qgallouedec によって渡されます
+* きちんとした pyproject、Makefile、.gitignore (@qgallouedec による https://github.com/huggingface/trl/pull/7157)
+* https://github.com/huggingface/trl/pull/7156 の @qgallouedec によるスクリプト docstrings 内のコマンド例を修正
+* https://github.com/huggingface/trl/pull/7155 の @qgallouedec による 3 つの壊れたドキュメント リンクを修正
+* Paper_index パスを修正し、https://github.com/huggingface/trl/pull/7051 の @YeonwooSung による GOLD、IW-OPD、および AsyncDistillation テレメトリを追加
+* https://github.com/huggingface/trl/pull/7158 の @qgallouedec による実験クラスへのドキュメント参照の修飾
+* リリース: v1.13 (@qgallouedec 著、https://github.com/huggingface/trl/pull/7159)
+**フル Changelog**: https://github.com/huggingface/trl/compare/v1.12.0...v1.13.0
+---
+> **ソース** [huggingface/trl](https://github.com/huggingface/trl) · `v1.13.0` · 2026-09-10 · [アップストリーム リリース](https://github.com/huggingface/trl/releases/tag/v1.13.0)
+*インデックス作成のためにそのままミラーリングされます。すべての権利は上流プロジェクトに帰属します。*</section>  <p class="upstream-link"> <a href="https://github.com/huggingface/trl/releases/tag/v1.13.0" target="_blank" rel="noopener"> 変更リスト · GitHub で見る <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> 出典 · レビュー済み </h2>  </div> <dl class="trust-source-dl"> <div> <dt>上流</dt> <dd><a href="https://github.com/huggingface/trl" target="_blank" rel="noopener">huggingface/trl<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>変更リスト</dt> <dd><a href="https://github.com/huggingface/trl/releases/tag/v1.13.0" target="_blank" rel="noopener">GitHub で見る<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>出典</dt> <dd>上流</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/trl/1.14.0/"> <span class="k">← 次へ</span> <span class="t">v1.14.0</span> </a> <a href="/releases/trl/1.12.0/"> <span class="k">前へ →</span> <span class="t">v1.12.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">出典</div> <ul class="rail-list"> <li> <a href="https://github.com/huggingface/trl/releases/tag/v1.13.0" target="_blank" rel="noopener"> <span>GitHub で見る</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/huggingface/trl" target="_blank" rel="noopener"> <span>huggingface/trl</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/trl/trl_v1.13.0/" hreflang="zh-Hans"> <span>中国語訳</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">バージョン履歴</summary> <ul class="rail-list"> <li> <a href="/releases/trl/1.18.2/"> <span class="v">v1.18.2</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/trl/1.18.1/"> <span class="v">v1.18.1</span> <span class="d">26-11-17</span> </a> </li><li> <a href="/releases/trl/1.18.0/"> <span class="v">v1.18.0</span> <span class="d">26-11-13</span> </a> </li><li> <a href="/releases/trl/1.17.1/"> <span class="v">v1.17.1</span> <span class="d">26-10-30</span> </a> </li><li> <a href="/releases/trl/1.17.0/"> <span class="v">v1.17.0</span> <span class="d">26-10-29</span> </a> </li><li> <a href="/releases/trl/1.16.0/"> <span class="v">v1.16.0</span> <span class="d">26-10-15</span> </a> </li><li> <a href="/releases/trl/1.15.0/"> <span class="v">v1.15.0</span> <span class="d">26-10-08</span> </a> </li><li> <a href="/releases/trl/1.14.2/"> <span class="v">v1.14.2</span> <span class="d">26-10-06</span> </a> </li> </ul> <a href="/ja/releases/trl/" class="mono rail-all"> すべての 20 件を見る →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ja/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>オープンソースのリリース インテリジェンスが毎日公開されます。</p> </div> <div class="footer-col"> <h3>追跡</h3> <ul> <li><a href="/ja/releases/">リリース</a></li> <li><a href="/ja/projects/">プロジェクト</a></li> <li><a href="/ja/releases.xml">RSS フィード</a></li> </ul> </div> <div class="footer-col"> <h3>アーカイブ</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">中文アーカイブ</a></li>   </ul> </div> <div class="footer-col"> <h3>情報</h3> <ul> <li><a href="/privacy/">プライバシーポリシー</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release note は上流プロジェクトに属します。</span> <a href="/privacy/">プライバシーポリシー</a> <span>静的サイト・Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="リリースを検索"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="リリース、プロジェクト、バージョンを検索…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

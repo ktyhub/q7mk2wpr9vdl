@@ -1,0 +1,276 @@
+<!DOCTYPE html><html lang="de" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>druid 0.13.0-incubating Performance — STAGS NextStack</title><meta name="description" content="Semantische Änderungen zur Auswertung von Null vor dem Upgrade. affects Parallele Einnahme, SQL-Systemtabellen"><meta name="keywords" content="Open-Source-release notes, Release-Tracker, changelog-Aggregator, Breaking Changes, Deprecation-Tracker, Kafka-Releases, Spring Boot-Releases, Kubernetes-Releases"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/de/releases/druid/0.13.0-incubating/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/de/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="druid 0.13.0-incubating Performance — STAGS NextStack"><meta property="og:description" content="Semantische Änderungen zur Auswertung von Null vor dem Upgrade. affects Parallele Einnahme, SQL-Systemtabellen"><meta property="og:url" content="https://www.stags.cn/de/releases/druid/0.13.0-incubating/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="de_DE"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"de","description":"STAGS indexiert Release Notes aus Infrastruktur- und KI-Projekten – Breaking Changes, Deprecations und Migrationen – in einem englischsprachigen Feed.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/de/releases/druid/0.13.0-incubating/#article","headline":"druid 0.13.0-incubating Performance","datePublished":"2018-12-12","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/druid"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">Zum Inhalt springen</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/de/" class="brand" aria-label="STAGS NextStack — Release-Informationen für Open Source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/de/projects/">Projekte</a><a href="/de/releases/">Releases</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/de/projects/" class="navmenu-item">Projekte</a><a href="/de/releases/" class="navmenu-item">Releases</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Releases durchsuchen"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Suche</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Sprache"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">DE</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Sprache"> <p class="langmenu-head">Sprache</p> <a class="langmenu-item" href="/de/releases/druid/0.13.0-incubating/" hreflang="de" lang="de" aria-current="true" data-on="true"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/zh/release_note/druid/druid_druid-0.13.0-incubating/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/de/">Startseite</a> <span class="sep">/</span> <a href="/de/projects/">Projekte</a> <span class="sep">/</span> <a href="/de/releases/druid/">druid</a> </nav> <h1 class="detail-title"> <span class="p">druid</span> 0.13.0-incubating </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/de/releases/druid/">Project release records<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">Diese Seite ist maschinell übersetzt. Maßgeblich ist der englische Originaltext.</span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/apache/druid" target="_blank" rel="noopener">apache/druid<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>2120 Worte · 10 Min. gelesen</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">Minor</span> <span><span class="k">Veröffentlicht</span>12. Dez. 2018</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/de/releases/druid/0.13.0-incubating/">Link kopieren</button> </div> </header> <div class="article-body">  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">STAGS-ANALYSE</p> <div class="verdict-hd"> <h2 id="verdict-h">Upgrade-Urteil</h2> <span class="verdict-level level-upgrade">Empfohlenes Upgrade</span> </div>  <div class="verdict-row"> <span class="verdict-k">Wen sollte das interessieren</span> <span class="verdict-tags"> <span class="tag">Parallele Einnahme</span><span class="tag">SQL-Systemtabellen</span> </span> </div> <div class="verdict-row verdict-risk"> <span class="verdict-k">Risikohinweis</span> <span>Semantische Änderungen zur Auswertung von Null vor dem Upgrade</span> </div>   </section>    <section data-strength="strong" class="prose analysis-body"><h1>Druide Druide-0.13.0-incubating</h1>
+<p>Druid 0.13.0-incubating enthält über 400 neue Funktionen, Leistungs-/Stabilitäts-/Dokumentationsverbesserungen und Fehlerbehebungen von 81 Mitwirkenden. Es ist die erste Veröffentlichung von Druid im Apache Incubator-Programm. Zu den wichtigsten neuen Funktionen und Verbesserungen gehören:</p>
+<ul>
+<li>Native parallele Batch-Indizierung</li>
+<li>Automatische Segmentverdichtung</li>
+<li>Systemschematabellen</li>
+<li>Verbesserter Status, Statistiken und Fehlerberichte für Indizierungsaufgaben</li>
+<li>SQL-kompatible Nullbehandlung</li>
+<li>Broker-Caching auf Ergebnisebene</li>
+<li>Aufnahme aus RDBMS</li>
+<li>Bloom-Filter-Unterstützung</li>
+<li>zusätzliche SQL-Ergebnisformate</li>
+<li>zusätzliche Aggregatoren (stringFirst/stringLast, ArrayOfDoublesSketch, HllSketch)
+– Unterstützung für mehrere Gruppierungsspezifikationen in der GroupBy-Abfrage</li>
+<li>gegenseitige TLS-Unterstützung</li>
+<li>HTTP-basiertes Worker-Management</li>
+<li>Gegendruck des Brokers
+– Optimierungskonfiguration für die maxBytesInMemory-Aufnahme</li>
+<li>materialisierte Ansichten (Community-Erweiterung)</li>
+<li>Parser für Influx Line Protocol (Community-Erweiterung)</li>
+<li>OpenTSDB-Emitter (Community-Erweiterung)
+Die vollständige Liste der Änderungen finden Sie hier: https://github.com/apache/incubator-druid/pulls?q=is%3Apr+is%3Aclosed+milestone%3A0.13.0
+Die Dokumentation für diese Version finden Sie unter: http://druid.io/docs/0.13.0-incubating/</li>
+</ul>
+<h2>Highlights</h2>
+<h3>Native parallele Batch-Indizierung</h3>
+<p>Stellt den <code>index_parallel</code>-Supervisor vor, der die parallele Stapelaufnahme teilbarer Quellen verwaltet, ohne dass eine Abhängigkeit von Hadoop erforderlich ist. Weitere Informationen finden Sie unter http://druid.io/docs/latest/ingestion/native_tasks.html.
+<strong>Hinweis:</strong> Dies ist die erste einphasige Implementierung und weist Einschränkungen hinsichtlich der erwarteten Partitionierung der Eingabedaten auf. Insbesondere verfügt es nicht über eine <em>shuffle</em>-Implementierung, die in der nächsten Iteration dieser Funktion hinzugefügt wird. Weitere Einzelheiten finden Sie im Vorschlag unter #5543.
+Hinzugefügt von @jihoonson in #5492.</p>
+<h3>Automatische Segmentkomprimierung</h3>
+<p>Bisher erforderte die Komprimierung kleiner Segmente in Segmente mit optimaler Größe zur Verbesserung der Abfrageleistung das Senden und Ausführen von Komprimierungs- oder Neuindizierungsaufgaben. Dies war oft ein manueller Prozess oder erforderte einen externen Planer, der die regelmäßige Übermittlung von Aufgaben erledigte. Dieser Patch implementiert eine automatische Segmentkomprimierung, die vom Koordinatordienst verwaltet wird.
+<strong>Hinweis:</strong> Dies ist die Erstimplementierung und weist Einschränkungen hinsichtlich der Interoperabilität mit Echtzeit-Aufnahmeaufgaben auf. Indizierungsaufgaben erfordern derzeit den Erwerb einer Sperre für den Teil der Zeitleiste, den sie ändern, um Inkonsistenzen durch gleichzeitige Vorgänge zu verhindern. Diese Implementierung verwendet Sperren mit niedriger Priorität, um sicherzustellen, dass die Echtzeitaufnahme niemals unterbrochen wird. Dies bedeutet jedoch auch, dass die Komprimierung möglicherweise keinen Fortschritt macht, wenn die Echtzeitaufgaben für das zu komprimierende Zeitintervall kontinuierlich Sperren erwerben. Dies wird in der nächsten Iteration dieser Funktion durch eine feinkörnigere Sperrung verbessert. Weitere Einzelheiten finden Sie im Vorschlag unter #4479.
+Dokumentation für diese Funktion: http://druid.io/docs/0.13.0-incubating/design/coordinator.html#compacting-segments
+Hinzugefügt von @jihoonson in #5102.</p>
+<h3>Systemschematabellen</h3>
+<p>Fügt der SQL-Schnittstelle ein Systemschema hinzu, das Tabellen enthält, die Informationen zu bereitgestellten und veröffentlichten Segmenten, Knoten des Clusters und Informationen zu laufenden und abgeschlossenen Indizierungsaufgaben bereitstellen.
+<strong>Hinweis:</strong> Diese Implementierung enthält einige bekannte Overhead-Ineffizienzen, die in einem zukünftigen Patch behoben werden.
+Dokumentation für diese Funktion: http://druid.io/docs/0.13.0-incubating/querying/sql.html#system-schema
+Hinzugefügt von @surekhasaharan in #6094.</p>
+<h3>Verbesserter Indexierungsaufgabenstatus, Statistiken und Fehlerberichte</h3>
+<p>Verbessert die Leistung und Details der aufnahmebezogenen APIs, die zuvor recht undurchsichtig waren, was es schwierig machte, die Ursache von Analyseausnahmen, Aufgabenfehlern und die tatsächliche Ausgabe einer abgeschlossenen Aufgabe zu ermitteln. Bietet außerdem verbesserte Berichte zu Aufnahmemetriken, einschließlich Statistiken zum gleitenden Durchschnittsdurchsatz.
+Hinzugefügt von @surekhasaharan und @jon-wei in #5801, #5418 und #5748.</p>
+<h3>SQL-kompatible Nullbehandlung</h3>
+<p>Verbessert die Handhabung von Nullwerten durch Druid, indem diese als fehlende Werte behandelt werden, statt als Äquivalent zu leeren Zeichenfolgen oder einem Nullwert. Dadurch wird Druid SQL-kompatibel und verbessert die Integration mit externen BI-Tools, die ODBC/JDBC unterstützen. Siehe Nr. 4349 für einen Vorschlag.
+Um diese Funktion zu aktivieren, müssen Sie die systemweite Eigenschaft <code>druid.generic.useDefaultValueForNull=false</code> festlegen.
+Hinzugefügt von @nishantmonu51 in #5278 und #5958.</p>
+<h3>Broker-Caching auf Ergebnisebene</h3>
+<p>Implementiert Caching auf Ergebnisebene auf Brokern, die gleichzeitig mit dem herkömmlichen Cache auf Segmentebene arbeiten können. Siehe Nr. 4843 für einen Vorschlag.
+Dokumentation für diese Funktion: http://druid.io/docs/0.13.0-incubating/configuration/index.html#broker-caching
+Hinzugefügt von @a2l007 in #5028.</p>
+<h3>Aufnahme aus RDBMS</h3>
+<p>Stellt einen <code>sql</code>-Firehose vor, der die Datenaufnahme direkt aus einem RDBMS unterstützt.
+Hinzugefügt von @a2l007 in #5441.</p>
+<h3>Bloom-Filterunterstützung</h3>
+<p>Integriert Unterstützung für die Optimierung von Druid-Abfragen durch Anwenden eines Bloom-Filters, der von einem externen System wie Apache Hive generiert wird. Zukünftig wird #6397 die Generierung von Bloom-Filtern als Ergebnis von Druidenabfragen unterstützen, die dann zur Optimierung zukünftiger Abfragen verwendet werden können.
+Hinzugefügt von @nishantmonu51 in #6222.</p>
+<h3>Zusätzliche SQL-Ergebnisformate</h3>
+<p>Fügt Ergebnisformate für zeilenbasiertes JSON und CSV sowie zusätzlich Antwortheader <code>X-Druid-Column-Names</code> und <code>X-Druid-Column-Types</code> hinzu, die eine Liste der im Ergebnis enthaltenen Spalten enthalten.
+Hinzugefügt von @gianm in #6191.</p>
+<h3>'stringLast'- und 'stringFirst'-Aggregatoren</h3>
+<p>Stellt zwei komplementäre Aggregatoren vor, <code>stringLast</code> und <code>stringFirst</code>, die mit Zeichenfolgenspalten arbeiten und den Wert mit dem maximalen bzw. minimalen Zeitstempel zurückgeben.
+Hinzugefügt von @andresgomezfrr in #5789.</p>
+<h3>ArrayOfDoublesSketch</h3>
+<p>Fügt Unterstützung für numerische Tupel-Skizzen hinzu, die die Funktionalität der Count-Distinct-Theta-Skizzen erweitern, indem Arrays von Double-Werten hinzugefügt werden, die eindeutigen Schlüsseln zugeordnet sind.
+Hinzugefügt von @AlexanderSaydakov in #5148.</p>
+<h3>HllSketch</h3>
+<p>Fügt eine konfigurierbare Implementierung eines Count-Distinct-Aggregators basierend auf HllSketch von https://github.com/DataSketches. hinzu. Der Vergleich mit Druids nativem HyperLogLogCollector zeigt verbesserte Genauigkeit, Effizienz und Geschwindigkeit: https://datasketches.github.io/docs/HLL/HllSketchVsDruidHyperLogLogCollector.html
+Hinzugefügt von @AlexanderSaydakov in #5712.</p>
+<h3>Unterstützung für mehrere Gruppierungsspezifikationen in der GroupBy-Abfrage</h3>
+<p>Fügt Unterstützung für den <code>subtotalsSpec</code>-Parameter „groupBy“ hinzu, der es Druid ermöglicht, effizient zu arbeiten, indem es Zwischenergebnisse auf Brokerebene wiederverwendet, wenn mehrere Abfragen ausgeführt werden, die nach Teilmengen desselben Spaltensatzes gruppieren. Weitere Informationen finden Sie im Vorschlag in Nr. 5179.
+Hinzugefügt von @himanshug in #5280.</p>
+<h3>Gegenseitige TLS-Unterstützung</h3>
+<p>Integriert die Unterstützung für gegenseitiges TLS (Serverzertifikatsvalidierung + client-Zertifikatsvalidierung). Siehe: https://en.wikipedia.org/wiki/Mutual_authentication
+Hinzugefügt von @jon-wei in #6076.</p>
+<h3>HTTP-basiertes Worker-Management</h3>
+<p>Fügt eine HTTP-basierte Implementierung der Indizierungsaufgabenverwaltung hinzu, um die vorherige auf ZooKeeper basierende Implementierung zu ersetzen. Teil einer Reihe von Verbesserungen, um die Abhängigkeit von Druid von ZooKeeper zu verringern und schließlich zu beseitigen. Siehe Nr. 4996 für einen Vorschlag.
+Hinzugefügt von @himanshug in #5104.</p>
+<h3>Broker-Gegendruck</h3>
+<p>Ermöglicht dem Broker, Gegendruck auf Datenbereitstellungsknoten auszuüben, um zu verhindern, dass der Broker unter Speicherdruck abstürzt, wenn Ergebnisse schneller eingehen, als sie von clients gelesen werden.
+Hinzugefügt von @gianm in #6313.</p>
+<h3>'maxBytesInMemory'-Erfassungsoptimierungskonfiguration</h3>
+<p>Zuvor war die <code>maxRowsInMemory</code>-Konfiguration ein wichtiger Optimierungsparameter für die Speicherverwaltung von Indizierungsaufgaben, die den Schwellenwert für das Übertragen des Speicherinhalts auf die Festplatte festlegte. Dies war schwierig richtig zu konfigurieren, da die „Größe“ einer Zeile von mehreren Faktoren abhängt. <code>maxBytesInMemory</code> macht diese Konfiguration bytebasiert statt zeilenbasiert.
+Hinzugefügt von @surekhasaharan in #5583.</p>
+<h3>Materialisierte Ansichten</h3>
+<p>Unterstützt die Erstellung materialisierter Ansichten, die in bestimmten Situationen die Abfrageleistung auf Kosten von zusätzlichem Speicher verbessern können. Weitere Informationen finden Sie unter http://druid.io/docs/latest/development/extensions-contrib/materialized-view.html.
+<strong>Hinweis:</strong> Dies ist eine von der Community bereitgestellte Erweiterung und nicht automatisch in der Druid-Distribution enthalten. Wir freuen uns über Feedback zur Entscheidung, wann dies zu einer Kernerweiterung befördert werden soll. Weitere Informationen finden Sie unter <a href="http://druid.io/docs/latest/development/extensions.html#community-extensions">Community-Erweiterungen</a>.
+Hinzugefügt von @zhangxinyu1 in #5556.</p>
+<h3>Parser für das Influx Line Protocol</h3>
+<p>Fügt Unterstützung für die Aufnahme des Influx Line Protocol-Datenformats hinzu. Weitere Informationen finden Sie unter: https://docs.influxdata.com/influxdb/v1.6/write_protocols/line_protocol_tutorial/
+<strong>Hinweis:</strong> Dies ist eine von der Community bereitgestellte Erweiterung und nicht automatisch in der Druid-Distribution enthalten. Wir freuen uns über Feedback zur Entscheidung, wann dies zu einer Kernerweiterung befördert werden soll. Weitere Informationen finden Sie unter <a href="http://druid.io/docs/latest/development/extensions.html#community-extensions">Community-Erweiterungen</a>.
+Hinzugefügt von @njhartwell in #5440.</p>
+<h3>OpenTSDB-Emitter</h3>
+<p>Fügt Unterstützung für die Ausgabe von Druid-Metriken an OpenTSDB hinzu.
+<strong>Hinweis:</strong> Dies ist eine von der Community bereitgestellte Erweiterung und nicht automatisch in der Druid-Distribution enthalten. Wir freuen uns über Feedback zur Entscheidung, wann dies zu einer Kernerweiterung befördert werden soll. Weitere Informationen finden Sie unter <a href="http://druid.io/docs/latest/development/extensions.html#community-extensions">Community-Erweiterungen</a>.
+Hinzugefügt von @QiuMM in #5380.</p>
+<h1>Aktualisierung von 0.12.3 und früher</h1>
+<p>Nachfolgend finden Sie die Änderungen zwischen 0.12.3 und 0.13.0, die Sie vor dem Upgrade beachten sollten. Wenn Sie von einer früheren Version als 0.12.3 aktualisieren, lesen Sie bitte die release notes der entsprechenden Zwischenversionen für zusätzliche Hinweise.</p>
+<h2>Die Metadatenspeichererweiterung MySQL enthält keinen JDBC-Treiber mehr</h2>
+<p>Die Metadatenspeichererweiterung MySQL ist jetzt zusammen mit der Druid-Distribution enthalten, jedoch ohne den erforderlichen JDBC-Treiber MySQL (aufgrund von Lizenzbeschränkungen). Um diese Erweiterung verwenden zu können, muss der Treiber separat heruntergeladen und dem Erweiterungsverzeichnis hinzugefügt werden.
+Weitere Einzelheiten finden Sie unter http://druid.io/docs/latest/development/extensions-core/mysql.html.</p>
+<h2>AWS-Regionskonfiguration für S3-Erweiterung erforderlich</h2>
+<p>Aufgrund des Wechsels von jets3t zu AWS SDK (#5382) müssen Benutzer der S3-Erweiterung nun die Zielregion explizit festlegen. Dies kann durch Setzen der JVM-Systemeigenschaft <code>aws.region</code> oder der Umgebungsvariablen <code>AWS_REGION</code> erfolgen.
+So legen Sie beispielsweise die Region über die Systemeigenschaften auf „us-east-1“ fest:</p>
+<ul>
+<li>Fügen Sie <code>-Daws.region=us-east-1</code> zur Datei jvm.config für alle Druid-Dienste hinzu</li>
+<li>Fügen Sie <code>-Daws.region=us-east-1</code> zu <code>druid.indexer.runner.javaOpts</code> in middleManager/runtime.properties hinzu, damit die Eigenschaft an Peon-(Arbeits-)Prozesse übergeben wird</li>
+</ul>
+<h2>Änderungen der Aufnahmespezifikation</h2>
+<p>Aufgrund der Umbenennung der Verpackung von <code>io.druid</code> in <code>org.apache.druid</code> müssen Aufnahmespezifikationen, die Klassen über ihren vollqualifizierten Klassennamen referenzieren, entsprechend geändert werden.
+Wenn Sie beispielsweise die Parquet-Erweiterung mit Hadoop-Indizierung verwenden, muss das Feld <code>inputFormat</code> von <code>inputSpec</code> von <code>io.druid.data.input.parquet.DruidParquetInputFormat</code> in <code>org.apache.druid.data.input.parquet.DruidParquetInputFormat</code> geändert werden.</p>
+<h2>Metrikänderungen</h2>
+<h3>Neue Metriken</h3>
+<p>– <code>task/action/log/time</code> – Es wurden Millisekunden benötigt, um eine Aufgabenaktion im Überwachungsprotokoll zu protokollieren (#5714)</p>
+<ul>
+<li><code>task/action/run/time</code> – Millisekunden, die zum Ausführen einer Aufgabenaktion benötigt wurden (#5714)
+– <code>query/node/backpressure</code> – Nanosekunden, in denen der Kanal aufgrund des angelegten Gegendrucks nicht lesbar ist (#6335) (Beachten Sie, dass dies standardmäßig nicht aktiviert ist und für die Ausgabe eine benutzerdefinierte Implementierung von <code>QueryMetrics</code> erfordert.)</li>
+</ul>
+<h3>Neue Dimensionen</h3>
+<ul>
+<li><code>taskId</code> und <code>taskType</code> zu aufgabenbezogenen Metriken hinzugefügt (#5664)</li>
+</ul>
+<h3>Sonstiges</h3>
+<ul>
+<li><code>HttpPostEmitterMonitor</code> gibt maxTime und minTime nicht mehr aus, wenn keine Zeiten erfasst wurden (#6418)</li>
+</ul>
+<h2>Rollback-Einschränkungen</h2>
+<h3>64-Bit-Doppelaggregatoren</h3>
+<p>Standardmäßig werden jetzt 64-Bit-Doppelaggregatoren verwendet (siehe #5478). Die Unterstützung für 64-Bit-Gleitkommaspalten wurde in Druid 0.11.0 veröffentlicht. Wenn diese Option aktiviert ist, können Versionen vor 0.11.0 die Datensegmente nicht lesen.
+Um das alte Format zu deaktivieren und beizubehalten, müssen Sie die systemweite Eigenschaft <code>druid.indexing.doubleStorage=float</code> festlegen.</p>
+<h3>Bitmap-Indizes deaktivieren</h3>
+<p>0.13.0 bietet Unterstützung für die spaltenweise Deaktivierung von Bitmap-Indizes, was in Fällen, in denen Bitmap-Indizes keinen Mehrwert bieten, Platz sparen kann. Dies erfolgt durch Festlegen des Felds „createBitmapIndex“ im Dimensionsschema. Mit dieser Option geschriebene Segmente sind nicht abwärtskompatibel mit älteren Versionen von Druid (#5402).</p>
+<h2>Verhaltensänderungen</h2>
+<h3>Namensänderungen des Java-Pakets</h3>
+<p>Die Paketnamen von Druid wurden alle von <code>io.druid</code> auf <code>org.apache.druid</code> verschoben. Dies wirkt sich auf den Namen der Java-Hauptklasse aus, die Sie beim Starten von Diensten ausführen sollten, der jetzt <code>org.apache.druid.cli.Main</code> lautet. Dies kann sich auch auf die Installation und Konfiguration von Erweiterungen und Monitoren auswirken.</p>
+<h3>ParseSpec ist jetzt ein Pflichtfeld in Aufnahmespezifikationen</h3>
+<p>Es gibt keine Standard-ParseSpec mehr (vorher DelimitedParseSpec). Für Aufnahmespezifikationen muss jetzt <code>parseSpec</code> angegeben werden. Wenn Sie zuvor kein <code>parseSpec</code> bereitgestellt haben, sollten Sie eines mit <code>&quot;format&quot;: &quot;tsv&quot;</code> verwenden, um das vorhandene Verhalten beizubehalten (#6310).</p>
+<h3>Ändern Sie die standardmäßige maximale Anzahl an Zeilen, die in einem JDBC-Frame zurückgegeben werden sollen</h3>
+<p>Der Standardwert für <code>druid.sql.avatica.maxRowsPerFrame</code> wurde von 100 KB auf 5 KB reduziert, um Fehler wegen unzureichendem Arbeitsspeicher zu minimieren (#5409).</p>
+<h3>Router-Verhalten ändert sich beim Routing an Broker, die für unterschiedliche Zeitbereiche bestimmt sind</h3>
+<p>Aufgrund von #5595 können Router nun in Konfigurationen, in denen es verschiedene Ebenen von Brokern gibt, die für Abfragen in unterschiedlichen Zeitbereichen vorgesehen sind, einen unerwünschten Broker auswählen. Siehe #1362 für eine Diskussion.</p>
+<h3>Ruby TimestampSpec ignoriert Millisekunden nicht mehr</h3>
+<p>Zeitstempel, die mit einer TimestampSpec im Format „Ruby“ analysiert werden, kürzen die Millisekundenkomponente nicht mehr ab. Wenn Sie diesen Parser verwenden und eine Abfragegranularität von SECOND wünschen, stellen Sie sicher, dass er in Ihren Indizierungsspezifikationen entsprechend konfiguriert ist (#6217).</p>
+<h3>Kleine Vergrößerung der ZooKeeper-Aufgabenankündigungen</h3>
+<p>Der Datenquellenname wurde zu <code>TaskAnnouncement</code> hinzugefügt, was zu einer geringfügigen Erhöhung der in ZooKeeper gespeicherten Datenmenge pro Aufgabe führt (#5511).</p>
+<h3>Hinzufügung des Felds „Name“ zu gefilterten Aggregatoren</h3>
+<p>Aggregatoren vom Typ „gefiltert“ unterstützen jetzt ein „Name“-Feld. Zuvor erbte der gefilterte Aggregator den Namen des Aggregators, den er umhüllte. Wenn Sie das Feld „Name“ sowohl für den gefilterten Aggregator als auch für den umschlossenen Aggregator angegeben haben, wird der Name des gefilterten Aggregators bevorzugt. Es wird der Name des umschlossenen Aggregators verwendet, wenn der Name des gefilterten Aggregators fehlt oder leer ist (#6219).</p>
+<h3>utf8mb4 ist jetzt der empfohlene Zeichensatz für die Metadatenspeicherung</h3>
+<p>Für Upgrade-Anweisungen verwenden Sie die hier beschriebenen Anweisungen <code>ALTER DATABASE</code> und <code>ALTER TABLE</code>: https://dev.mysql.com/doc/refman/5.7/en/charset-unicode-conversion.html.
+Zur Motivation und Referenz siehe Nr. 5377 und Nr. 5411.</p>
+<h3>Konfigurationseigenschaften entfernt</h3>
+<ul>
+<li><code>druid.indexer.runner.tlsStartPort</code> wurde entfernt (#6194).</li>
+<li><code>druid.indexer.runner.separateIngestionEndpoint</code> wurde entfernt (#6263).</li>
+</ul>
+<h2>Schnittstellenänderungen für Erweiterungsentwickler</h2>
+<ul>
+<li><strong>Verpackung wurde von <code>io.druid</code> in <code>org.apache.druid</code> umbenannt. Alle Erweiterungen von Drittanbietern müssen ihr META-INF/<code>io.druid.initialization.DruidModule</code> in <code>org.apache.druid.initialization.DruidModule</code> umbenennen und die Verpackung ihrer Erweiterung entsprechend aktualisieren (#6266).</strong>
+– Die <code>DataSegmentPuller</code>-Schnittstelle wurde entfernt (#5461).</li>
+<li>Eine Reihe von Funktionen unter <code>java-util</code> wurden entfernt (#5461).
+– Der Konstruktor der <code>Metadata</code>-Klasse hat sich geändert (#5613).
+– Das Maven-Profil „spark2“ wurde entfernt (#5581).</li>
+</ul>
+<h2>API veraltete Versionen</h2>
+<h3>Oberherr</h3>
+<p>– Der Endpunkt <code>/druid/indexer/v1/supervisor/{id}/shutdown</code> wurde zugunsten von <code>/druid/indexer/v1/supervisor/{id}/terminate</code> (#6272 und #6234) veraltet.
+– Der Endpunkt <code>/druid/indexer/v1/task/{taskId}/segments</code> ist veraltet (#6368).
+– Das von <code>/druid/indexer/v1/task/ID/status</code> zurückgegebene Feld <code>status</code> wurde zugunsten von <code>statusCode</code> veraltet (#6334).
+– Die Parameter <code>reportParseExceptions</code> und <code>ignoreInvalidRows</code> für Konfigurationen zur Erfassungsoptimierung wurden zugunsten von <code>logParseExceptions</code> und <code>maxParseExceptions</code> veraltet (#5418).</p>
+<h3>Makler</h3>
+<p>– Der Endpunkt <code>/druid/v2/datasources/{dataSourceName}/dimensions</code> ist veraltet. Stattdessen sollte eine Segmentmetadatenabfrage oder die SQL-Tabelle INFORMATION_SCHEMA verwendet werden (#6361).
+– Der Endpunkt <code>/druid/v2/datasources/{dataSourceName}/metrics</code> ist veraltet. Stattdessen sollte eine Segmentmetadatenabfrage oder die SQL-Tabelle INFORMATION_SCHEMA verwendet werden (#6361).</p>
+<h1>Credits</h1>
+<h2>Vielen Dank an alle, die zu dieser Veröffentlichung beigetragen haben!
+@a2l007
+@adursun
+@ak08
+@akashdw
+@aleksi75
+@AlexanderSaydakov
+@alperkokmen
+@amalakar
+@andresgomezfrr
+@apollotonkosmo
+@asdf2014
+@awelsh93
+@b-slim
+@bolkedebruin
+@Caroline1000
+@chengchengpei
+@clintropolis
+@dansuzuki
+@dclim
+@DiegoEliasCosta
+@dragonls
+@drcrallen
+@dyanarose
+@dyf6372
+@Dylan1312
+@erikdubbelboer
+@es1220
+@evasomething
+@fjy
+@Fokko
+@gaodayue
+@gianm
+@hate13
+@himanshug
+@hoesler
+@jaihind213
+@jcollado
+@jihoonson
+@jim-slattery-rs
+@jkukul
+@jon-wei
+@josephglanville
+@jsun98
+@kaijiading
+@KenjiTakahashi
+@kevinconaway
+@korvit0
+@leventov
+@lssenthilkumar
+@mhshimul
+@niketh
+@NirajaM
+@nishantmonu51
+@njhartwell
+@palanieppan-m
+@pdeva
+@pjain1
+@QiuMM
+@redlion99
+@rpless
+@samarthjain
+@Scorpil
+@scrawfor
+@shiroari
+@shivtools
+@siddharths
+@SpyderRivera
+@spyk
+@stuartmclean
+@surekhasaharan
+@susielu
+@varaga
+@vineshcpaul
+@vvc11
+@wysstartgo
+@xvrl
+@yunwan
+@yuppie-flu
+@yurmix
+@zhangxinyu1
+@zhztheplayer</h2></section>  <p class="upstream-link"> <a href="https://github.com/apache/druid/releases/tag/0.13.0-incubating" target="_blank" rel="noopener"> Änderungsliste · Original auf GitHub <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> Quelle · Bewertet </h2>  </div> <dl class="trust-source-dl"> <div> <dt>Upstream</dt> <dd><a href="https://github.com/apache/druid" target="_blank" rel="noopener">apache/druid<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>Änderungsliste</dt> <dd><a href="https://github.com/apache/druid/releases/tag/0.13.0-incubating" target="_blank" rel="noopener">Original auf GitHub<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>Quelle</dt> <dd>Upstream</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/druid/0.14.0-incubating/"> <span class="k">← Weiter</span> <span class="t">0.14.0-incubating</span> </a> <a href="/releases/druid/0.12.3/"> <span class="k">Zurück →</span> <span class="t">0.12.3</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">Quelle</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/druid/releases/tag/0.13.0-incubating" target="_blank" rel="noopener"> <span>Original auf GitHub</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/apache/druid" target="_blank" rel="noopener"> <span>apache/druid</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/druid/druid_druid-0.13.0-incubating/" hreflang="zh-Hans"> <span>Chinesische Übersetzung</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div> <div class="rail-card"> <div class="rail-title">Project deep dive</div> <ul class="rail-list"> <li> <a href="/zh/analysis/druid/"> <span>Project deep dive →（中文）</span> <span class="d" aria-hidden="true">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Versionsverlauf</summary> <ul class="rail-list"> <li> <a href="/releases/druid/39.0.0/"> <span class="v">39.0.0</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/druid/38.0.0/"> <span class="v">38.0.0</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/druid/37.0.0/"> <span class="v">37.0.0</span> <span class="d">26-05-08</span> </a> </li><li> <a href="/releases/druid/36.0.0/"> <span class="v">36.0.0</span> <span class="d">26-02-09</span> </a> </li><li> <a href="/releases/druid/35.0.1/"> <span class="v">35.0.1</span> <span class="d">25-12-15</span> </a> </li><li> <a href="/releases/druid/35.0.0/"> <span class="v">35.0.0</span> <span class="d">25-11-18</span> </a> </li><li> <a href="/releases/druid/34.0.0/"> <span class="v">34.0.0</span> <span class="d">25-08-11</span> </a> </li><li> <a href="/releases/druid/33.0.0/"> <span class="v">33.0.0</span> <span class="d">25-04-29</span> </a> </li> </ul> <a href="/de/releases/druid/" class="mono rail-all"> Alle anzeigen 71 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/de/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Open-Source-Release-Informationen, täglich veröffentlicht.</p> </div> <div class="footer-col"> <h3>Verfolgen</h3> <ul> <li><a href="/de/releases/">Releases</a></li> <li><a href="/de/projects/">Projekte</a></li> <li><a href="/de/releases.xml">RSS-Feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archiv</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">Chinesisches Archiv</a></li>   </ul> </div> <div class="footer-col"> <h3>Info</h3> <ul> <li><a href="/privacy/">Datenschutzrichtlinie</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release notes gehören zu ihren Upstream-Projekten.</span> <a href="/privacy/">Datenschutzrichtlinie</a> <span>Statische Website · Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Releases durchsuchen"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Suchen Sie nach Releases, Projekten, Versionen ..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

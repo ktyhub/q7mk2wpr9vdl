@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang="es" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>druid 29.0.0 Performance — STAGS NextStack</title><meta name="description" content="Apache Druid 29.0.0 contains over 350 new features, bug fixes, performance enhancements, documentation improvements, and additional test coverage from 67 c"><meta name="keywords" content="release note de código abierto, rastreador de lanzamientos, agregador changelog, cambios importantes, rastreador de desuso, lanzamientos de Kafka, lanzamientos de Spring Boot, lanzamientos de Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/es/releases/druid/29.0.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/es/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="druid 29.0.0 Performance — STAGS NextStack"><meta property="og:description" content="Apache Druid 29.0.0 contains over 350 new features, bug fixes, performance enhancements, documentation improvements, and additional test coverage from 67 c"><meta property="og:url" content="https://www.stags.cn/es/releases/druid/29.0.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="es_ES"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"es","description":"STAGS indexa las notas de versión de proyectos de infraestructura e IA – cambios incompatibles, obsolescencias y migraciones – en un único feed en inglés.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/es/releases/druid/29.0.0/#article","headline":"druid 29.0.0 Performance","datePublished":"2024-02-21","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/druid"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">Ir al contenido</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/es/" class="brand" aria-label="STAGS NextStack — Información de versiones open source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/es/projects/">Proyectos</a><a href="/es/releases/">Versiones</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/es/projects/" class="navmenu-item">Proyectos</a><a href="/es/releases/" class="navmenu-item">Versiones</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Buscar versiones"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Buscar</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Idioma"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">ES</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Idioma"> <p class="langmenu-head">Idioma</p> <a class="langmenu-item" href="/es/releases/druid/29.0.0/" hreflang="es" lang="es" aria-current="true" data-on="true"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/zh/release_note/druid/druid_Druid 29.0.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/es/">Inicio</a> <span class="sep">/</span> <a href="/es/projects/">Proyectos</a> <span class="sep">/</span> <a href="/es/releases/druid/">druid</a> </nav> <h1 class="detail-title"> <span class="p">druid</span> 29.0.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/es/releases/druid/">Project release records<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">Esta página está traducida automáticamente. El texto original en inglés es la referencia.</span>  <span class="sep" aria-hidden="true"></span> <span class="k">Original</span> <a href="https://github.com/apache/druid" target="_blank" rel="noopener">apache/druid<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>1220 palabras · 6 lectura mínima</span>    </div> <div class="detail-meta"> <span class="chip chip--major">Mayor</span> <span><span class="k">Publicado</span>21 feb 2024</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/es/releases/druid/29.0.0/">Copiar enlace</button> </div> </header> <div class="article-body">      <section data-strength="strong" class="prose analysis-body"><h1>druida druida-29.0.0</h1>
+<p>Apache Druid 29.0.0 contiene más de 350 funciones nuevas, correcciones de errores, mejoras de rendimiento, mejoras de documentación y cobertura de pruebas adicionales de 67 contribuyentes.</p>
+<p>Consulte el <a href="https://github.com/apache/druid/issues?q=is%3Aclosed+milestone%3A29.0.0+sort%3Aupdated-desc+">conjunto completo de cambios</a> para obtener detalles adicionales, incluidas correcciones de errores.</p>
+<p>Revise las <a href="#upgrade-notes">notas de actualización</a> antes de actualizar a Druid 29.0.0.
+Si está actualizando varias versiones, consulte la página [Notas de actualización] (upgrade-notes.md), que enumera las notas de actualización para las versiones más recientes de Druid.</p>
+<h2><a name="29.0.0-important-features%2C-changes%2C-and-deprecations" href="#29.0.0-important-features%2C-changes%2C-and-deprecations">#</a> Funciones, cambios y obsolescencias importantes</h2>
+<p>Esta sección contiene información importante sobre funciones nuevas y existentes.</p>
+<h3><a name="29.0.0-important-features%2C-changes%2C-and-deprecations-msq-export-statements-%28experimental%29" href="#29.0.0-important-features%2C-changes%2C-and-deprecations-msq-export-statements-%28experimental%29">#</a> Declaraciones de exportación de MSQ (experimental)</h3>
+<p>Druid 29.0.0 agrega soporte experimental para declaraciones de exportación al motor de tareas MSQ. Esto permite que las tareas de consulta escriban datos en un destino externo a través de la <a href="https://druid.apache.org/docs/latest/multi-stage-query/reference#extern-function">función <code>EXTERN</code></a>.</p>
+<p><a href="https://github.com/apache/druid/pull/15689">#15689</a></p>
+<h3><a name="29.0.0-important-features%2C-changes%2C-and-deprecations-sql-pivot-and-unpivot-%28experimental%29" href="#29.0.0-important-features%2C-changes%2C-and-deprecations-sql-pivot-and-unpivot-%28experimental%29">#</a> SQL PIVOT y DESPIVOT (experimental)</h3>
+<p>Druid 29.0.0 agrega soporte experimental para los operadores SQL PIVOT y UNPIVOT.</p>
+<p>El operador PIVOT realiza una agregación y transforma filas en columnas en la salida. La siguiente es la sintaxis general del operador PIVOT:</p>
+<pre><code class="language-sql">PIVOT (aggregation_function(column_to_aggregate)
+  FOR column_with_values_to_pivot
+  IN (pivoted_column1 [, pivoted_column2 ...])
+)
+</code></pre>
+<p>El operador UNPIVOT transforma los valores de las columnas existentes en filas. La siguiente es la sintaxis general del operador UNPIVOT:</p>
+<pre><code class="language-sql">UNPIVOT (values_column 
+  FOR names_column
+  IN (unpivoted_column1 [, unpivoted_column2 ... ])
+)
+</code></pre>
+<h3><a name="29.0.0-important-features%2C-changes%2C-and-deprecations-range-support-in-window-functions-%28experimental%29" href="#29.0.0-important-features%2C-changes%2C-and-deprecations-range-support-in-window-functions-%28experimental%29">#</a> Soporte de rango en funciones de ventana (experimental)</h3>
+<p>Las funciones de ventana (experimentales) ahora admiten rangos donde ambos puntos finales son ilimitados o son la fila actual. Los rangos funcionan en modo estricto, lo que significa que Druid fallará en las consultas que no sean compatibles. Puede desactivar el modo estricto para rangos configurando el parámetro de contexto <code>windowingStrictValidation</code> en <code>false</code>.</p>
+<p>El siguiente ejemplo muestra una expresión de ventana con especificaciones de marco RANGE:</p>
+<pre><code class="language-sql">(ORDER BY c)
+(ORDER BY c RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+(ORDER BY c RANGE BETWEEN CURRENT ROW AND UNBOUNDED PRECEDING)
+</code></pre>
+<p><a href="https://github.com/apache/druid/pull/15703">#15703</a> <a href="https://github.com/apache/druid/pull/15746">#15746</a></p>
+<h3><a name="29.0.0-important-features%2C-changes%2C-and-deprecations-improved-inner-joins" href="#29.0.0-important-features%2C-changes%2C-and-deprecations-improved-inner-joins">#</a> Uniones INNER mejoradas</h3>
+<p>Druid ahora admite condiciones de unión arbitrarias para la unión INNER. Cualquier subcondición que no se pueda evaluar como parte de la unión se convierte en un filtro posterior a la unión. Las capacidades de unión mejoradas permiten a Druid admitir aplicaciones como Tableau de manera más efectiva.</p>
+<p><a href="https://github.com/apache/druid/pull/15302">#15302</a></p>
+<h3><a name="29.0.0-important-features%2C-changes%2C-and-deprecations-improved-concurrent-append-and-replace-%28experimental%29" href="#29.0.0-important-features%2C-changes%2C-and-deprecations-improved-concurrent-append-and-replace-%28experimental%29">#</a> Concurrente mejorado agregar y reemplazar (experimental)</h3>
+<p>Ya no es necesario determinar manualmente el tipo de bloqueo de tarea para agregar y reemplazar simultáneamente (experimentalmente) con el contexto de tarea <code>taskLockType</code>. En cambio, Druid ahora puede determinarlo automáticamente. Puede usar el parámetro de contexto <code>&quot;useConcurrentLocks&quot;: true</code> para tareas y fuentes de datos individuales o habilitar la adición y reemplazo simultáneos a nivel de clúster usando <code>druid.indexer.task.default.context</code>.</p>
+<p><a href="https://github.com/apache/druid/pull/15684">#15684</a></p>
+<h3><a name="29.0.0-important-features%2C-cambios%2C-y-desaprobaciones-primer-y-último-agregador-para-tipos-de-datos-dobles%2C-float%2C-y-largos" href="#29.0.0-important-features%2C-changes%2C-and-deprecations-first-and-last-aggregators-for-double%2C-float%2C-and-long-data-types">#</a> Primeros y últimos agregadores para tipos de datos dobles, flotantes y largos</h3>
+<p>Druid ahora admite el primer y último agregador para los tipos doble, flotante y largo en especificaciones de ingesta nativas y MSQ y consultas MSQ. Anteriormente, solo eran compatibles con consultas nativas. Para obtener más información, consulte <a href="https://druid.apache.org/docs/latest/querying/aggregations/#first-and-last-aggregators">Primer y último agregador</a>.</p>
+<p><a href="https://github.com/apache/druid/pull/14462">#14462</a></p>
+<p>Además, las siguientes funciones ahora pueden devolver valores numéricos:</p>
+<ul>
+<li>MÁS TEMPRANO y MÁS TEMPRANO_BY</li>
+<li>ÚLTIMO y ÚLTIMO_BY</li>
+</ul>
+<p>Puede utilizar estas funciones como agregadores en el momento de la ingesta.</p>
+<p><a href="https://github.com/apache/druid/pull/15607">#15607</a></p>
+<h3><a name="29.0.0-important-features%2C-changes%2C-and-deprecations-support-for-logging-audit-events" href="#29.0.0-important-features%2C-changes%2C-and-deprecations-support-for-logging-audit-events">#</a> Soporte para el registro de eventos de auditoría</h3>
+<p>Se agregó soporte para registrar eventos de auditoría y cobertura mejorada de puntos finales REST API auditados.
+Para habilitar el registro de eventos de auditoría, establezca la configuración <code>druid.audit.manager.type</code> en <code>log</code> tanto en Coordinator como en Overlord o en <code>common.runtime.properties</code>. Cuando configura <code>druid.audit.manager.type</code> en <code>sql</code>, los eventos de auditoría se conservan en el almacén de metadatos.</p>
+<p>En ambos casos, Druid audita los siguientes eventos:</p>
+<ul>
+<li>Coordinador
+<ul>
+<li>Actualizar reglas de carga</li>
+<li>Actualizar búsquedas</li>
+<li>Actualizar la configuración dinámica del coordinador</li>
+<li>Actualizar la configuración de autocompactación</li>
+</ul>
+</li>
+<li>Señor supremo
+<ul>
+<li>Enviar una tarea</li>
+<li>Crear/actualizar un supervisor</li>
+<li>Actualizar la configuración del trabajador</li>
+</ul>
+</li>
+<li>Extensión de seguridad básica
+<ul>
+<li>Crear usuario</li>
+<li>Eliminar usuario</li>
+<li>Actualizar credenciales de usuario</li>
+<li>Crear rol</li>
+<li>Eliminar rol</li>
+<li>Asignar rol al usuario</li>
+<li>Establecer permisos de roles</li>
+</ul>
+</li>
+</ul>
+<p><a href="https://github.com/apache/druid/pull/15480">#15480</a> <a href="https://github.com/apache/druid/pull/15653">#15653</a></p>
+<p>También se solucionó un problema con la prueba de integración de autenticación básica al no conservar los registros en la base de datos.</p>
+<p><a href="https://github.com/apache/druid/pull/15561">#15561</a></p>
+<h3><a name="29.0.0-important-features%2C-changes%2C-and-deprecations-enabled-empty-ingest-queries" href="#29.0.0-important-features%2C-changes%2C-and-deprecations-enabled-empty-ingest-queries">#</a> Consultas de ingesta vacías habilitadas</h3>
+<p>El motor de tareas de MSQ ahora permite consultas de ingesta vacías de forma predeterminada. Anteriormente, las consultas de ingesta que no producían datos fallaban con el error <code>InsertCannotBeEmpty</code> MSQ.
+Para obtener más información, consulte [Consultas de ingesta vacías en las notas de actualización] (#enabled-empty-ingest-queries).</p>
+<p><a href="https://github.com/apache/druid/pull/15674">#15674</a> <a href="https://github.com/apache/druid/pull/15495">#15495</a></p>
+<p>En la consola web, puede utilizar un interruptor para controlar si una ingesta falla si la consulta de ingesta no produce datos.</p>
+<p><a href="https://github.com/apache/druid/pull/15627">#15627</a></p>
+<h3><a name="29.0.0-important-features%2C-changes%2C-and-deprecations-msq-support-for-google-cloud-storage" href="#29.0.0-important-features%2C-changes%2C-and-deprecations-msq-support-for-google-cloud-storage">#</a> Soporte de MSQ para Google Cloud Storage</h3>
+<p>El motor de tareas MSQ ahora es compatible con Google Cloud Storage (GCS). Puede utilizar almacenamiento duradero con GCS. Consulte <a href="https://druid.apache.org/docs/latest/multi-stage-query/reference#durable-storage-configurations">Configuraciones de almacenamiento duradero</a> para obtener más información.</p>
+<p><a href="https://github.com/apache/druid/pull/15398">#15398</a></p>
+<h3><a name="29.0.0-important-features%2C-cambios%2C-y-deprecaciones-extensiones-experimentales" href="#29.0.0-important-features%2C-cambios%2C-y-deprecaciones-extensiones-experimentales">#</a> Extensiones experimentales</h3>
+<p>Druid 29.0.0 agrega las siguientes extensiones.</p>
+<h4><a name="29.0.0-important-features%2C-cambios%2C-y-deprecaciones-extensiones-experimentales-ddsketch" href="#29.0.0-important-features%2C-cambios%2C-y-deprecaciones-extensiones-experimentales-ddsketch">#</a> DDSketch</h4>
+<p>Una nueva extensión DDSketch está disponible como contribución de la comunidad. La extensión DDSketch (<code>druid-ddsketch</code>) brinda soporte para consultas de cuantiles aproximados utilizando la biblioteca <a href="https://github.com/datadog/sketches-java">DDSketch</a>.</p>
+<p><a href="https://github.com/apache/druid/pull/15049">#15049</a></p>
+<h4><a name="29.0.0-important-features%2C-cambios%2C-y-deprecaciones-extensiones-experimentales-histograma-de-spectador" href="#29.0.0-important-features%2C-cambios%2C-y-deprecaciones-extensiones-experimentales-histograma-de-spectador">#</a> Histograma de espectador</h4>
+<p>Una nueva extensión de histograma está disponible como contribución de la comunidad. La extensión de histograma basada en Spectator (<code>druid-spectator-histogram</code>) proporciona agregadores de histogramas aproximados y postagregadores de percentiles basados ​​en histogramas de segmento fijo de <a href="https://netflix.github.io/atlas-docs/spectator/">Spectator</a>.</p>
+<p><a href="https://github.com/apache/druid/pull/15340">#15340</a></p>
+<h4><a name="29.0.0-important-features%2C-cambios%2C-y-deprecaciones-extensiones-experimentales-delta-lake" href="#29.0.0-important-features%2C-cambios%2C-y-deprecaciones-extensiones-experimentales-delta-lake">#</a> Delta Lake</h4>
+<p>Una nueva extensión de Delta Lake está disponible como contribución de la comunidad. La extensión Delta Lake (<code>druid-deltalake-extensions</code>) le permite usar la [fuente de entrada de Delta Lake] (https://druid.apache.org/docs/latest/development/extensions-contrib/delta-lake) para ingerir datos almacenados en una tabla de Delta Lake en Apache Druid.</p>
+<p><a href="https://github.com/apache/druid/pull/15755">#15755</a></p>
+<h2><a name="29.0.0-functional-area-and-related-changes" href="#29.0.0-functional-area-and-related-changes">#</a> Área funcional y cambios relacionados</h2>
+<p>Esta sección contiene release note detallados separados por áreas.</p>
+<h3><a name="29.0.0-functional-area-and-related-changes-web-console" href="#29.0.0-functional-area-and-related-changes-web-console">#</a> Consola web</h3>
+<h4><a name="29.0.0-functional-area-and-related-changes-web-console-support-for-array-types" href="#29.0.0-functional-area-and-related-changes-web-console-support-for-array-types">#</a> Compatibilidad con tipos de matriz</h4>
+<p>Se agregó soporte para tipos de matrices para todos los asistentes de ingesta.</p>
+<p><img src="https://github.com/apache/druid/assets/30999375/9c8a54d5-d047-4e6b-9ac1-1a358e72bbbf" alt="Cargar datos" /></p>
+<p>Al cargar dimensiones o matrices de valores múltiples usando la consola de consultas de Druid, tenga en cuenta el valor del parámetro <code>arrayIngestMode</code>. Druid ahora configura el parámetro <code>arrayIngestMode</code> en el flujo de carga de datos y su valor puede persistir en la pestaña SQL, incluso si ejecuta operaciones de lenguaje de manipulación de datos (DML) no relacionadas dentro de la misma pestaña.</p>
+<p><a href="https://github.com/apache/druid/pull/15588">#15588</a></p>
+<h4><a name="29.0.0-functional-area-and-related-changes-web-console-file-inputs-for-query-detail-archive" href="#29.0.0-functional-area-and-related-changes-web-console-file-inputs-for-query-detail-archive">#</a> Entradas de archivos para el archivo de detalles de consultas</h4>
+<p><strong>Cargar archivo de detalles de consulta</strong> ahora admite la carga de consultas seleccionando un archivo JSON directamente o arrastrando el archivo al cuadro de diálogo.</p>
+<p><img src="https://github.com/apache/druid/assets/30999375/1fba6791-41dd-40f9-b4ca-5bd78307fe30" alt="Cargar datos" /></p>
+<p><a href="https://github.com/apache/druid/pull/15632">#15632</a></p>
+<h4><a name="29.0.0-functional-area-and-related-changes-web-console-improved-lookup-dialog" href="#29.0.0-functional-area-and-related-changes-web-console-improved-lookup-dialog">#</a> Cuadro de diálogo de búsqueda mejorado</h4>
+<p>El cuadro de diálogo de búsqueda en la consola web ahora incluye los siguientes campos opcionales. Consulte <a href="https://druid.apache.org/docs/latest/development/extensions-core/lookups-cached-global#jdbc-lookup">Búsqueda JDBC</a> para obtener más información.</p>
+<ul>
+<li>Segundos de inquietud</li>
+<li>Segundos de tiempo de espera de carga</li>
+<li>Porcentaje máximo de montón</li>
+</ul>
+<p><img src="https://github.com/apache/druid/assets/30999375/b1d2e816-7960-4e9c-873d-79a70f4d199a" alt="Diálogo de búsqueda" /></p>
+<p><a href="https://github.com/apache/druid/pull/15472/">#15472</a></p>
+<h4><a name="29.0.0-functional-area-and-related-changes-web-console-improved-time-chart-brush-and-added-auto-granularity" href="#29.0.0-functional-area-and-related-changes-web-console-improved-time-chart-brush-and-added-auto-granularity">#</a> Pincel de gráfico de tiempo mejorado y granularidad automática agregada</h4>
+<p>Se mejoró la vista <strong>Explorar</strong> de la consola web de la siguiente manera:</p>
+<ul>
+<li>Se agregó la noción de zona horaria en la vista de exploración.</li>
+<li>El gráfico de tiempo ahora puede seleccionar automáticamente una granularidad si se selecciona &quot;automático&quot; (que es el valor predeterminado) según la extensión del filtro de tiempo actual.</li>
+<li>El pincel ahora está habilitado automáticamente en el gráfico de tiempo.</li>
+<li>El intervalo de pincel se ajusta a la granularidad de tiempo seleccionada.</li>
+<li>Se agregó una burbuja resaltada a todas las visualizaciones (excepto la tabla porque tiene la suya propia).</li>
+</ul>
+<p><a href="https://github.com/apache/druid/pull/14990">#14990</a></p></section>  <p class="upstream-link"> <a href="https://github.com/apache/druid/releases/tag/29.0.0" target="_blank" rel="noopener"> Lista de cambios · Original en GitHub <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> Fuente · Revisado </h2>  </div> <dl class="trust-source-dl"> <div> <dt>Original</dt> <dd><a href="https://github.com/apache/druid" target="_blank" rel="noopener">apache/druid<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>Lista de cambios</dt> <dd><a href="https://github.com/apache/druid/releases/tag/29.0.0" target="_blank" rel="noopener">Original en GitHub<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>Fuente</dt> <dd>Original</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/druid/29.0.1/"> <span class="k">← Siguiente</span> <span class="t">29.0.1</span> </a> <a href="/releases/druid/28.0.1/"> <span class="k">Anterior →</span> <span class="t">28.0.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">Fuente</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/druid/releases/tag/29.0.0" target="_blank" rel="noopener"> <span>Original en GitHub</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/apache/druid" target="_blank" rel="noopener"> <span>apache/druid</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/druid/druid_Druid 29.0.0/" hreflang="zh-Hans"> <span>traducción al chino</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div> <div class="rail-card"> <div class="rail-title">Project deep dive</div> <ul class="rail-list"> <li> <a href="/zh/analysis/druid/"> <span>Project deep dive →（中文）</span> <span class="d" aria-hidden="true">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Historial de versiones</summary> <ul class="rail-list"> <li> <a href="/releases/druid/39.0.0/"> <span class="v">39.0.0</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/druid/38.0.0/"> <span class="v">38.0.0</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/druid/37.0.0/"> <span class="v">37.0.0</span> <span class="d">26-05-08</span> </a> </li><li> <a href="/releases/druid/36.0.0/"> <span class="v">36.0.0</span> <span class="d">26-02-09</span> </a> </li><li> <a href="/releases/druid/35.0.1/"> <span class="v">35.0.1</span> <span class="d">25-12-15</span> </a> </li><li> <a href="/releases/druid/35.0.0/"> <span class="v">35.0.0</span> <span class="d">25-11-18</span> </a> </li><li> <a href="/releases/druid/34.0.0/"> <span class="v">34.0.0</span> <span class="d">25-08-11</span> </a> </li><li> <a href="/releases/druid/33.0.0/"> <span class="v">33.0.0</span> <span class="d">25-04-29</span> </a> </li> </ul> <a href="/es/releases/druid/" class="mono rail-all"> Ver todo 71 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/es/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Inteligencia de lanzamiento de código abierto, publicada diariamente.</p> </div> <div class="footer-col"> <h3>Seguimiento</h3> <ul> <li><a href="/es/releases/">Versiones</a></li> <li><a href="/es/projects/">Proyectos</a></li> <li><a href="/es/releases.xml">Feed RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Archivo</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">Archivo chino</a></li>   </ul> </div> <div class="footer-col"> <h3>Información</h3> <ul> <li><a href="/privacy/">Política de privacidad</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Los Release note pertenecen a sus proyectos upstream.</span> <a href="/privacy/">Política de privacidad</a> <span>Sitio estático · Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Buscar versiones"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Busca lanzamientos, proyectos, versiones…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

@@ -1,0 +1,389 @@
+<!DOCTYPE html><html lang="ja" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LocalAI v4.10.0 Security fix — STAGS NextStack</title><meta name="description" content="4 つの CVE と M5 クラッシュを修正しましたが、重大な変更はありません. affects benchmark"><meta name="keywords" content="オープンソース release note、リリース トラッカー、changelog アグリゲーター、重大な変更、非推奨トラッカー、Kafka リリース、Spring Boot リリース、Kubernetes リリース"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ja/releases/localai/4.10.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ja/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="LocalAI v4.10.0 Security fix — STAGS NextStack"><meta property="og:description" content="4 つの CVE と M5 クラッシュを修正しましたが、重大な変更はありません. affects benchmark"><meta property="og:url" content="https://www.stags.cn/ja/releases/localai/4.10.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ja","description":"STAGS はインフラストラクチャおよび AI プロジェクトのリリースノートを索引化し、破壊的変更・非推奨・移行情報を英語優先の単一フィードで提供します。","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ja/releases/localai/4.10.0/#article","headline":"LocalAI v4.10.0 Security fix","datePublished":"2026-09-17","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/mudler/LocalAI"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">本文へスキップ</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ja/" class="brand" aria-label="STAGS NextStack — オープンソースのリリース情報"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ja/projects/">プロジェクト</a><a href="/ja/releases/">リリース</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ja/projects/" class="navmenu-item">プロジェクト</a><a href="/ja/releases/" class="navmenu-item">リリース</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="リリースを検索"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">検索</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="言語"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">日</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="言語"> <p class="langmenu-head">言語</p> <a class="langmenu-item" href="/ja/releases/localai/4.10.0/" hreflang="ja" lang="ja" aria-current="true" data-on="true"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/zh/release_note/LocalAI/LocalAI_v4.10.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ja/">ホーム</a> <span class="sep">/</span> <a href="/ja/projects/">プロジェクト</a> <span class="sep">/</span> <a href="/ja/releases/localai/">LocalAI</a> </nav> <h1 class="detail-title"> <span class="p">LocalAI</span> v4.10.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/ja/releases/localai/">プロジェクトのバージョン記録<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">このページは機械翻訳です。内容は必ず英文原文をご確認ください。</span>  <span class="sep" aria-hidden="true"></span> <span class="k">上流</span> <a href="https://github.com/mudler/LocalAI" target="_blank" rel="noopener">mudler/LocalAI<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>13054 言葉 · 33 最小読み取り</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">マイナー</span> <span><span class="k">公開日</span>2026年9月17日</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ja/releases/localai/4.10.0/">リンクをコピー</button> </div> </header> <div class="article-body">  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">STAGS 分析</p> <div class="verdict-hd"> <h2 id="verdict-h">アップグレード判断</h2> <span class="verdict-level level-upgrade">推奨されるアップグレード</span> </div>  <div class="verdict-row"> <span class="verdict-k">誰が気にすべきか</span> <span class="verdict-tags"> <span class="tag">benchmark</span> </span> </div> <div class="verdict-row verdict-risk"> <span class="verdict-k">リスクノート</span> <span>4 つの CVE と M5 クラッシュを修正しましたが、重大な変更はありません</span> </div> <div class="verdict-row verdict-evidence"> <span class="verdict-k">根拠</span> <span class="verdict-links"> <a href="https://github.com/mudler/LocalAI/pull/11632" target="_blank" rel="noopener">根拠 1<span class="ext" aria-hidden="true">↗</span></a> </span> </div>  </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">アーキテクチャを変更する</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：LocalAI v4.10.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">LocalAI v4.10.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI commands</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="245.4" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Nodes pag</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Flat node list</text>
+<text x="247.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Cluster-wide h</text>
+<text x="247.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12046</text>
+<rect x="275.4" y="54" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="70" r="5" fill="var(--live)"/>
+<text x="289.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">local-ai </text>
+<text x="289.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">None</text>
+<text x="340.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="289.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Measures min/m</text>
+<rect x="368.8" y="54" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="432.2" cy="70" r="5" fill="var(--live)"/>
+<text x="382.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">credentia</text>
+<text x="382.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Tokens scatter</text>
+<text x="434.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Single file vi</text>
+<rect x="462.2" y="54" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="70" r="5" fill="var(--live)"/>
+<text x="476.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">focus mod</text>
+<text x="476.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">None</text>
+<text x="527.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="476.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Focus mode tog</text>
+<rect x="555.6" y="54" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="569.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">distribut</text>
+<text x="569.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Rules not edit</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">In-place editi</text>
+<rect x="649.0" y="54" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">API error</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Generic 500 re</text>
+<text x="714.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Meaningful 404</text>
+<rect x="742.4" y="54" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="805.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="756.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">gallery c</text>
+<text x="756.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">1,707 entries</text>
+<text x="807.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="756.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">1,847 entries </text>
+<rect x="835.8" y="54" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="70" r="5" fill="var(--live)"/>
+<text x="849.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">react-rou</text>
+<text x="849.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Vulnerable ver</text>
+<text x="901.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="849.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Updated to pat</text>
+<rect x="929.2" y="54" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">node tele</text>
+<text x="943.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1022.6" y="54" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1036.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">model gal</text>
+<text x="1036.6" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Deployment f</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="268.8" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">node life</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Non-atomic tra</text>
+<text x="270.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Atomic lifecyc</text>
+<text x="270.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12046</text>
+<rect x="298.8" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--live)"/>
+<text x="312.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">distribut</text>
+<text x="312.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unstable stagi</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Seven stabilis</text>
+<rect x="415.5" y="186" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="502.2" cy="202" r="5" fill="var(--accent)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">worker re</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No CPU telemet</text>
+<text x="504.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Workers report</text>
+<rect x="532.2" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="546.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">benchmark</text>
+<text x="546.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">None</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Reports emitte</text>
+<rect x="649.0" y="186" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="735.8" cy="202" r="5" fill="var(--accent)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">credentia</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Per-source env</text>
+<text x="737.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Centralized cr</text>
+<rect x="765.8" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--live)"/>
+<text x="779.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OCI layer</text>
+<text x="779.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No resumption</text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="779.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Layer download</text>
+<rect x="882.5" y="186" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">fleet das</text>
+<text x="896.5" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="186" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">gallery d</text>
+<text x="1013.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="255.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vllm-cpp </text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">LoRA adapters </text>
+<text x="257.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">lora_adapters </text>
+<rect x="285.8" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="334" r="5" fill="var(--live)"/>
+<text x="299.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">prompt te</text>
+<text x="299.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Late system tu</text>
+<text x="361.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">merge or user </text>
+<rect x="389.6" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="403.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">enable_th</text>
+<text x="403.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Inconsistently</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">enable_thinkin</text>
+<rect x="493.3" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="334" r="5" fill="var(--live)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ds4 backe</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unreliable on </text>
+<text x="569.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Arch-targeted </text>
+<rect x="597.1" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="334" r="5" fill="var(--live)"/>
+<text x="611.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">face enro</text>
+<text x="611.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">None</text>
+<text x="672.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Face enrollmen</text>
+<rect x="700.9" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="714.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">stabledif</text>
+<text x="714.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No ROCm build</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">ROCm build of </text>
+<rect x="804.7" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="334" r="5" fill="var(--live)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">per-model</text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Backend env va</text>
+<text x="880.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">env: map in mo</text>
+<rect x="908.4" y="318" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">text infe</text>
+<text x="922.4" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="318" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">video gen</text>
+<text x="1026.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">APIs exposin</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">/v1/model</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No context win</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Exposes contex</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">dependenc</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ip-address &lt</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">ip-address 10.</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">credentia</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Scattered envi</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">credentials.ya</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">gallery d</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">1,707 entries</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">1,847 entries</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">control-p</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">model con</text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Safe, non-breaking 4.10.0 upgrade centered on fleet operations, centralized rotatable credentials, and CLI benchmarking — validate credentials.yaml rules and handle new 404/409 responses before upgrading.</text>
+</svg></div> <figcaption>STAGS Research によって描かれました</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><p>#ローカルAI v4.10.0</p>
+<h1>🎉 LocalAI 4.10.0 リリース! 🚀</h1>
+<h1 align="center">
+  <br>
+  <img height="300" src="https://raw.githubusercontent.com/mudler/LocalAI/refs/heads/master/core/http/static/logo.png">
+  <br>
+  <br>
+</h1>
+<p>LocalAI 4.10.0 登場！</p>
+<p>28 日間で 280 件のプル リクエスト。この作業は、フリートの運用、プライベート ソースからのモデルの供給、依存するバックエンドの修正という 3 つの面で行われました。フリート操作ダッシュボードは、フラットなノード リストをクラスター全体の健全性、容量、実行中のモデル、および一括ライフサイクル アクションに置き換えます。資格証明ファイルを使用すると、環境変数間でトークンを分散させることなく、1 つの <code>credentials.yaml</code> で OCI レジストリ、ギャラリー、および直接ダウンロードを認証できます。また、<code>local-ai benchmark</code> は、CLI からのエンドツーエンドの遅延とスループットを測定します。</p>
+<p>ds4 バックエンドには、CUDA 上での信頼性を高める 4 つの修正が加えられました。カーネルがターゲット アーキテクチャに合わせて構築されるようになり、放棄された推論がキャンセルされ、世代境界が強制され、事前入力された推論がコンテンツから分離されるようになりました。分散モードでは、ステージング、ライブネス、仮想モデル、およびコントロール プレーン データベースにわたって 7 つの安定化修正が行われました。 4 つの CVE にパッチが適用され、<code>enable_thinking=false</code> がすべてのテキスト バックエンドで受け入れられるようになり、Apple M5 は起動時に SIGSEGV を実行しなくなります。</p>
+<p><strong>ハイライト:</strong></p>
+<ul>
+<li>📊 <strong>フリート運用ダッシュボード</strong> - フラット ノード リストに代わるリアルタイム クラスターの概要。集約ヘルスバンド、VRAM/RAM/CPU/ディスクの容量ゲージ、ワーカー間でのレプリカの配置を示す実行モデルタブ、制限付き同時実行によるバルクドレイン/再開/削除、およびスライドアウトノードインスペクター。ワーカーは登録時とハートビート時に CPU テレメトリを報告するようになりました。</li>
+<li>🔑 <strong>プライベート ソースの資格証明ファイル</strong> - 1 つの <code>credentials.yaml</code> は、OCI レジストリ、ギャラリー、HTTP ダウンロード、および <code>github:</code> URI を認証します。基本認証、ベアラー トークン、カスタム ヘッダーをサポートし、使用時にシークレットが読み取られるため、ローテーションされた K8 シークレット マウントが再起動なしで有効になり、ログとエラー メッセージで完全にマスキングされます。</li>
+<li>📏 <strong><code>local-ai benchmark</code> CLI コマンド</strong> - 構成されたテキスト モデルに対するエンドツーエンドの遅延とスループットを測定します。テーブルと JSON 出力、リダイレクト ブロック、および API キー編集を使用して、ウォームアップおよび測定された実行にわたる最小/平均/最大レイテンシと完了トークン/秒をレポートします。</li>
+<li>🔧 <strong>ロード時の vllm-cpp LoRA 融合</strong> - <code>lora_adapters</code> と <code>lora_scales</code> は vllm-cpp ビデオ エンジンによって消費され、エンジン負荷時に LoRA デルタを DiT 重みに融合します。 1 つの汎用パスを通じて LTX2.5 と MiniMax-H3 の両方で動作します。</li>
+<li>🌍 <strong>モデルごとの環境変数</strong> - モデル構成の <code>env:</code> マップはバックエンド プロセス環境に変数を挿入するため、スクリプトでバックエンドをラップしなくても <code>CUDA_VISIBLE_DEVICES</code> または <code>VLLM_CACHE_DIR</code> をモデルごとに固定できます。</li>
+<li>💬 <strong><code>template.system_messages_after_first</code></strong> - 会話中にシステム命令を追加するエージェント フレームワークが Qwen3.x モデルをクラッシュさせなくなりました。遅いシステム ターンは、先頭のシステム メッセージにマージすることも、ユーザーのターンとして転送することもできます。</li>
+<li>🧠 <strong><code>/v1/models/capabilities</code> の <code>context_size</code></strong> - client は、帯域外でモデル構成を調査することなく、各モデルの有効なコンテキスト ウィンドウを読み取ってトークンを割り当て、プロンプトを切り詰めることができるようになりました。</li>
+<li>🛡️ <strong>4 つの CVE にパッチを適用</strong> - IP アドレス 10.3.1 (CVE-2026-69192)、コンテナー 1.7.32 および 1.7.33 (CVE-2026-46680、CVE-2026-53488)、react-router (GHSA-qwww-vcr4-c8h2)。</li>
+<li>🍎 <strong>Apple M5 SIGSEGV 修正</strong> - <code>go-m1cpu</code> が v0.2.2 に変更され、起動時の Apple M5 ハードウェアのセグメンテーション違反が修正されました。
+さらに、チャット設定でのフォーカス モードの切り替え、1:N レジストリの顔登録の再生、<code>stablediffusion-ggml</code> の ROCm ビルド、分散スケジューリング ルールのインプレース編集、OCI レイヤーのダウンロードの再開、および 140 の新しいギャラリー エントリが追加されます。</li>
+</ul>
+<hr />
+<h2>📊 このリリースの数字</h2>
+<p>| | |
+|---|---|
+|プルリクエストがマージされました | <strong>280</strong> |
+|コミット | 382 |
+|ファイルが変更されました | 633 (<strong>+46,550</strong> / -3,316) |
+|開発ウィンドウ | 28 日間 (2026-08-20 ～ 2026-09-17) |
+|人間の貢献者 | 29 名、うち <strong>16 名が初めて</strong> |
+|ギャラリーエントリー | 1,707 ～ <strong>1,847</strong> (+140) |</p>
+<p>作業が着地した場所:</p>
+<p>|エリア |変更 |
+|---|---|
+| <code>core/</code> | 314 ファイル全体で +25,773 / -1,993 |
+| <code>gallery/</code> | +6,734 / -417 |
+| <code>backend/</code> | 154 ファイル全体で +4,932 / -433 |
+| <code>pkg/</code> | 55 ファイル全体で +4,392 / -91 |
+| <code>docs/</code> | 48 ファイル全体で +2,526 / -101 |
+| <code>swagger/</code> | +322 |</p>
+<hr />
+<h2>📌TL;DR</h2>
+<p>|エリア |概要 |
+|-----|----------|
+| 📊 <strong>フリート ダッシュボード</strong> | 「ノード」ページがフリート運用ダッシュボードとして書き直されました。 ClusterOverview には、単一の <code>GET /api/nodes</code> 応答から得られるヘルス バンド (健全/消耗/注意) と VRAM、RAM、CPU、およびディスクの容量ゲージが表示されます。 NodeFleetTable は、並べ替え可能、グループ化可能、ページ分割された行をフィルターやページ全体でチェックボックスで選択できるほか、制限付き同時実行 (制限 8) での一括ドレイン/再開/削除を提供します。 [実行中のモデル] タブには、正常なワーカーに読み込まれたすべてのレプリカが、レプリカ数、ノード数、実行中のリクエスト、バックエンド タイプとともにモデルごとにグループ化されて表示されます。ノードとモデルのスライドアウト インスペクターにより、詳細とドリルダウンが提供されます。従業員は登録時とハートビート時に <code>cpu_logical_cores</code>、<code>cpu_usage_percent</code>、<code>cpu_load_1</code> を報告するようになりました。ライフサイクルの移行はアトミックです。<code>MarkDraining</code> は 1 つのトランザクションでステータスを反転し、モデル レコードを削除します。<code>ResumeNode</code> は条件付き (正常な状態にのみ排出)、HTTP エンドポイントは汎用 500 ではなく適切な 404/409 を返します。
+| 🔑 <strong>認証情報ファイル</strong> | <code>--credentials-file</code> / <code>LOCALAI_CREDENTIALS_FILE</code> はルールの YAML リストをロードします。各ルールは URL プレフィックスと一致し、基本 (<code>username</code> + <code>password</code>/<code>password_env</code>/<code>password_file</code>)、ベアラー (<code>bearer</code>/<code>bearer_env</code>/<code>bearer_file</code>)、またはカスタム ヘッダー (<code>header.name</code> +) の 1 つの認証タイプを保持します。 <code>header.value</code>/<code>_env</code>/<code>_file</code>)。 OCI レジストリは最初にストアを参照し、次に docker 構成を参照します。 HTTP ダウンロード、ギャラリー、および <code>github:</code> URI は、リダイレクト ホップごとに要求のクローンを作成する <code>RoundTripper</code> を通じて認証されるため、クロスホスト リダイレクトによって資格情報が伝達されることはありません。シークレットはロード時ではなく使用時に読み取られるため、ローテーションされた K8s シークレット マウントは再起動しなくても有効になります。 <code>Credential</code> および <code>Store</code> は <code>String</code>、<code>GoString</code> および <code>LogValue</code> を実装しているため、<code>fmt</code> 動詞または <code>slog</code> 呼び出しは機密資料を出力できません。不明な YAML キーはエラーです。 <code>user:token@</code>、<code>?</code>、または <code>#</code> との一致文字列はロード時に拒否されます。 |
+| 📏 <strong>CLI ベンチマーク</strong> | <code>local-ai benchmark MODEL [MODEL ...]</code> は、構成可能な <code>--runs</code> (デフォルト 3)、<code>--warmup</code> (デフォルト 1)、<code>--max-tokens</code> (デフォルト 128)、および <code>--timeout</code> (デフォルト 5m) を使用して、非ストリーミング <code>POST /v1/chat/completions</code> リクエストを <code>temperature:0</code> に送信します。モデルごとの最小/平均/最大レイテンシとエンドツーエンド完了トークン/秒をレポートします。出力は、デフォルトではテーブル、またはサンプルごとのレイテンシと null 許容トークン数を備えた構造化データの場合は <code>--json</code> です。 HTTP client はリダイレクトを拒否し、API キーはエラー メッセージから編集され、完全なレポートはバッファリングされ、すべてのモデルが成功した後にのみ書き込まれるため、失敗しても部分的な出力は残りません。 |
+| 🔧 <strong>vllm-cpp LoRA 融合</strong> | <code>lora_adapters</code>、<code>lora_scales</code>、<code>lora_adapter</code>、および <code>lora_scale</code> 構成フィールドは、vllm-cpp ビデオ バックエンドによって使用されるようになりました。 <code>buildLoraExtras</code> は、それらをインデックス付きの <code>lora_path</code>/<code>lora_strength</code> キーと値のペア (最初のアダプターはサフィックスなし、後続のアダプターは <code>_2</code>、<code>_3</code> など) に変換し、ABI v18 エクストラ シームを介してパックし、<code>vllmVideoEngineLoad</code> に渡します。 vllm.cpp は、ロード時に LoRA デルタを DiT 重みに融合します。 1 つの汎用パスが LTX2.5 と MiniMax-H3 の両方に対応します。アダプターは常にロードされます。リクエストごとにプロンプ​​トでアクティブ化される LoRA は対象外です。 |
+| 🌍 <strong>モデルごとの環境変数</strong> |モデル構成上の <code>env:</code> マップは、ベース環境の後に子プロセス環境に追加されるため、モデル変数は継承されたシステム変数をオーバーライドします。 <code>pkg/model/process.go</code> の共通プロセス生成層を通じて配信されるため、すべての gRPC バックエンドはバックエンドごとの配線なしでそれを継承します。 UI は編集可能なキー/値マップをレンダリングします。モデル変数は、モデルがワーカー監視下のプロセスを再利用する場合ではなく、モデルが独自のバックエンド プロセスを生成する場合にのみ有効になります。 |
+| 💬 <strong>遅延システム メッセージ</strong> | <code>template.system_messages_after_first</code> は、先頭のシステム ブロックの後のシステム ロール メッセージの処理を制御します。 <code>&quot;merge&quot;</code> は、それらを <code>\n\n</code> セパレータを使用して最初のシステム メッセージに組み込みます。 <code>&quot;user&quot;</code> は、それらを所定の位置でロール <code>user</code> に書き換えます。未設定は通過します。エージェント フレームワークが会話中にシステム命令を追加するときに Qwen3.x トークナイザー テンプレートによって発生する Jinja 例外 (<code>System message must be at the beginning</code>) を修正しました。 <code>stripEmptySystemMessages</code> の後、トークナイザー テンプレート <code>system_prompt</code> の挿入前に実行されます。 |
+| 🧠 <strong>context_size が公開されました</strong> | <code>/v1/models/capabilities</code> は、結果が肯定的な場合に <code>entry.ContextSize</code> に <code>backend.EffectiveContextSize(cfg)</code> を設定するようになり、clients がモデル構成を帯域外で調査することなくトークンを割り当て、プロンプトを切り捨てることができるようになりました。 |
+| 🛡️ <strong>CVE の修正</strong> | ip-address を 10.3.1 (CVE-2026-69192)、containerd を 1.7.32 (CVE-2026-46680)、次に 1.7.33 (CVE-2026-53488)、react-router を 7.18.2 / 8.3.0 (GHSA-qwww-vcr4-c8h2) に設定します。 |
+| 🍎 <strong>アップル M5</strong> | <code>go-m1cpu</code> が v0.2.2 に変更され、起動時の Apple M5 の SIGSEGV が修正されました。 |
+| 🧠 <strong>モデル</strong> | 140 件の新しいギャラリー エントリ: Qwopus 3.6、OpenResearcher、LFM2.5 DSpark、Qwen3.8 小型蒸留器および Flash Next、UI-Mate 27B、Ho Mura 30B、Ornith 1.5 35B および 9B、Granite 4.2、Tiel-Coder 35B、Thomson 1.0 Small、 PhoneLLM、WeMM 埋め込み、EXL3 vllm.cpp、Gemma 4 E4B、NeMo 音声用 Orukeet など。 |</p>
+<hr />
+<h2>🚀 新機能と主要な機能強化</h2>
+<h3>📊 フリート運用ダッシュボード</h3>
+<p>[ノード] ページは、ノードごとのカードのフラット リストでした。何が登録されているかは表示されますが、クラスターが何を実行しているかは表示されません。また、すべてのライフサイクル アクションは一度に 1 つのノードで行われました。</p>
+<p>書き換えられたのは、2 つのタブと共有サマリー ポーラーを備えたフリート運用ダッシュボードです。</p>
+<p><strong>ClusterOverview</strong> が最上位にあります。ヘルスバンドは、ノードを健全なカウント、消耗カウント、注意カウントに分割します。容量ゲージには VRAM、RAM、CPU、ディスクが表示され、それぞれがそのメトリックを報告しないワーカーの数を報告するため、数値はレポート ノードの平均ではなく正確になります。アテンション キューは、承認待ち、オフライン/異常、VRAM 不足、RAM 不足、ディスク不足をフィルタリングし、ヘッドラインの合計を二重にカウントすることなく、アクションが必要なノードを表示します。
+<strong>NodeFleetTable</strong> は並べ替え可能、グループ化 (ラベルまたはタイプ別) が可能で、1 ページあたり 50 行でページ分割され、チェックボックスの選択はフィルターやページ間で保持されます。一括ドレイン、再開、削除は制限された同時実行数 (制限 8) で実行されるため、数千の登録を持つフリートを使用できます。列: ステータス ピル、アドレス、容量 (VRAM + RAM)、CPU、ワークロード、ハートビート。承認ボタンは保留中のノードに表示されます。</p>
+<p><strong>[実行モデル] タブ。</strong> 正常なワーカーに読み込まれたレプリカのフリート全体のビュー。モデル名、レプリカ数、ノード数、実行中のリクエスト、バックエンド タイプ、最後に使用されたモデルごとにグループ化されます。モデルごとの停止は、<code>POST /backend/shutdown {model}</code> を通じてすべての配置をシャットダウンします。これにより、ローカル プロセスが存在する場合でもリモート アンローダーが起動され、停止メッセージを送信する前にノードが重複排除されます。</p>
+<p><strong>インスペクター</strong> スライド式の NodeInspector には、健全性、ラベル、リソース バー、CPU、ロードされたモデル数、バックエンド (遅延ロード)、および処理中の状態が、承認/ドレイン/再開アクションとともに表示されます。 ModelInspector には、NodeInspector にドリルダウンする clickable ノード名を使用して、ノードごとにグループ化されたレプリカの配置が表示されます。</p>
+<p>従業員は登録時とハートビート時に <code>cpu_logical_cores</code>、<code>cpu_usage_percent</code>、<code>cpu_load_1</code> を報告するようになりました。ダッシュボードには、CPU の容量と使用率が表示され、アイドル状態のコアは <code>cpu_logical_cores * (1 - cpu_usage_percent / 100)</code> として導出されます。</p>
+<p>ライフサイクルの移行はアトミックになりました。 <code>MarkDraining</code> は、<code>SetNodeModel</code> とインターリーブできる個別の操作としてではなく、1 つのトランザクションでステータスを反転し、モデル レコードを削除します。 <code>ResumeNode</code> は条件付きです。正常な状態のみにドレインし、保留中の承認または同時の状態変更の上書きを防ぎます。 HTTP エンドポイントは、一般的な 500 ではなく、適切な 404 (見つからない) と 409 (ステータスの競合) を返します。</p>
+<img width="2880" height="1800" alt="ui-フリート-ダッシュボード" src="https://github.com/user-attachments/assets/14311767-9b0e-4c32-82a4-421c76d0f406" />
+<blockquote>
+<p>🔗 PR: #12046</p>
+</blockquote>
+<h3>🔑 プライベート ソースの認証情報ファイル</h3>
+<p>バックエンド、モデル、ギャラリー インデックスは、プライベート OCI レジストリ、内部 HTTP サーバー、またはプライベート GitHub リポジトリの背後に存在できます。これまでは、各ダウンロード パスには独自のアドホック認証メカニズムがあり、トークンは環境変数全体に分散していました。</p>
+<p><code>--credentials-file</code> / <code>LOCALAI_CREDENTIALS_FILE</code> によってロードされる 1 つの <code>credentials.yaml</code> ファイルが、それらすべてを認証します。これは、ルールのトップレベル YAML リストです。各ルールには、<code>match</code> URL プレフィックスと、基本 (<code>username</code> + <code>password</code> / ZZPH100​​ZZ / <code>password_file</code>)、ベアラー (<code>bearer</code> / <code>bearer_env</code> / <code>bearer_file</code>)、またはカスタム ヘッダー (<code>header.name</code> + <code>header.value</code> / <code>header.value_env</code> / <code>header.value_file</code>) の 1 つの認証タイプがあります。シークレットごとにプレーン、<code>_env</code> または <code>_file</code> 形式のいずれか 1 つ。不明なキーはエラーであるため、<code>pasword_env</code> のスペルが間違っていると大声で失敗します。</p>
+<p>OCI レジストリ (バックエンド イメージ、<code>oci://</code> および <code>ollama://</code> モデル、ダイジェスト ルックアップ、範囲再開、コサイン検証) は、最初にストアに問い合わせてから、<code>authn.DefaultKeychain</code> (docker 構成) を問い合わせます。 HTTP ダウンロード、ギャラリー、および <code>github:</code> URI は、要求のクローンに資格情報を置く <code>http.RoundTripper</code> を通じて認証されます。 net/http は元のヘッダーから各リダイレクト ホップを再構築するため、別のホストへのリダイレクトで資格情報が伝達されることはありません。呼び出し元が指定した資格情報 (例: <code>HF_TOKEN</code>) が優先されます。トランスポートでは、既存の <code>Authorization</code> ヘッダーはそのまま残されます。
+シークレットはロード時ではなく使用時に読み取られるため、ローテーションされた K8s シークレット マウントは再起動しなくても有効になります。 <code>Credential</code> および <code>Store</code> は <code>String</code>、<code>GoString</code> および <code>LogValue</code> を実装しているため、エクスポートされていないフィールドにネストされている場合を含め、<code>fmt</code> 動詞または <code>slog</code> 呼び出しは機密マテリアルを出力できません。資格情報は <code>https</code> にのみ送信され、ルールで <code>allow_insecure</code> が設定されている場合は <code>http</code> にのみ送信されます。 <code>user:token@</code>、<code>?</code> (署名付き URL にはトークンが含まれる)、または <code>#</code> を含む一致文字列はロード時に拒否されます。 YAML デコード エラーは編集されます。引用符で囲まれたスカラー値 (多くの場合は秘密) が削除され、行番号とパーサーの文言のみが保持されます。</p>
+<blockquote>
+<p>🔗 PR: #12028</p>
+</blockquote>
+<h3>📏 <code>local-ai benchmark</code> CLI コマンド</h3>
+<p>構成されたテキスト モデルのベンチマーク コマンド。ターミナルを離れることなく、「このハードウェアでのこのモデルの速度はどれくらいか」に答えます。</p>
+<p><code>local-ai benchmark MODEL [MODEL ...]</code> は、構成可能な <code>--runs</code> (デフォルト 3)、<code>--warmup</code> (デフォルト 1)、<code>--max-tokens</code> (デフォルト 128)、および <code>--timeout</code> (デフォルト 5m) を使用して、非ストリーミング <code>POST /v1/chat/completions</code> リクエストを <code>temperature:0</code> に送信します。モデルごとの最小、平均、最大レイテンシとエンドツーエンド完了トークン/秒をレポートします。</p>
+<p>測定された実行全体のスループット メトリックは <code>sum(completion_tokens) / sum(latencies)</code> です。いずれかのサンプルが応答の使用法から <code>completion_tokens</code> を省略している場合、または合計レイテンシがゼロの場合、これは <code>nil</code>/<code>N/A</code> です。このコマンドは、デコードのみの速度や最初のトークンまでの時間を測定しません。これは、HTTP トランスポート、キューイング、プロンプト処理、生成、解析をカバーするエンドツーエンドの client ベンチマークです。</p>
+<p>HTTP client はデフォルトでリダイレクトを拒否するため、リダイレクトの背後にあるエンドポイントの構成が間違っていても、黙って成功することはありません。 API キーはエラー メッセージから編集され、資格情報のエコーを避けるために生のトランスポート エラーは <code>HTTP request failed</code> としてマスクされます。完全なレポートは <code>bytes.Buffer</code> にバッファされ、すべてのモデルが成功した後にのみ <code>io.Copy</code> 経由で書き込まれるため、失敗しても部分的な出力は残りません。シグナル処理は、SIGINT/SIGTERM 上のアクティブなリクエストをキャンセルします。</p>
+<p>出力は、デフォルトではテーブル、またはサンプルごとのレイテンシーと null 許容トークン数を備えた構造化データの場合は <code>--json</code> です。 API キーは JSON には含まれていません。バックエンドを比較するには、バックエンドごとに個別のモデル エイリアスを構成し、それらのエイリアス名を渡します。</p>
+<blockquote>
+<p>🔗 PR: #12020</p>
+</blockquote>
+<h3>🔧 ロード時の vllm-cpp LoRA 融合</h3>
+<p><code>lora_adapters</code> および <code>lora_scales</code> 構成フィールドは、LoRA アダプターの重みファイルとアダプターごとの強度乗数をリストする標準の LocalAI フィールドです。 vllm-cpp ビデオ バックエンドは初めてそれらを消費し、エンジン負荷時に LoRA デルタを DiT (拡散トランス) ウェイトに融合します。</p>
+<p><code>buildLoraExtras</code> は、構成フィールドをインデックス付きの <code>lora_path</code> / <code>lora_strength</code> キーと値のペアに変換します。最初のアダプターには接尾辞がありません。後続のものは、<code>_2</code>、<code>_3</code> などになります。単数形の <code>lora_adapter</code> が設定されている場合、それは複数形リストの前に最初のアダプターとして追加されます。相対アダプター パスはモデル パスに結合されます。絶対パスは通過します。スケールが指定されていない場合、強度はデフォルトで 1.0 になります。</p>
+<p>ペアは ABI v18 エクストラ シームを介してパックされ、<code>vllmVideoEngineLoad</code> に渡されます。 vllm.cpp の <code>ResolveDitLoraSpecs</code> は、負荷時に LoRA デルタを DiT 重みに融合します。エンジンがチェックポイントから DiT ファミリを自動検出するため、1 つの汎用パスが LTX2.5 と MiniMax-H3 の両方に対応します。</p>
+<p>アダプターは常にロードされます。このパスではリクエストごとのアクティベーションは行われません。ランタイム プロンプトでアクティブ化される LoRA (punica スタイル <code>&lt;lora:name:strength&gt;</code>) は範囲外であり、個別に追跡されます。</p>
+<blockquote>
+<p>🔗 PR: #12082</p>
+</blockquote>
+<h3>🌍 モデルごとの環境変数</h3>
+<p>モデル構成上の <code>env:</code> マップは、バックエンド プロセス環境に変数を挿入します。主な使用例は、GPU の配置を制御するためにモデルごとに <code>CUDA_VISIBLE_DEVICES</code> を固定することですが、これは環境変数を読み取るあらゆるバックエンドに適用されます。</p>
+<pre><code class="language-yaml">name: vllm-model
+backend: vllm
+env:
+  CUDA_VISIBLE_DEVICES: &quot;0,1&quot;
+  VLLM_CACHE_DIR: &quot;/tmp/vllm_cache&quot;
+</code></pre>
+<p>マップは <code>pkg/model/process.go</code> の共通プロセス生成層を通じて配信されるため、すべての gRPC バックエンドはバックエンドごとの配線なしでマップを継承します。モデル変数は最後にベース環境の後に追加されるため、同じ名前の継承されたシステム変数をオーバーライドします。 UI は編集可能なキー/値マップをレンダリングします。</p>
+<p>モデル変数は、モデルがワーカー監視下のプロセスを再利用する場合ではなく、モデルが独自のバックエンド プロセスを生成する場合にのみ有効になります。ホワイトリストやブロックリストはありません。モデル構成はオペレーター trust 境界であり、LocalAI の一般的な姿勢と一致しています。</p>
+<blockquote>
+<p>🔗 PR: #10721</p>
+</blockquote>
+<h3>💬 <code>template.system_messages_after_first</code></h3>
+<p>エージェント フレームワークは、会話中にシステム指示を正当に追加します。通話前のツール パラメータ プロンプトや、結果後の調整プロンプトなどです。 Qwen3.x ファミリのトークナイザー テンプレートでは、最初のターンの後にシステム ロール メッセージに対して <code>Jinja Exception: System message must be at the beginning</code> が発生し、HTTP 500 が返されます。プレーン チャットは正常に見えます。すべてのエージェント タスクは失敗します。</p>
+<p><code>template.system_messages_after_first</code> は、連続した先頭のシステム ブロックの後に表示されるシステム ロール メッセージの処理を制御します。</p>
+<ul>
+<li><code>&quot;merge&quot;</code> は、後のシステム メッセージを <code>\n\n</code> セパレータを使用して最初のシステム メッセージに折り込み、元の位置から削除します。</li>
+<li><code>&quot;user&quot;</code> は、その位置と内容を維持したまま、各遅延システム メッセージを役割 <code>user</code> に書き換えます。</li>
+<li>unset (デフォルト) は変更されずに通過します。トークナイザー テンプレートが決定します。</li>
+</ul>
+<p>正規化は、<code>stripEmptySystemMessages</code> の後、トークナイザー テンプレート <code>system_prompt</code> インジェクションの前の <code>ChatEndpoint</code> で実行されるため、Jinja テンプレートでは場違いなシステム メッセージが表示されることはありません。モデル設定がオプトインしているリクエストのみに影響するため、デフォルトの動作は変更されません。</p>
+<p><code>&quot;user&quot;</code> はエージェント ワークロードに推奨されるモードです。命令はフレームワークによって配置された場所に留まり、モデルはそれにに従います。</p>
+<blockquote>
+<p>🔗 PR: #11906</p>
+</blockquote>
+<h3>🧠 <code>context_size</code> で <code>/v1/models/capabilities</code></h3>
+<p>機能エンドポイントは、結果が肯定的な場合に <code>entry.ContextSize</code> に <code>backend.EffectiveContextSize(cfg)</code> を設定するようになりました。 Client は、アウトオブバンドでモデル構成を調査することなく、各モデルの有効なコンテキスト ウィンドウを読み取ってトークンを割り当て、プロンプトと履歴を切り捨て、モデルが受け入れる以上のコンテキストの送信を回避できます。</p>
+<blockquote>
+<p>🔗 PR: #12083</p>
+</blockquote>
+<h3>🕵️ 顔登録のリプレイ</h3>
+<p>顔認識 1:N レジストリは再生パスを取得します。 <code>FaceRegisterRequest</code> は、<code>Embedding</code> (事前に計算されたベクトル) と <code>RegisteredAt</code> (元のタイムスタンプ) を受け入れるようになりました。そのため、以前に <code>/v1/face/embed</code> 経由で埋め込みを抽出した client は、画像デコードと <code>FaceEmbed</code> 推論呼び出しを完全にスキップして、保存されたベクトル、名前、ラベル、タイムスタンプを直接再生できます。</p>
+<p>ストアは、<code>uuid.NewSHA1</code> を介して埋め込みバイトとストア名前空間から決定論的な ID を取得するため、再起動後または別のレプリカで同じベクトルを再生すると、重複を作成せずに同じ ID が返されます。サーバーはレジストリ自体を永続化しません。 clients は、再起動後にレジストリを復元するためにレコードを保持して再生する必要があります。</p>
+<blockquote>
+<p>🔗 PR: #11908</p>
+</blockquote>
+<h3>🎯 フォーカスモードの切り替え</h3>
+<p>フォーカス モード (会話に少なくとも 1 つのメッセージが含まれると、グローバル アプリのサイドバーが折りたたまれ、ヘッダーがスリム化され、Esc キーでメッセージが一時的に復元されます) は、セッションのみの動作としてすでに存在していました。これにより、チャット設定ドロワーに永続的なオプトアウト トグルが追加され、<code>localai_chat_focus_mode</code> の下の <code>localStorage</code> によってサポートされます。デフォルトでは有効になっています。トグルをオフにすると、アクティブな会話中でも完全なレイアウトが維持されます。</p>
+<blockquote>
+<p>🔗 PR: #11750</p>
+</blockquote>
+<h3>🧰 知っておく価値のある小さな機能</h3>
+<ul>
+<li><strong><code>stablediffusion-ggml</code> は ROCm バリアントをビルドします。</strong> 安定拡散 ggml バックエンドの ROCm ビルドで、アクセラレータの適用範囲を CUDA と Metal を超えて拡張します。</li>
+<li><strong>その場で編集可能なスケジュール ルール。</strong> 分散スケジュール ルールは、構成ファイルへの往復ではなく、UI でその場で編集できるようになりました。</li>
+<li><strong>モデル エイリアスによってキー設定されたスケジュール ルール。</strong> 分散スケジューリング ルールは、モデル名だけでなくモデル エイリアスによってキー設定できるため、エイリアス化されたモデルは正しくスケジューリングに参加します。</li>
+<li><strong>XIO コピー バッファ サイズは構成可能です。</strong> XIO 転送のコピー バッファ サイズは、固定ではなく構成可能になりました。</li>
+<li><strong>OCI レイヤーのダウンロードの再開。</strong> 中断された OCI レイヤーのダウンロードは、最初から再開するのではなく再開されます。</li>
+<li><strong>進行状況の更新によりダウンロードが抑制されなくなりました。</strong> ステータスの更新によりダウンロードが抑制されていました。進行パスは制限されているため、転送と競合しません。</li>
+<li><strong>ノード操作コントロールが復元されました。</strong> ノード詳細ページの操作コントロール (ドレイン、再開、削除) は、リグレッションにより非表示になった後に復元され、メニューを通じてバックエンド アクションがテストされます。</li>
+</ul>
+<blockquote>
+<p>🔗 PR: #11774、#11667、#11771、#11660、#11688、#11661、#12068、#12069</p>
+</blockquote>
+<hr /></section>  <p class="upstream-link"> <a href="https://github.com/mudler/LocalAI/releases/tag/v4.10.0" target="_blank" rel="noopener"> 変更リスト · GitHub で見る <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> 出典 · レビュー済み </h2>  </div> <dl class="trust-source-dl"> <div> <dt>上流</dt> <dd><a href="https://github.com/mudler/LocalAI" target="_blank" rel="noopener">mudler/LocalAI<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>変更リスト</dt> <dd><a href="https://github.com/mudler/LocalAI/releases/tag/v4.10.0" target="_blank" rel="noopener">GitHub で見る<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>根拠</dt> <dd> <a href="https://github.com/mudler/LocalAI/pull/11632" target="_blank" rel="noopener">根拠 1<span class="ext" aria-hidden="true">↗</span></a> </dd> </div> <div> <dt>出典</dt> <dd>上流</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/localai/4.11.0/"> <span class="k">← 次へ</span> <span class="t">v4.11.0</span> </a> <a href="/releases/localai/4.9.0/"> <span class="k">前へ →</span> <span class="t">v4.9.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">出典</div> <ul class="rail-list"> <li> <a href="https://github.com/mudler/LocalAI/releases/tag/v4.10.0" target="_blank" rel="noopener"> <span>GitHub で見る</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/mudler/LocalAI" target="_blank" rel="noopener"> <span>mudler/LocalAI</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/LocalAI/LocalAI_v4.10.0/" hreflang="zh-Hans"> <span>中国語訳</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">バージョン履歴</summary> <ul class="rail-list"> <li> <a href="/releases/localai/4.12.1/"> <span class="v">v4.12.1</span> <span class="d">26-10-23</span> </a> </li><li> <a href="/releases/localai/4.12.0/"> <span class="v">v4.12.0</span> <span class="d">26-10-22</span> </a> </li><li> <a href="/releases/localai/4.11.0/"> <span class="v">v4.11.0</span> <span class="d">26-10-02</span> </a> </li><li> <a href="/releases/localai/4.10.0/" aria-current="true"> <span class="v">v4.10.0</span> <span class="d">26-09-17</span> </a> </li><li> <a href="/releases/localai/4.9.0/"> <span class="v">v4.9.0</span> <span class="d">26-08-20</span> </a> </li><li> <a href="/releases/localai/4.8.2/"> <span class="v">v4.8.2</span> <span class="d">26-08-07</span> </a> </li><li> <a href="/releases/localai/4.8.1/"> <span class="v">v4.8.1</span> <span class="d">26-08-06</span> </a> </li><li> <a href="/releases/localai/4.8.0/"> <span class="v">v4.8.0</span> <span class="d">26-08-05</span> </a> </li> </ul> <a href="/ja/releases/localai/" class="mono rail-all"> すべての 19 件を見る →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ja/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>オープンソースのリリース インテリジェンスが毎日公開されます。</p> </div> <div class="footer-col"> <h3>追跡</h3> <ul> <li><a href="/ja/releases/">リリース</a></li> <li><a href="/ja/projects/">プロジェクト</a></li> <li><a href="/ja/releases.xml">RSS フィード</a></li> </ul> </div> <div class="footer-col"> <h3>アーカイブ</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">中文アーカイブ</a></li>   </ul> </div> <div class="footer-col"> <h3>情報</h3> <ul> <li><a href="/privacy/">プライバシーポリシー</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release note は上流プロジェクトに属します。</span> <a href="/privacy/">プライバシーポリシー</a> <span>静的サイト・Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="リリースを検索"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="リリース、プロジェクト、バージョンを検索…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

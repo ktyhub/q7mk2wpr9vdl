@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="ja" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>druid 0.19.0 Performance — STAGS NextStack</title><meta name="description" content="ただし、追加されたセグメントは動的パーティショニングを使用しており、古いバージョンでは新しいパーティションのメタデータが認識されません。ダウングレード前に時間ブロック全体が圧縮されます。"><meta name="keywords" content="オープンソース release note、リリース トラッカー、changelog アグリゲーター、重大な変更、非推奨トラッカー、Kafka リリース、Spring Boot リリース、Kubernetes リリース"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ja/releases/druid/0.19.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ja/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="druid 0.19.0 Performance — STAGS NextStack"><meta property="og:description" content="ただし、追加されたセグメントは動的パーティショニングを使用しており、古いバージョンでは新しいパーティションのメタデータが認識されません。ダウングレード前に時間ブロック全体が圧縮されます。"><meta property="og:url" content="https://www.stags.cn/ja/releases/druid/0.19.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ja","description":"STAGS はインフラストラクチャおよび AI プロジェクトのリリースノートを索引化し、破壊的変更・非推奨・移行情報を英語優先の単一フィードで提供します。","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ja/releases/druid/0.19.0/#article","headline":"druid 0.19.0 Performance","datePublished":"2020-07-21","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/druid"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">本文へスキップ</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ja/" class="brand" aria-label="STAGS NextStack — オープンソースのリリース情報"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ja/projects/">プロジェクト</a><a href="/ja/releases/">リリース</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ja/projects/" class="navmenu-item">プロジェクト</a><a href="/ja/releases/" class="navmenu-item">リリース</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="リリースを検索"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">検索</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="言語"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">日</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="言語"> <p class="langmenu-head">言語</p> <a class="langmenu-item" href="/ja/releases/druid/0.19.0/" hreflang="ja" lang="ja" aria-current="true" data-on="true"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/zh/release_note/druid/druid_druid-0.19.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ja/">ホーム</a> <span class="sep">/</span> <a href="/ja/projects/">プロジェクト</a> <span class="sep">/</span> <a href="/ja/releases/druid/">druid</a> </nav> <h1 class="detail-title"> <span class="p">druid</span> 0.19.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/ja/releases/druid/">プロジェクトのバージョン記録<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">このページは機械翻訳です。内容は必ず英文原文をご確認ください。</span>  <span class="sep" aria-hidden="true"></span> <span class="k">上流</span> <a href="https://github.com/apache/druid" target="_blank" rel="noopener">apache/druid<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>7161 言葉 · 18 最小読み取り</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">マイナー</span> <span><span class="k">公開日</span>2020年7月21日</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ja/releases/druid/0.19.0/">リンクをコピー</button> </div> </header> <div class="article-body">  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">STAGS 分析</p> <div class="verdict-hd"> <h2 id="verdict-h">アップグレード判断</h2> <span class="verdict-level level-upgrade">推奨されるアップグレード</span> </div>  <div class="verdict-row"> <span class="verdict-k">誰が気にすべきか</span> <span class="verdict-tags"> <span class="tag">分割された一括取り込みの場合、Avro/ネイティブ SQL</span><span class="tag">その後、パーティショニング、API、および動作の変更の影響を受けないクラスターは延期できます。</span> </span> </div> <div class="verdict-row verdict-risk"> <span class="verdict-k">リスクノート</span> <span>ただし、追加されたセグメントは動的パーティショニングを使用しており、古いバージョンでは新しいパーティションのメタデータが認識されません。ダウングレード前に時間ブロック全体が圧縮されます。</span> </div>   </section>    <section data-strength="strong" class="prose analysis-body"><p>#ドルイドドルイド-0.19.0
+Apache Druid 0.19.0 には、約 200 の新機能、バグ修正、パフォーマンス強化、ドキュメントの改善、および 51 人の寄稿者による追加のテスト カバレッジが含まれています。詳細については、<a href="https://github.com/apache/druid/compare/0.18.1...0.19.0">変更の完全なリスト</a> および <a href="https://github.com/apache/druid/milestone/38">マイルストーンにタグ付けされたすべて</a> を参照してください。</p>
+<h1><a name="19-new-features" href="#19-new-features">#</a> 新機能</h1>
+<h2><a name="19-vectorize-default" href="#19-vectorize-default">#</a> GroupBy および Timeseries のベクトル化クエリ エンジンがデフォルトで有効になっています</h2>
+<p>GroupBy および Timeseries クエリ用の <a href="https://github.com/apache/druid/issues/7093">ベクトル化されたクエリ エンジン</a> は、オプトイン機能として Druid 0.16 に導入されました。それ以来、私たちはこれらのエンジンを広範囲にテストしてきましたが、これらの改善がより多くのユーザーに受け入れられる時期が来たと感じています。現時点ではすべてのクエリ エンジンがベクトル化されているわけではありませんが、この変更により、ベクトル化の対象となるクエリはすべてベクトル化されるようになることに注意してください。 <code>druid.query.vectorize</code> を <code>false</code> に設定すると、問題が発生した場合でも、この機能が無効になる可能性があります。
+https://github.com/apache/druid/pull/10065</p>
+<h2><a name="19-avro" href="#19-avro">#</a> Apache Avro オブジェクト コンテナ ファイルの Druid ネイティブ バッチ サポート</h2>
+<p>Druid 0.19.0 の新機能であるネイティブ バッチ インデックス作成は、<a href="https://avro.apache.org/docs/current/spec.html#Object+Container+Files">Apache Avro Object Container Format</a> エンコードされたファイルをサポートするようになり、外部 Hadoop クラスターを必要とせずに Avro データのバッチ取り込みが可能になります。詳細については、<a href="https://druid.apache.org/docs/0.19.0/ingestion/data-formats.html#avro-ocf">ドキュメント</a> を参照してください。
+https://github.com/apache/druid/pull/9671</p>
+<h2><a name="19-sql-input-source" href="#19-sql-input-source">#</a> SQL データベースの Druid ネイティブ バッチ サポートを更新しました</h2>
+<p>「SqlInputSource」が Druid 0.19.0 に追加され、Druid 0.17 で初めて導入された新しいネイティブ バッチ インジェスト仕様と連携し、<a href="https://druid.apache.org/docs/0.19.0/ingestion/native-batch.html#sqlfirehose">SqlFirehose</a> は非推奨になりました。 「SqlFirehose」と同様に、現在は MySQL と PostgreSQL をサポートしており、これらの拡張機能のドライバーを使用します。これは比較的低レベルの取り込みタスクであり、オペレーターは、追加のために重複データが取り込まれないようにクエリを特別に作成するか、上書き時にデータのセット全体が置換されるようにクエリを実行することによって、正しいデータが取り込まれていることを手動で確認する必要があります。操作の詳細については、<a href="https://druid.apache.org/docs/0.19.0/ingestion/native-batch.md#sql-input-source">ドキュメント</a> を参照してください。
+https://github.com/apache/druid/pull/9449</p>
+<h2><a name="19-ranger" href="#19-ranger">#</a> Apache Ranger ベースの認証</h2>
+<p>Druid 0.19.0 の新しい拡張機能は、<a href="https://ranger.apache.org/">Apache Ranger</a> によってサポートされる Druid のアクセス制御を実装する Authorizer を追加します。この拡張機能が提供する基本的な機能の詳細については、[拡張機能のドキュメント]((https://druid.apache.org/docs/0.19.0/development/extensions-core/druid-ranger-security.html) および <a href="https://druid.apache.org/docs/0.19.0/design/auth.html">認証と認可</a>) を参照してください。
+https://github.com/apache/druid/pull/9579</p>
+<h2><a name="19-aliyun-oss" href="#19-aliyun-oss">#</a> Alibaba Object Storage Service のサポート</h2>
+<p>新しい「contrib」拡張機能が <a href="https://www.alibabacloud.com/product/oss">Alibaba Cloud Object Storage Service (OSS)</a> に追加され、ディープ ストレージとバッチ インジェスト入力ソースとしての使用の両方を提供します。これは「contrib」拡張機能であるため、デフォルトではバイナリ配布にパッケージ化されません。クラスターでの使用方法の詳細については、<a href="https://druid.apache.org/docs/0.19.0/development/extensions.html#community-extensions">コミュニティ拡張機能</a> を参照してください。
+https://github.com/apache/druid/pull/9898</p>
+<h2><a name="19-gce-autoscale" href="#19-gce-autoscale">#</a> Google Compute Engine の取り込みワーカーの自動スケーリング</h2>
+<p>0.19.0 に新たに追加された別の「contrib」拡張機能は、取り込みワーカーの自動スケーリングをサポートするために追加されました。これにより、Druid Overlord は、保留中のタスクやアイドル状態のワーカーがあるたびに、Google Compute Engine に対してワーカー インスタンス (MiddleManager または Indexers) をプロビジョニングまたは終了できるようになります。 Auto Scaling グループを使用せずにインスタンスを直接プロビジョニングおよび終了する Amazon Web Services の取り込み自動スケーリング拡張機能とは異なり、GCE オートスケーラーは <a href="https://cloud.google.com/compute/docs/instance-groups#managed_instance_groups">マネージド インスタンス グループ</a> を使用して、オペレーターが GCE でクラスターをプロビジョニングする方法とより厳密に連携します。他の「contrib」拡張機能と同様、デフォルトではバイナリ配布にパッケージ化されません。クラスターでの使用方法の詳細については、<a href="https://druid.apache.org/docs/0.19.0/development/extensions.html#community-extensions">コミュニティ拡張機能</a> を参照してください。
+https://github.com/apache/druid/pull/8987</p>
+<h2><a name="19-regexp-like" href="#19-regexp-like">#</a> REGEXP_LIKE</h2>
+<p>新しい <code>REGEXP_LIKE</code> 関数が Druid SQL およびネイティブ式に追加されました。この関数は、パターンに正規表現を使用することを除いて、<code>LIKE</code> と同様に動作します。
+https://github.com/apache/druid/pull/9893</p>
+<h2><a name="19-web-lookup" href="#19-web-lookup">#</a> Web コンソールのルックアップ管理の改善</h2>
+<p>Druid 0.19 の Web コンソールには、ルックアップ テーブル管理インターフェイスに対するいくつかの便利な改善も含まれています。ルックアップの作成と編集は、JSON 仕様を入力するための生のテキスト エディタではなく、ユーザー入力を受け入れるフォームを使用して行われるようになりました。
+<img width="682" alt="スクリーンショット 2020 年 4 月 2 日午前 1 14 38 分" src="https://user-images.githubusercontent.com/37322608/78221645-fa2b5080-7480-11ea-9824-c74e121575f3.png">
+さらに、ルックアップの横にある虫眼鏡アイコンを cli クリックすると、そのルックアップの最初の 5000 個の値を表示できるようになりました。
+<img width="1129" alt="2020 年 3 月 20 日午後 3 時 9 分 24 時のスクリーンショット" src="https://user-images.githubusercontent.com/37322608/77206532-cd5c5e00-6abc-11ea-9ea0-0680fa5de8cb.png">
+https://github.com/apache/druid/pull/9549
+https://github.com/apache/druid/pull/9587</p>
+<h2><a name="19-datasource-loadstatus" href="#19-datasource-loadstatus">#</a> データソース「loadstatus」ごとの新しいコーディネーター API</h2>
+<p>コーディネーター API を使用すると、最新の公開済みセグメントがクエリに使用できるかどうかを簡単に判断できます。これは既存のコーディネーター 'loadstatus' API に似ていますが、データソース固有であり、間隔を指定でき、オプションでメタデータ ストアのスナップショットをライブ リフレッシュして最新の情報を取得できます。この API を使用して多数のセグメントをクエリする場合、特にメタデータの更新を強制する場合、大規模なクラスターでは「重い」呼び出しになる可能性があるため、オペレーターは依然として注意が必要であることに注意してください。
+https://github.com/apache/druid/pull/9965</p>
+<h2><a name="19-batch-append" href="#19-batch-append">#</a> 範囲およびハッシュ パーティショニングのネイティブ バッチ追加サポート</h2>
+<p>一部はバグ修正、一部は新機能です。Druid ネイティブ バッチは、時間チャンクが「ハッシュ」または「レンジ」分割アルゴリズムで分割されている場合に、既存の時間チャンクへの新しいデータの追加を (もう一度) サポートします。現在、追加されたセグメントは「動的」パーティショニングのみをサポートしており、古いバージョンにロールバックする場合、これらの追加されたセグメントはダウングレード後に Druid によって認識されないことに注意してください。以前のバージョンにロールバックするには、これらの追加されたセグメントを残りの時間チャンクとともに圧縮して、均一なパーティション分割スキームを持たせる必要があります。
+https://github.com/apache/druid/pull/10033</p>
+<h1><a name="19-bugs" href="#19-bugs">#</a> バグ修正</h1>
+<p>Druid 0.19.0 には 65 のバグ修正が含まれています。<a href="https://github.com/apache/druid/pulls?q=is%3Apr+milestone%3A0.19.0+is%3Aclosed+label%3ABug">完全なリストはここ</a> でご覧いただけます。</p>
+<h2><a name="19-partition-non-atomic" href="#19-partition-non-atomic">#</a> バッチで取り込まれた「動的」パーティション化セグメントがアトミックにクエリ可能にならない問題を修正</h2>
+<p>Druid 0.19.0 は、バッチ取り込みタスクによって生成された「動的」パーティション化セグメントがパーティション全体の数を追跡していなかったという重要なクエリの正確性の問題を修正します。これは、これらのセグメントがオンラインになるときに、完全なセットとしてではなく、個々のセグメントとしてオンラインになることを意味します。つまり、タイム チャンク内で不完全なパーティション セットから結果をクエリできるスワップ期間が発生することになります。
+https://github.com/apache/druid/pull/10025</p>
+<h2><a name="19-partition-empty-buckets" href="#19-partition-empty-buckets">#</a> 空のバケットを持つ「ハッシュ」および「レンジ」パーティション セグメントをクエリできるように修正しました。</h2>
+<p>0.19.0 より前は、Druid にはハッシュまたは範囲パーティション分割を使用するときにバグがあり、取り込み後にバケットのいずれかが「空」になるようなデータ スキューがある場合、パーティションは「完全」とは認識されず、クエリ可能になりません。 Druid 0.19.0 は、パーティショニング仕様のスキーマを調整することでこの問題を修正します。 json 形式に対するこれらの変更は下位互換性を持つ必要がありますが、以前のバージョンにロールバックすると、これらのセグメントは再びクエリできなくなります。
+https://github.com/apache/druid/pull/10012</p>
+<h2><a name="19-bad-balancer" href="#19-bad-balancer">#</a> バランサーの動作が正しくありません</h2>
+<p>0.19.0 より前の Druid バージョンのバグにより、<code>druid.server.maxSize</code> が設定されていない場合に (誤った) コーディネーター操作が可能でした。このバグにより、すべてのヒストリカルにこの値が設定されていない場合、セグメントがロードされ、(実際にどのようなバランサー戦略が構成されているかに関係なく) クラスター内で効果的にランダムにバランスをとることが可能になります。このバグは修正されましたが、その結果、<code>druid.server.maxSize</code> をヒストリカルのセグメント キャッシュの場所のサイズの合計に設定する必要があります。そうしないと、セグメントがロードされません。
+https://github.com/apache/druid/pull/10070</p>
+<h1><a name="19-upgrading-from-previous" href="#19-upgrading-from-previous">#</a> Druid 0.19.0 へのアップグレード</h1>
+<p>0.18.1 から 0.19.0 にアップグレードする場合は、次の問題に注意してください。 0.18.1 よりも前のバージョンから更新する場合は、関連する中間バージョンの release note を参照してください。</p>
+<h2><a name="19-server-size" href="#19-server-size">#</a> 履歴サーバーには「druid.server.maxSize」を設定する必要があります</h2>
+<p><a href="#19-bad-balancer">コーディネーターのバグ修正</a> の副作用として、セグメントをロードするために <code>druid.server.maxSize</code> を設定する必要があります。この値は以前のバージョンでは正しく設定されているはずですが、クラスターをアップグレードする前にこの値が正しく設定されていることを確認してください。そうしないとセグメントがロードされません。
+https://github.com/apache/druid/pull/10070</p>
+<h2><a name="19-sys-segments-payload" href="#19-sys-segments-payload">#</a> システム テーブルの「sys.segments」列「payload」が削除され、「dimensions」、「metrics」、「shardSpec」に置き換えられました。</h2>
+<p><code>sys.segments</code> テーブルから「ペイロード」列を削除すると、このテーブルに対するクエリがはるかに効率的になるはずです。また、このテーブルの最も有用なフィールドである「ディメンション」、「メトリクス」、および「shardSpec」のリストは分割されているため、引き続きクエリの処理に使用できます。
+https://github.com/apache/druid/pull/9883</p>
+<h2><a name="19-segment-load-threads" href="#19-segment-load-threads">#</a> セグメント読み込みスレッドのデフォルト数を変更しました</h2>
+<p><code>druid.segmentCache.numLoadingThreads</code> 構成では、デフォルト値が「コア数」から「コア数」を 6 で割った値に変更されました。これにより、多数のセグメントをロードする際のヒストリカルの動作が初期状態より少し良くなり、クエリのパフォーマンスへの影響が制限されます。
+https://github.com/apache/druid/pull/9856</p>
+<h2><a name="19-broadcast-colocated" href="#19-broadcast-colocated">#</a> ブロードキャスト負荷ルールに「併置データソース」が含まれなくなりました</h2>
+<p>ブロードキャスト ロード ルールを利用してクラスタ間でより小さなデータソースを伝播し、結合操作を個々のセグメント処理にプッシュダウンできるようにするというアイデアに基づいて、より効率的な結合クエリを促進するための不完全な変更が 0.19.0 に追加されました。まだ完成した機能ではありませんが、これを実現するための変更の一環として、「ブロードキャスト」負荷ルールには、構成されたデータソースのセグメントを持つサーバーにのみセグメントをブロードキャストしようとする「併置データソース」の概念がなくなりました。これは非アトミックであるため、実際にはあまりうまく機能しませんでした。つまり、ブロードキャスト セグメントが、同じ場所に配置されたデータソースのロードやドロップよりも遅れるため、これを削除することにしました。
+https://github.com/apache/druid/pull/9971</p>
+<h2><a name="19-broadcast-broker-load" href="#19-broadcast-broker-load">#</a> ブローカーとリアルタイム タスクは、「ブロードキャスト」データソースからセグメントをロードするように構成できるようになりました</h2>
+<p>効率的な「ブロードキャスト結合」を導入するための前述の準備作業のもう 1 つの効果として、セグメント キャッシュが設定されている場合、ブローカーおよびリアルタイム インデックス作成タスクは「ブロードキャスト」ルールによってロードされたセグメントをロードするようになります。この機能は完全ではないため、0.19.0 でこれを実行する理由はほとんどなく、明示的に構成しない限り実行されません。
+https://github.com/apache/druid/pull/9971</p>
+<h2><a name="19-lpad-rpad" href="#19-lpad-rpad">#</a> lpad および rpad 機能の動作の変更</h2>
+<p>lpad および rpad 関数は、PostgreSQL と一貫して動作するようにするために、Druid のデフォルトの非 SQL 互換モードで動作がわずかに変更されました。新しい動作では、埋め込み式が空の文字列の場合、空の文字列が null として扱われて結果が null に強制されるのではなく、結果は (おそらくトリミングされた) 元の文字になります。
+https://github.com/apache/druid/pull/10006</p>
+<h2><a name="19-interfaces" href="#19-interfaces">#</a> カスタム Druid 式を提供する拡張機能は、equals メソッドと hashCode メソッドを実装することが期待されるようになりました。</h2>
+<p>Druid 0.19.0 の <code>Expr</code> インターフェイスへの変更では、<code>ExprMacroTable</code> 経由でカスタム式を提供する拡張機能が正しく機能するために、特に JOIN クエリで、クエリを最適に処理する方法を決定するフィルターと式の分析に依存する <code>equals</code> および <code>hashCode</code> メソッドも実装する必要があります。
+https://github.com/apache/druid/pull/9830</p>
+<h1><a name="19-known-issues" href="#19-known-issues">#</a> 既知の問題</h1>
+<p>未解決の問題の完全なリストについては、https://github.com/apache/druid/labels/Bug. を参照してください。</p>
+<h1><a name="19-credits" href="#19-credits">#</a> クレジット</h1>
+<h2>このリリースに貢献してくれた皆さんに感謝します!
+@2bethere
+@a-chumagin
+@a2l007
+@abhishekrb19
+@アグリセンコ
+@アフレト
+@アレックス・プレカノフ
+@AlexanderSaydakov
+@awelsh93
+@bolkedebruin
+@calvinhkf
+@capistrant
+@ccaominh
+@chenyuzhi459
+@clintropolis
+@maduki_1215
+@ダンス
+@dylwylie
+@エゴリヤシン
+@フランクチェン021
+@frnidito
+@フルストップ000
+@gianm
+@harshpreet93
+@ジフンソン
+@ジョンウェイ
+@josephglanville
+@カマシ
+@kanibs
+@leerho
+@lijianhuanzz
+@maytasm
+@mcbrewster
+@mghash4
+@モリフェルドマン
+@pjain1
+@samarthjain
+@ステファンバークナー
+@sthetland
+@suneet-s
+@surekhasaharan
+@tarpdalton
+@viongpanzi
+@vogievetsky
+@willsalz
+@wjhypo
+@xhl0726
+@xiangqiao123
+@xvrl
+@yuanlihan
+@zachjsh</h2></section>  <p class="upstream-link"> <a href="https://github.com/apache/druid/releases/tag/0.19.0" target="_blank" rel="noopener"> 変更リスト · GitHub で見る <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> 出典 · レビュー済み </h2>  </div> <dl class="trust-source-dl"> <div> <dt>上流</dt> <dd><a href="https://github.com/apache/druid" target="_blank" rel="noopener">apache/druid<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>変更リスト</dt> <dd><a href="https://github.com/apache/druid/releases/tag/0.19.0" target="_blank" rel="noopener">GitHub で見る<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>出典</dt> <dd>上流</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/druid/0.20.0/"> <span class="k">← 次へ</span> <span class="t">0.20.0</span> </a> <a href="/releases/druid/0.18.1/"> <span class="k">前へ →</span> <span class="t">0.18.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">出典</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/druid/releases/tag/0.19.0" target="_blank" rel="noopener"> <span>GitHub で見る</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/apache/druid" target="_blank" rel="noopener"> <span>apache/druid</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/druid/druid_druid-0.19.0/" hreflang="zh-Hans"> <span>中国語訳</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div> <div class="rail-card"> <div class="rail-title">Project deep dive</div> <ul class="rail-list"> <li> <a href="/zh/analysis/druid/"> <span>Project deep dive →（中文）</span> <span class="d" aria-hidden="true">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">バージョン履歴</summary> <ul class="rail-list"> <li> <a href="/releases/druid/39.0.0/"> <span class="v">39.0.0</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/druid/38.0.0/"> <span class="v">38.0.0</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/druid/37.0.0/"> <span class="v">37.0.0</span> <span class="d">26-05-08</span> </a> </li><li> <a href="/releases/druid/36.0.0/"> <span class="v">36.0.0</span> <span class="d">26-02-09</span> </a> </li><li> <a href="/releases/druid/35.0.1/"> <span class="v">35.0.1</span> <span class="d">25-12-15</span> </a> </li><li> <a href="/releases/druid/35.0.0/"> <span class="v">35.0.0</span> <span class="d">25-11-18</span> </a> </li><li> <a href="/releases/druid/34.0.0/"> <span class="v">34.0.0</span> <span class="d">25-08-11</span> </a> </li><li> <a href="/releases/druid/33.0.0/"> <span class="v">33.0.0</span> <span class="d">25-04-29</span> </a> </li> </ul> <a href="/ja/releases/druid/" class="mono rail-all"> すべての 71 件を見る →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ja/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>オープンソースのリリース インテリジェンスが毎日公開されます。</p> </div> <div class="footer-col"> <h3>追跡</h3> <ul> <li><a href="/ja/releases/">リリース</a></li> <li><a href="/ja/projects/">プロジェクト</a></li> <li><a href="/ja/releases.xml">RSS フィード</a></li> </ul> </div> <div class="footer-col"> <h3>アーカイブ</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">中文アーカイブ</a></li>   </ul> </div> <div class="footer-col"> <h3>情報</h3> <ul> <li><a href="/privacy/">プライバシーポリシー</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release note は上流プロジェクトに属します。</span> <a href="/privacy/">プライバシーポリシー</a> <span>静的サイト・Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="リリースを検索"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="リリース、プロジェクト、バージョンを検索…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

@@ -1,0 +1,468 @@
+<!DOCTYPE html><html lang="es" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LocalAI v4.12.0 Release review — STAGS NextStack</title><meta name="description" content="This release redesigns the web UI and adds streaming voice responses, native decision routing, and more control over model memory and prompt state."><meta name="keywords" content="release note de código abierto, rastreador de lanzamientos, agregador changelog, cambios importantes, rastreador de desuso, lanzamientos de Kafka, lanzamientos de Spring Boot, lanzamientos de Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/es/releases/localai/4.12.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/es/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="LocalAI v4.12.0 Release review — STAGS NextStack"><meta property="og:description" content="This release redesigns the web UI and adds streaming voice responses, native decision routing, and more control over model memory and prompt state."><meta property="og:url" content="https://www.stags.cn/es/releases/localai/4.12.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="es_ES"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"es","description":"STAGS indexa las notas de versión de proyectos de infraestructura e IA – cambios incompatibles, obsolescencias y migraciones – en un único feed en inglés.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/es/releases/localai/4.12.0/#article","headline":"LocalAI v4.12.0 Release review","datePublished":"2026-10-22","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/mudler/LocalAI"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">Ir al contenido</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/es/" class="brand" aria-label="STAGS NextStack — Información de versiones open source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/es/projects/">Proyectos</a><a href="/es/releases/">Versiones</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/es/projects/" class="navmenu-item">Proyectos</a><a href="/es/releases/" class="navmenu-item">Versiones</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Buscar versiones"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Buscar</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Idioma"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">ES</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Idioma"> <p class="langmenu-head">Idioma</p> <a class="langmenu-item" href="/es/releases/localai/4.12.0/" hreflang="es" lang="es" aria-current="true" data-on="true"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/zh/release_note/LocalAI/localai_4.12.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/es/">Inicio</a> <span class="sep">/</span> <a href="/es/projects/">Proyectos</a> <span class="sep">/</span> <a href="/es/releases/localai/">LocalAI</a> </nav> <h1 class="detail-title"> <span class="p">LocalAI</span> v4.12.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/es/releases/localai/">Project release records<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">Esta página está traducida automáticamente. El texto original en inglés es la referencia.</span>  <span class="sep" aria-hidden="true"></span> <span class="k">Original</span> <a href="https://github.com/mudler/LocalAI" target="_blank" rel="noopener">mudler/LocalAI<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>3073 palabras · 14 lectura mínima</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">Menor</span> <span><span class="k">Publicado</span>22 oct 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/es/releases/localai/4.12.0/">Copiar enlace</button> </div> </header> <div class="article-body">    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Cambiar arquitectura</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：LocalAI v4.12.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">LocalAI v4.12.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">New endpoint</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="223.8" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">/v1/decis</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">chat-as-classi</text>
+<text x="225.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">native decisio</text>
+<text x="225.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12449, #12603, #12733</text>
+<rect x="253.8" y="54" width="59.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="295.7" cy="70" r="5" fill="var(--accent)"/>
+<text x="267.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">/v1/syste</text>
+<text x="267.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">existing behav</text>
+<text x="297.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="267.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">left intact al</text>
+<text x="297.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12449</text>
+<rect x="325.7" y="54" width="59.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="367.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="339.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Web UI</text>
+<text x="339.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">previous UI</text>
+<text x="369.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="339.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">redesigned wit</text>
+<rect x="397.5" y="54" width="59.8" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="439.4" cy="70" r="5" fill="var(--amber)"/>
+<text x="411.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">/reasonin</text>
+<text x="411.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">/reasoning act</text>
+<text x="441.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="411.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">removed; use u</text>
+<text x="441.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12663, #12788, #12716</text>
+<rect x="469.4" y="54" width="59.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="511.2" cy="70" r="5" fill="var(--accent)"/>
+<text x="483.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Canvas pr</text>
+<text x="483.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unsandboxed pr</text>
+<text x="513.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="483.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">sandboxed CSP </text>
+<rect x="541.2" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="583.1" cy="70" r="5" fill="var(--live)"/>
+<text x="555.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">*-streami</text>
+<text x="555.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="585.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="555.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">gallery preset</text>
+<text x="585.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12770, #12455, #12463, #12499</text>
+<rect x="613.1" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="654.9" cy="70" r="5" fill="var(--live)"/>
+<text x="627.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pipeline </text>
+<text x="627.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no streaming k</text>
+<text x="656.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="627.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">pipeline.strea</text>
+<text x="656.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12770</text>
+<rect x="684.9" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="726.8" cy="70" r="5" fill="var(--live)"/>
+<text x="698.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">inference</text>
+<text x="698.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="728.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="698.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">moe_cache_mib:</text>
+<text x="728.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12729, #12743, #12730</text>
+<rect x="756.8" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="798.6" cy="70" r="5" fill="var(--live)"/>
+<text x="770.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">voice_ver</text>
+<text x="770.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="800.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="770.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Parakeet bundl</text>
+<rect x="828.6" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="870.5" cy="70" r="5" fill="var(--live)"/>
+<text x="842.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pii.block</text>
+<text x="842.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="872.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="842.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">opt-in rejecti</text>
+<text x="872.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12661, #12660, #12708</text>
+<rect x="900.5" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="942.3" cy="70" r="5" fill="var(--live)"/>
+<text x="914.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">alias pro</text>
+<text x="914.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="944.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="914.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">alias profiles</text>
+<rect x="972.3" y="54" width="59.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="986.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Models/St</text>
+<text x="986.3" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1044.2" y="54" width="59.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1058.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CLI entry</text>
+<text x="1058.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Voice pipeli</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Streaming</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">audio only aft</text>
+<text x="257.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">incremental te</text>
+<text x="257.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12770, #12455, #12463, #12499</text>
+<rect x="285.8" y="186" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="359.6" cy="202" r="5" fill="var(--accent)"/>
+<text x="299.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Realtime </text>
+<text x="299.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no commit gati</text>
+<text x="361.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="299.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">waits for earl</text>
+<rect x="389.6" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="403.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Account-s</text>
+<text x="403.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">browser-local </text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">server-side co</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12663, #12788, #12716</text>
+<rect x="493.3" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Studio im</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no upscale in </text>
+<text x="569.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">create upscale</text>
+<text x="569.1" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12620, #12619, #12668</text>
+<rect x="597.1" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="202" r="5" fill="var(--live)"/>
+<text x="611.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GEM-X mot</text>
+<text x="611.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="672.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">bounded pose s</text>
+<rect x="700.9" y="186" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="714.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Responses</text>
+<text x="714.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not covering R</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="714.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">covers incomin</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12661, #12660, #12708</text>
+<rect x="804.7" y="186" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="878.4" cy="202" r="5" fill="var(--accent)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Addon sup</text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">monolithic com</text>
+<text x="880.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">preparation to</text>
+<rect x="908.4" y="186" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Deploymen</text>
+<text x="922.4" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="186" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Session m</text>
+<text x="1026.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="236.9" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TTSLive b</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="238.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Qwen TTS accep</text>
+<text x="238.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12770</text>
+<rect x="266.9" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="321.8" cy="334" r="5" fill="var(--live)"/>
+<text x="280.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Decision </text>
+<text x="280.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">general chat r</text>
+<text x="323.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="280.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">dedicated deci</text>
+<text x="323.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12449, #12603, #12733</text>
+<rect x="351.8" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="406.7" cy="334" r="5" fill="var(--live)"/>
+<text x="365.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Remote MC</text>
+<text x="365.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no OAuth2 for </text>
+<text x="408.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="365.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">OAuth2 client_</text>
+<text x="408.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12755, #12711</text>
+<rect x="436.7" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="491.6" cy="334" r="5" fill="var(--live)"/>
+<text x="450.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Qdrant st</text>
+<text x="450.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="493.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="450.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">backend: qdran</text>
+<text x="493.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12620</text>
+<rect x="521.6" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="576.5" cy="334" r="5" fill="var(--live)"/>
+<text x="535.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Image ups</text>
+<text x="535.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="578.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="535.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">POST /v1/image</text>
+<text x="578.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12619, #12668</text>
+<rect x="606.5" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="661.5" cy="334" r="5" fill="var(--live)"/>
+<text x="620.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">gemxcpp b</text>
+<text x="620.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="663.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="620.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">streams RGB fr</text>
+<rect x="691.5" y="318" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="746.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="705.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Parakeet </text>
+<text x="705.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">single audio a</text>
+<text x="748.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="705.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">combine audio </text>
+<rect x="776.4" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="831.3" cy="334" r="5" fill="var(--live)"/>
+<text x="790.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Slot prom</text>
+<text x="790.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">prompt caches </text>
+<text x="833.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="790.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">/v1/slots/save</text>
+<text x="833.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12730</text>
+<rect x="861.3" y="318" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="916.2" cy="334" r="5" fill="var(--live)"/>
+<text x="875.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MoE exper</text>
+<text x="875.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">all experts VR</text>
+<text x="918.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="875.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">moe_cache_mib </text>
+<text x="918.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12729, #12743</text>
+<rect x="946.2" y="318" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="960.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">llama.cpp</text>
+<text x="960.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1031.1" y="318" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1045.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Authentic</text>
+<text x="1045.1" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage, cac</text>
+<rect x="182.0" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Qdrant ve</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no Qdrant stor</text>
+<text x="257.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">persistent Qdr</text>
+<text x="257.8" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12620</text>
+<rect x="285.8" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="466" r="5" fill="var(--live)"/>
+<text x="299.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Slot prom</text>
+<text x="299.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">volatile promp</text>
+<text x="361.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">slot_save_path</text>
+<text x="361.6" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12730</text>
+<rect x="389.6" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="403.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Server-si</text>
+<text x="403.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">browser-local </text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">/api/conversat</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12663, #12788, #12716</text>
+<rect x="493.3" y="450" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="567.1" cy="466" r="5" fill="var(--accent)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Canvas pr</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">persistent pre</text>
+<text x="569.1" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">10-minute in-m</text>
+<rect x="597.1" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="466" r="5" fill="var(--live)"/>
+<text x="611.1" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Studio ch</text>
+<text x="611.1" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="672.9" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">upscale output</text>
+<text x="672.9" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12668</text>
+<rect x="700.9" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--live)"/>
+<text x="714.9" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OAuth2 se</text>
+<text x="714.9" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">env-backed cli</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12755, #12711</text>
+<rect x="804.7" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="466" r="5" fill="var(--live)"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MoE exper</text>
+<text x="818.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">experts fully </text>
+<text x="880.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">moe_cache_mib-</text>
+<text x="880.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12729</text>
+<rect x="908.4" y="450" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Model ind</text>
+<text x="922.4" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="450" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Gallery c</text>
+<text x="1026.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Feature-rich upgrade (streaming voice, decision routing, PII/OAuth2 hardening, Qdrant stores) with breaking changes (/reasoning removal, realtime commit gating, WebSocket refusal under PII policy) that requires careful opt-in tuning.</text>
+</svg></div> <figcaption>Dibujado por STAGS Research</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><p>#LocalAI v4.12.0</p>
+<h1>🎉 ¡Lanzamiento de LocalAI 4.12.0! 🚀</h1>
+<h1 align="centro">
+  <br>
+  <img altura="300" src="https://raw.githubusercontent.com/mudler/LocalAI/refs/heads/master/core/http/static/logo.png">
+  <br>
+  <br>
+</h1>
+<p>¡LocalAI 4.12.0 ya está disponible!</p>
+<p>Esta versión rediseña la interfaz de usuario web y agrega respuestas de voz en tiempo real, enrutamiento de decisiones nativo y más control sobre la memoria del modelo y el estado de las indicaciones. También agrega mejora de imagen, captura de movimiento en vivo, tiendas Qdrant e historial de chat autenticado. También es una preparación para la próxima versión que incluirá soporte adicional. Nuestro plan es mover algunos componentes (por ejemplo, Studio, Talk) a complementos separados que se pueden instalar bajo demanda desde LocalAI.</p>
+<p><strong>Aspectos destacados:</strong></p>
+<ul>
+<li>🖥️ <strong>UI web rediseñada</strong>: controles compartidos, temas claros y oscuros, flujos de trabajo de Models y Studio más claros y mantenimiento de backend con alcance de nodos.</li>
+<li>🎙️ <strong>Transmisión de voz y modelos de audio incluidos</strong>: introduzca fragmentos de LLM en Qwen TTS, utilice transmisión de cláusulas explícitas con otros motores y combine funciones de análisis de audio a través de paquetes de Parakeet.</li>
+<li>🧭 <strong>Enrutamiento de decisiones nativo</strong>: clasifique solicitudes con modelos de decisión y utilice el nuevo adaptador <code>/v1/decisions</code> para predicados, elecciones y puntuaciones.</li>
+<li>🖼️ <strong>Mejora de imagen en Studio</strong>: crea una imagen secundaria mejorada sin salir del proyecto, con un <code>/v1/images/upscale</code> API dedicado.</li>
+<li>🛡️ <strong>Privacidad y configuración de herramientas</strong>: filtrado de PII de respuestas, rechazo de medios no inspeccionables, perfiles de alias y credenciales OAuth2 client para servidores MCP remotos.</li>
+<li>🕺 <strong>Captura de movimiento GEM-X en vivo</strong>: transmite fotogramas RGB en una pose limitada basada en sesiones API en CPU o Vulkan.</li>
+<li>🗄️ <strong>Tiendas Qdrant persistentes</strong>: utilice las tiendas existentes API con TLS y credenciales respaldadas por el entorno.</li>
+<li>💾 <strong>Controles de inferencia</strong>: configure el almacenamiento en caché experto de MoE, lecturas de tensor diferido y guardado y restauración de caché de solicitud de ranura explícita.</li>
+</ul>
+<p align="centro">
+<img width="2880" height="1800" alt="ui-home" src="https://github.com/user-attachments/assets/f0a1f7ca-014b-4b10-a503-7ad5440c847b" />
+  <br><em>La navegación y el compositor compartidos organizan la interfaz de usuario web en torno a modelos, chat, Studio y operaciones.</em>
+</p>
+<hr />
+<h2>📊 Este lanzamiento en números</h2>
+<p>| | |
+|---|---|
+| Solicitudes de extracción fusionadas | <strong>211</strong> |
+| Se compromete | <strong>307</strong>, incluidas 96 confirmaciones directas |
+| Archivos cambiados | 1.416 (+186.826 / -67.020) |
+| Relaciones públicas destacadas | 32 |
+| Relaciones públicas de corrección orientadas al usuario | 38 |
+| Relaciones públicas de la galería de modelos | 29 |
+| Entradas de galería de nivel superior | 1.660 a <strong>1.896</strong> (+236) |
+| RP de dependencia | 90 |</p>
+<p>Los recuentos comparan <code>v4.11.0</code> con la instantánea de preparación del lanzamiento. Las confirmaciones directas incluyen funciones orientadas al usuario, así como galería y trabajos de mantenimiento.</p>
+<hr />
+<h2>📌TL;DR</h2>
+<p>| Área | Resumen |
+|---|---|
+| 🖥️ Interfaz de usuario web | Un kit visual compartido, navegación central, páginas de Modelos y Estudio rediseñadas, contabilidad de discos por modelo y eliminación de backend protegida por nodo. |
+| 💬 Charla | Historial del servidor con alcance de cuenta, un selector de esfuerzo de razonamiento, dictado de micrófono editable, archivos adjuntos de imágenes PDF escaneadas y vistas previas de Canvas en espacio aislado por separado. |
+| 🎙️Audio | Qwen TTS incremental, transmisión con cláusula de suscripción voluntaria, paquetes Parakeet y codificadores de altavoces, VAD configurable y eventos de sonido junto con la diarización. |
+| 🎵 Sonido | Soporte YuE2 y expansión estructurada opcional a través de un modelo de chat de herramienta nativa compatible. Los pesos YuE2 no son comerciales. |
+| 🧭 Decisiones | Los modelos de decisión nativos pueden enrutar solicitudes; <code>/v1/decisions</code> adapta predicados, opciones y puntuaciones al canal SystemOne existente. |
+| 🛡️ Privacidad y MCP | Filtrado de texto de respuestas entrantes, rechazo de medios opcional, términos protegidos y enmascaramiento de palabras adyacentes, perfiles de alias y credenciales remotas OAuth2 client. |
+| 🕺 Movimiento | GEM-X convierte cuadros RGB transmitidos en poses SOMA-77 o SMPL-24 a través de un dúplex limitado API. Esta integración es únicamente para API. |
+| 🗄️ Tiendas | Qdrant proporciona vectores persistentes a través de <code>/stores/*</code>, con selección de backend explícita, TLS y escrituras fragmentadas. |
+| 💾 Inferencia | <code>moe_cache_mib</code>, <code>lazy_mode</code> y la opción de guardar/restaurar la ranura agregan controles específicos de la carga de trabajo sin convertirlos en garantías de rendimiento universales. |
+| 🔧 Operación distribuida | La cancelación de carga específica de intento, las concesiones, la resincronización de configuración y el descubrimiento de colecciones raíz compartidas mejoran la arquitectura PostgreSQL/NATS. |</p>
+<hr />
+<h2>🚀 Nuevas funciones y mejoras importantes</h2>
+<h3>🖥️ Una interfaz de usuario web compartida y operaciones de modelo más claras</h3>
+<p>La interfaz de usuario web utiliza un kit CSS/SVG compartido, temas en tinta y verde azulado, controles consistentes y centros de compilación y operación con reconocimiento de permisos. Las URL existentes siguen estando disponibles. Modelos expone detalles del modelo, variantes, información de ubicación y uso del disco. Studio comparte un diseño de redacción, trabajo, resultado y resultados recientes en todos sus flujos de trabajo.</p>
+<p>La contabilidad de almacenamiento por modelo distingue los archivos compartidos de los archivos específicos del modelo. Los totales agregados deduplican bytes compartidos. El tamaño mostrado de un modelo no es necesariamente el espacio que recupera al eliminarlo.</p>
+<p>Las importaciones manuales remotas ahora se ejecutan como trabajos de galería con seguimiento. La página de importación y el editor esperan a que la adquisición se realice correctamente y muestran errores o cancelaciones. Las importaciones de archivos locales sin descargas mantienen un comportamiento sincrónico. Las importaciones en cola pueden aplicar valores predeterminados de inferencia recomendados, por lo tanto, establezca parámetros importantes explícitamente al reproducir una configuración.</p>
+<p>Los backends admiten la eliminación confirmada de una construcción concreta de un nodo seleccionado. Los controles de protección y los bloqueos de conflicto evitan la eliminación durante operaciones conflictivas. Los errores de actualización conservan el último inventario conocido en lugar de informar un estado vacío no verificado.</p>
+<blockquote>
+<p>🔗 PR: #12526, #12551, #12587, #12599, #12785. Importaciones en cola: <a href="https://github.com/mudler/LocalAI/commit/28c4bb927700ed81d3d2e424b7c529da0d5d0a93">adquisición en segundo plano</a> y <a href="https://github.com/mudler/LocalAI/commit/addcec0c2806d96f4aac0badf5794b5363e2c9ab">colas según resolución</a>.</p>
+</blockquote>
+<h3>💬 Historial de chat, controles de razonamiento y aportes más completos</h3>
+<p>Los usuarios que hayan iniciado sesión pueden sincronizar conversaciones a través de <code>/api/conversations</code>. Los cachés con alcance de cuenta, los intentos de eliminación persistentes y los lápidas evitan que clients obsoletos restauren conversaciones eliminadas. Esto requiere autenticación, WebUI habilitada y el permiso <code>chat_history</code>. Las sesiones anónimas y de solo clave heredada mantienen el historial local del navegador; El antiguo historial del navegador compartido no se asigna automáticamente a una cuenta.</p>
+<p>Un selector de esfuerzo controla la solicitud <code>reasoning_effort</code> por chat. <strong>Ninguno</strong> también oculta los rastros de razonamiento devueltos para nuevas respuestas. <code>/effort</code> sigue disponible; se elimina la acción separada <code>/reasoning</code>. Esta elección de la interfaz de usuario no prueba que cada backend suprima el cálculo del razonamiento interno.</p>
+<p>El dictado por micrófono agrega texto editable a través de un modelo de transcripción instalado. Los archivos PDF escaneados sin una capa de texto representan sus primeras diez páginas como imágenes adjuntas para un modelo con capacidad de visión.
+Canvas ofrece vistas previas HTML con su propio CSP en un entorno limitado sin <code>allow-same-origin</code>. Las vistas previas caducan después de diez minutos y se guardan en la memoria de proceso. Se pueden cargar recursos HTTPS externos permitidos, por lo que las vistas previas no están necesariamente fuera de línea. Las implementaciones multifrontend necesitan un enrutamiento que llegue al proceso que contiene la vista previa.</p>
+<p align="centro">
+<img width="2880" height="1800" alt="ui-chat-reasoning-effort" src="https://github.com/user-attachments/assets/0e1bac20-1959-416c-af57-c77f59731ce6" />
+  <br><em>Elija el esfuerzo de razonamiento por conversación y edite el texto dictado antes de enviarlo.</em>
+</p>
+<blockquote>
+<p>🔗 PR: #12663, #12788, #12700, #12716, #12756, #12715.</p>
+</blockquote>
+<h3>🎙️ Transmisión de respuestas de voz y análisis de audio incluidos</h3>
+<p>Qwen TTS acepta texto incremental a través del RPC backend opcional <code>TTSLive</code>. Con la transmisión LLM y TTS habilitada, una expresión nativa puede comenzar a producir audio antes de que llegue la respuesta completa de LLM. La cancelación y la contrapresión se propagan por el camino en vivo; una expresión fallida no se reproduce después de la confirmación de audio.</p>
+<pre><code class="language-yaml">pipeline:
+  streaming:
+    llm: true
+    tts: true
+</code></pre>
+<p>Para motores no nativos, <code>pipeline.streaming.clause_chunking: true</code> habilita explícitamente la síntesis de cláusulas limitadas. Si lo deja sin configurar se conserva la síntesis de la respuesta completa. La entrada nativa de Qwen no utiliza este divisor de cláusulas.</p>
+<p>La galería agrega <code>qwen3-streaming-assistant</code>, <code>vits-streaming-assistant</code> y <code>piper-streaming-assistant</code>. Estos ajustes preestablecidos instalan únicamente la configuración de canalización. Instale sus componentes LLM, modelo de transcripción, VAD y modelo TTS por separado.</p>
+<p>Los paquetes de Parakeet pueden realizar múltiples funciones de audio, incluidos ASR, VAD, diarización, detección de sonido y codificador de altavoz. Los roles disponibles dependen del paquete; no implican un pase de inferencia fusionado. La diarización puede devolver eventos sonoros cronometrados con <code>include_sounds</code>.</p>
+<p>Los modelos Parakeet equipados con altavoces también pueden incorporar y verificar voz. Las huellas digitales del codificador distinguen los pesos compatibles y los almacenes de voz separan las diferentes dimensiones de incrustación. <code>voice_verify_threshold</code> usa la distancia del coseno, el valor predeterminado es <code>0.5</code> y acepta valores entre <code>0</code> y <code>2</code>. Este backend no agrega soporte anti-spoofing o análisis de voz.</p>
+<p>Las respuestas en tiempo real ahora esperan a que las confirmaciones de audio anteriores finalicen la transcripción. Una respuesta en espera termina con <code>input_not_committed</code> si su confirmación pendiente no produce ningún elemento de usuario, en lugar de iniciar el LLM sin ese turno. <code>interrupt_response: false</code> conserva una respuesta activa al tiempo que conserva transcripciones y eventos de sonido superpuestos.</p>
+<blockquote>
+<p>🔗 PR: #12770, #12455, #12463, #12479, #12491, #12499, #12544, #12446. Seguimientos directos: [RPC de voz de periquito] (https://github.com/mudler/LocalAI/commit/3beb2db0c9a84c870fa2faadec1d695c4d395b23), [respuestas de confirmación ordenada] (https://github.com/mudler/LocalAI/commit/3a9a67aeb9ac3fa104345196541a2cfd6e0da7e8) y [control de interrupciones] (https://github.com/mudler/LocalAI/commit/f22fd45e21e4b8b681931527771676e938643746).</p>
+</blockquote>
+<h3>🎵 Controles de voz y expansión de sonido estructurado</h3>
+<p>YuE2 se une al camino de generación de sonido audio.cpp. Los subtítulos de Ordinary Studio proporcionan su estilo a menos que un parámetro de estilo explícito los anule. <strong>Los pesos YuE2 usan CC-BY-NC-4.0 y están limitados a uso no comercial.</strong></p>
+<p>Simple Sound puede usar opcionalmente <code>expansion_model</code> para convertir una breve descripción en campos musicales validados. El comportamiento de la versión final requiere un modelo <code>llama-cpp</code> con <code>use_tokenizer_template: true</code> y soporte de herramientas nativas. LocalAI requiere exactamente una llamada <code>expand_sound</code> estricta; la prosa JSON y el texto de razonamiento no son argumentos alternativos. La expansión no válida se detiene antes de la generación de audio.</p>
+<p>OmniVoice expone controles de posprocesamiento y duración limitada a través de parámetros de voz. La duración tiene un límite de 30 segundos y se cuantifica en fotogramas de generación. Esto no garantiza una duración WAV final exacta. Pocket TTS también acepta una opción de idioma de carga de modelo, como <code>options: [&quot;language:french&quot;]</code>.</p>
+<blockquote>
+<p>🔗 PR: #12617, #12703, #12772, #12783, #12787, #12790, #12637, #12766.</p>
+</blockquote>
+<h3>🖼️ Mejora de imagen y controles de generación adicionales</h3>
+<p><code>POST /v1/images/upscale</code> proporciona ampliación dedicada con comprobaciones explícitas de capacidad del modelo. Studio registra el resultado como una imagen secundaria para que pueda continuar trabajando dentro del mismo proyecto. El modo nativo ESRGAN admite el mosaico sin cargar un contexto de difusión. La escala solicitada debe coincidir con la escala nativa del modelo; no es una interpolación de escala arbitraria.</p>
+<p><code>custom_sigmas</code> expone programas de eliminación de ruido específicos de puntos de control. Las asambleas de New Qwen Image utilizan esos horarios; los codificadores seleccionados convierten estas entradas únicamente en texto a imagen. Sus licencias de modelo y codificador aún se aplican.</p>
+<p>MiniMax-H3 obtiene campos aditivos de imagen de referencia, vídeo de referencia y audio WAV con comprobaciones de partición y entradas limitadas. Estos campos son únicamente API en esta versión; Reaccionar no los expone. El soporte de origen no establece una generación de un extremo a otro en cada punto de control o dispositivo.</p>
+<blockquote>
+<p>🔗 PR: #12620, #12619, #12668.</p>
+</blockquote>
+<h3>🧭 Enrutamiento de decisiones nativo y <code>/v1/decisions</code></h3>
+<p>Los modelos de decisión pueden clasificar las solicitudes directamente para un enrutador en lugar de utilizar una respuesta de chat general como protocolo de clasificación. La ruta nativa también admite decisiones de imágenes en línea limitadas con un formato y proyector compatibles.</p>
+<p><code>POST /v1/decisions</code> adapta la canalización SystemOne existente a predicados, opciones y puntuaciones. Admite hasta 64 preguntas y conserva opciones booleanas o de cadena escritas. <code>/v1/systemone</code> sigue disponible.</p>
+<p>La entrada de imágenes requiere un modelo de decisión compatible con imágenes y datos PNG o JPEG en línea. Las entradas no admitidas fallan en lugar de convertirse silenciosamente en decisiones de solo texto. Se aplican los permisos de Decisiones existentes y la contabilidad de uso.</p>
+<p>Las imágenes llama.cpp instaladas más antiguas pueden carecer de soporte nativo para Decisiones incluso cuando el servidor está actualizado. Los errores de backend obsoletos reconocidos ahora devuelven un <code>501</code> orientado a la actualización y marcan el backend para la actualización. Esta detección no reconstruye por sí misma una imagen.</p>
+<blockquote>
+<p>🔗 PR: #12449, #12603, #12733.</p>
+</blockquote>
+<h3>🛡️ Controles de privacidad, perfiles de modelo y autenticación MCP remota</h3>
+<p>El middleware PII ahora cubre instrucciones de Respuestas entrantes, elementos de texto, argumentos de funciones y resultados de herramientas serializadas. <code>pii.block_unscanned_media: true</code> opcionalmente rechaza medios que los detectores de texto no pueden inspeccionar. Bloquea en lugar de OCR o transcribe medios.</p>
+<pre><code class="language-yaml">pii_detection:
+  extend_to_next_word: [ZIPCODE]
+  extend_to_previous_word: [LASTNAME]
+  protected_terms: [Example Supplier]
+</code></pre>
+<p>Las extensiones de palabras adyacentes y los archivos de términos protegidos añaden control opcional sobre el enmascaramiento NER. Los términos protegidos se aplican únicamente a NER, no a los detectores de patrones. Pasan dondequiera que aparezca el mismo término, por lo que en la lista de permitidos solo se pueden divulgar valores que sean seguros. Las extensiones pueden enmascarar demasiado.</p>
+<p>Estos cambios no proporcionan un filtrado completo en cada ruta de solicitud. La interceptación de agentes y el contenido de las respuestas históricas resueltas siguen siendo lagunas. Las respuestas de WebSockets con una política de detector activa se rechazan en lugar de filtrarse; utilice HTTP POST para esa política.</p>
+<p>Los alias pueden transportar <code>profile.system_prompt</code>, configuración de MCP y política de herramienta client mientras comparten un modelo de destino cargado. <code>mcp.auto</code> activa los servidores configurados solo dentro de los permisos de instancia y usuario. Las notas de evidencia numérica opcionales son una heurística de advertencia, no una verificación de hechos.
+Los servidores MCP remotos admiten OAuth2 <code>client_credentials</code>, incluidos secretos respaldados por el entorno y actualización automática de tokens. Los puntos finales de token requieren HTTPS, excepto los hosts de bucle invertido explícitos. La rotación de credenciales a través de variables de entorno requiere reiniciar el proceso de propiedad de la conexión. El descubrimiento SSE heredado sigue estando disponible con respaldo restringido.</p>
+<blockquote>
+<p>🔗 PR: #12661, #12660, #12708, #12755, #12711, #12304. Adiciones directas: <a href="https://github.com/mudler/LocalAI/commit/beaeb05e52bb9bb20de64bf977d1e59c1abe9ed0">credenciales OAuth2</a>, <a href="https://github.com/mudler/LocalAI/commit/e16b9d04cc9fa7e4245c44a0e1f3498792f1213c">términos protegidos</a> y <a href="https://github.com/mudler/LocalAI/commit/e3341d21a0a5cb606ee824b24008e3470af7654c">extensión de palabra anterior</a>.</p>
+</blockquote>
+<h3>🕺 Captura de movimiento en vivo GEM-X</h3>
+<p>El nuevo backend <code>gemxcpp</code> convierte cuadros RGB transmitidos en poses humanas a través de <code>/api/motion/sessions</code> y un WebSocket dúplex. Clients puede seleccionar salida SOMA-77 o SMPL-24 y utilizar tickets de navegador de un solo uso vinculados al origen.</p>
+<p>El API limita el ingreso y el recuento de sesiones en lugar de acumular una acumulación de captura ilimitada. Los límites incluyen una sesión por modelo, cuatro por usuario y dieciséis por interfaz. Clients deben seguir los créditos de control de flujo.</p>
+<p>Esta integración es solo para API y admite CPU o Vulkan; macOS usa CPU, no inferencia de metal. No proporciona una malla corporal, un controlador de robot ni una reidentificación de personas. El estado de la sesión es frontend-local. Los pesos GEM-X tienen sus propios términos de licencia de modelo NVIDIA.</p>
+<blockquote>
+<p>🔗 Confirmaciones: <a href="https://github.com/mudler/LocalAI/commit/3de91d48d962ce477720e3a3ed12674a3b1a42f2">backend y dúplex de GEM-X API</a>, <a href="https://github.com/mudler/LocalAI/commit/958add2336e7e0314d3f5b99624e6f9aab41051c">límites de sesión por usuario</a> y <a href="https://github.com/mudler/LocalAI/commit/e7687e9fe905fb685c6503ff11c55b1c97aeca7a">refuerzo de autenticación de socket</a>.</p>
+</blockquote>
+<h3>🗄️ Tiendas de vectores respaldadas por Qdrant</h3>
+<p>Utilice <code>backend: qdrant-store</code> a través del <code>/stores/*</code> API existente para conservar vectores en Qdrant. La configuración admite TLS, autoridades de certificación personalizadas y claves API respaldadas por el entorno. El valor predeterminado gRPC de Qdrant es el puerto <code>6334</code>, no el puerto REST <code>6333</code>.</p>
+<p>Las escrituras utilizan fragmentos de como máximo 500 puntos con un tiempo de espera por fragmento. Los fragmentos anteriores pueden permanecer escritos si falla un fragmento posterior; un conjunto completo no es atómico. <code>COSINE</code> es la métrica predeterminada. Otras métricas devuelven puntuaciones brutas que no coinciden con los umbrales existentes basados ​​en cosenos.</p>
+<blockquote>
+<p>🔗 Confirmaciones: <a href="https://github.com/mudler/LocalAI/commit/cb97cb1ed970706e30a08f4fc68db704a6d4438d">backend de Qdrant</a>, <a href="https://github.com/mudler/LocalAI/commit/94d43e223f73b48bca2fde7097183293bfcf7fb7">escrituras limitadas</a> y <a href="https://github.com/mudler/LocalAI/commit/68c267603111372e2b97342ca37b8040e0c4190b">compatibilidad TLS</a>.</p>
+</blockquote>
+<h3>💾 Controles de memoria del modelo y estado de aviso guardado</h3>
+<ul>
+<li><code>options: [&quot;moe_cache_mib:4096&quot;]</code> establece un presupuesto de caché de GPU opcional para expertos en MoE residentes en el host. Consume VRAM y depende de la carga de trabajo; los cachés de tamaño insuficiente pueden sufrir daños.</li>
+<li><code>options: [&quot;lazy_mode:on&quot;]</code> permite lecturas diferidas para tensores marcados en sentido ascendente. <code>auto</code> conserva las reglas de selección ascendentes; <code>off</code> los carga al inicio. Las bifurcaciones sin el campo advierten e ignoran la opción.</li>
+<li><code>options: [&quot;slot_save_path:/var/lib/localai/slots&quot;]</code> permite guardar/restaurar la ranura de administración a través de <code>/v1/slots/save</code> y <code>/v1/slots/restore</code>. El estado de aviso guardado sobrevive a la descarga del modelo. Utilice configuraciones compatibles de modelo, cuantificación y contexto; Los archivos guardados son datos confidenciales.</li>
+</ul>
+<p>La persistencia de ranuras es solo POSIX, mantiene como máximo 32 guardados por modelo y no coordina múltiples procesos que comparten un directorio. Una ranura ocupada espera su solicitud activa. Estos controles no implican una latencia en toda la versión ni una mejora de la memoria.</p>
+<blockquote>
+<p>🔗 PR: #12729, #12743, #12730.</p>
+</blockquote>
+<h3>🔧 Recuperación distribuida y diagnóstico de participación</h3>
+<p>Las implementaciones de PostgreSQL/NATS obtienen generaciones de carga, arrendamientos, controles de trabajadores y cancelación de intentos específicos a través de <code>POST /api/models/:id/load-cancel</code>. Actualice las interfaces primero. La resincronización de la configuración del modelo tiene un valor predeterminado de 30 segundos hasta <code>--model-config-resync-interval</code>.
+El descubrimiento de la colección raíz PostgreSQL ahora utiliza un registro compartido entre interfaces. Las colecciones por usuario están fuera de ese cambio. La descarga dirigida libera el modelo nombrado en lugar de un backend trabajador arbitrario. Estos son cambios en el modo distribuido de NATS, no funciones de federación de libp2p.</p>
+<p>La resincronización de la configuración no hace que la intención de detención del administrador sea duradera: las políticas de réplica aún pueden reiniciar un modelo detenido. No trate la resincronización como una política de detención persistente.</p>
+<p>La suscripción <code>--pprof</code> expone un perfilador de bucle invertido numérico independiente. <code>--request-phase-timing</code> registra las fases del frontend sin agregar sondas del sistema de archivos. Los perfiles pueden contener datos confidenciales y agregar gastos generales; no exponga al generador de perfiles a través del ingreso público. Estas medidas cubren la interfaz de Go, no la inferencia de GPU sobre los trabajadores.</p>
+<blockquote>
+<p>🔗 PR: #12524, #12558, #12536, #12537, #12610, #12616.</p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/mudler/LocalAI/releases/tag/v4.12.0" target="_blank" rel="noopener"> Lista de cambios · Original en GitHub <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> Fuente · Revisado </h2>  </div> <dl class="trust-source-dl"> <div> <dt>Original</dt> <dd><a href="https://github.com/mudler/LocalAI" target="_blank" rel="noopener">mudler/LocalAI<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>Lista de cambios</dt> <dd><a href="https://github.com/mudler/LocalAI/releases/tag/v4.12.0" target="_blank" rel="noopener">Original en GitHub<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>Fuente</dt> <dd>Original</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/localai/4.12.1/"> <span class="k">← Siguiente</span> <span class="t">v4.12.1</span> </a> <a href="/releases/localai/4.11.0/"> <span class="k">Anterior →</span> <span class="t">v4.11.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">Fuente</div> <ul class="rail-list"> <li> <a href="https://github.com/mudler/LocalAI/releases/tag/v4.12.0" target="_blank" rel="noopener"> <span>Original en GitHub</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/mudler/LocalAI" target="_blank" rel="noopener"> <span>mudler/LocalAI</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/LocalAI/localai_4.12.0/" hreflang="zh-Hans"> <span>traducción al chino</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Historial de versiones</summary> <ul class="rail-list"> <li> <a href="/releases/localai/4.12.1/"> <span class="v">v4.12.1</span> <span class="d">26-10-23</span> </a> </li><li> <a href="/releases/localai/4.12.0/" aria-current="true"> <span class="v">v4.12.0</span> <span class="d">26-10-22</span> </a> </li><li> <a href="/releases/localai/4.11.0/"> <span class="v">v4.11.0</span> <span class="d">26-10-02</span> </a> </li><li> <a href="/releases/localai/4.10.0/"> <span class="v">v4.10.0</span> <span class="d">26-09-17</span> </a> </li><li> <a href="/releases/localai/4.9.0/"> <span class="v">v4.9.0</span> <span class="d">26-08-20</span> </a> </li><li> <a href="/releases/localai/4.8.2/"> <span class="v">v4.8.2</span> <span class="d">26-08-07</span> </a> </li><li> <a href="/releases/localai/4.8.1/"> <span class="v">v4.8.1</span> <span class="d">26-08-06</span> </a> </li><li> <a href="/releases/localai/4.8.0/"> <span class="v">v4.8.0</span> <span class="d">26-08-05</span> </a> </li> </ul> <a href="/es/releases/localai/" class="mono rail-all"> Ver todo 19 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/es/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Inteligencia de lanzamiento de código abierto, publicada diariamente.</p> </div> <div class="footer-col"> <h3>Seguimiento</h3> <ul> <li><a href="/es/releases/">Versiones</a></li> <li><a href="/es/projects/">Proyectos</a></li> <li><a href="/es/releases.xml">Feed RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Archivo</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">Archivo chino</a></li>   </ul> </div> <div class="footer-col"> <h3>Información</h3> <ul> <li><a href="/privacy/">Política de privacidad</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Los Release note pertenecen a sus proyectos upstream.</span> <a href="/privacy/">Política de privacidad</a> <span>Sitio estático · Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Buscar versiones"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Busca lanzamientos, proyectos, versiones…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

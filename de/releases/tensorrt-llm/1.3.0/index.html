@@ -1,0 +1,231 @@
+<!DOCTYPE html><html lang="de" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TensorRT-LLM v1.3.0 Upgrade call — STAGS NextStack</title><meta name="description" content="Jeder, der den C++-Executor, die vorgefertigte TensorRT-Engine oder beide Modellinferenzen verwendet, muss vor dem Upgrade portieren"><meta name="keywords" content="Open-Source-release notes, Release-Tracker, changelog-Aggregator, Breaking Changes, Deprecation-Tracker, Kafka-Releases, Spring Boot-Releases, Kubernetes-Releases"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/de/releases/tensorrt-llm/1.3.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/de/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="TensorRT-LLM v1.3.0 Upgrade call — STAGS NextStack"><meta property="og:description" content="Jeder, der den C++-Executor, die vorgefertigte TensorRT-Engine oder beide Modellinferenzen verwendet, muss vor dem Upgrade portieren"><meta property="og:url" content="https://www.stags.cn/de/releases/tensorrt-llm/1.3.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="de_DE"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"de","description":"STAGS indexiert Release Notes aus Infrastruktur- und KI-Projekten – Breaking Changes, Deprecations und Migrationen – in einem englischsprachigen Feed.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/de/releases/tensorrt-llm/1.3.0/#article","headline":"TensorRT-LLM v1.3.0 Upgrade call","datePublished":"2026-11-20","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/NVIDIA/TensorRT-LLM"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">Zum Inhalt springen</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/de/" class="brand" aria-label="STAGS NextStack — Release-Informationen für Open Source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/de/projects/">Projekte</a><a href="/de/releases/">Releases</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/de/projects/" class="navmenu-item">Projekte</a><a href="/de/releases/" class="navmenu-item">Releases</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Releases durchsuchen"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Suche</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Sprache"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">DE</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Sprache"> <p class="langmenu-head">Sprache</p> <a class="langmenu-item" href="/de/releases/tensorrt-llm/1.3.0/" hreflang="de" lang="de" aria-current="true" data-on="true"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/zh/release_note/TensorRT-LLM/TensorRT-LLM_v1.3.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/de/">Startseite</a> <span class="sep">/</span> <a href="/de/projects/">Projekte</a> <span class="sep">/</span> <a href="/de/releases/tensorrt-llm/">TensorRT-LLM</a> </nav> <h1 class="detail-title"> <span class="p">TensorRT-LLM</span> v1.3.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/de/releases/tensorrt-llm/">Project release records<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">Diese Seite ist maschinell übersetzt. Maßgeblich ist der englische Originaltext.</span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/NVIDIA/TensorRT-LLM" target="_blank" rel="noopener">NVIDIA/TensorRT-LLM<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>1598 Worte · 8 Min. gelesen</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">Minor</span> <span><span class="k">Veröffentlicht</span>20. Nov. 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/de/releases/tensorrt-llm/1.3.0/">Link kopieren</button> </div> </header> <div class="article-body">  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">STAGS-ANALYSE</p> <div class="verdict-hd"> <h2 id="verdict-h">Upgrade-Urteil</h2> <span class="verdict-level level-upgrade">Empfohlenes Upgrade</span> </div>  <div class="verdict-row"> <span class="verdict-k">Wen sollte das interessieren</span> <span class="verdict-tags"> <span class="tag">Jeder, der den C++-Executor verwendet, vorgefertigtes TensorRT</span><span class="tag">Wenn Ihr aktuelles Hopper-Modell stabil läuft</span><span class="tag">Wenn Sie sich auf die entfernten Abteilungen oder alten Containerstile verlassen</span> </span> </div> <div class="verdict-row verdict-risk"> <span class="verdict-k">Risikohinweis</span> <span>Jeder, der den C++-Executor, die vorgefertigte TensorRT-Engine oder beide Modellinferenzen verwendet, muss vor dem Upgrade portieren</span> </div>   </section>    <section data-strength="strong" class="prose analysis-body"><h1>TensorRT-LLM v1.3.0</h1>
+<h3>Hauptfunktionen und Verbesserungen</h3>
+<ul>
+<li><strong>Rubin-Unterstützung (Vorschau)</strong>
+<ul>
+<li>Vorschauunterstützung für NVIDIA Rubin (SM107) hinzugefügt, validiert auf Vera Rubin.</li>
+<li>Unterstützung für DeepSeek-V4 und Kimi K3 für Vera Rubin hinzugefügt.</li>
+</ul>
+</li>
+<li><strong>Modellunterstützung</strong>
+– DeepSeek-V4-Unterstützung für Blackwell und Rubin hinzugefügt (Vorschau).
+– Kimi K3-Unterstützung für Blackwell und Rubin (Vorschau) hinzugefügt, einschließlich multimodaler und Multi-Node-Bereitstellung. Achtung Datenparallelität (DEP16) erfordert GPU-Speicher der GB300-Klasse.
+– Qwen3.5-Unterstützung für Hopper, Blackwell und Rubin (Vorschau) hinzugefügt, einschließlich MTP und NVFP4 für Blackwell sowie Qwen3.6- und Qwen3.8-Flash-Next-Unterstützung für Blackwell.
+<ul>
+<li>MiniMax-M3-Unterstützung für Blackwell und Rubin hinzugefügt (Vorschau).</li>
+<li>GLM-5-, GLM-5.2-, Kimi-K2.5- und Step-3.7-Flash-Unterstützung für Blackwell hinzugefügt.</li>
+<li>Nemotron Nano Omni-Unterstützung für Hopper und Blackwell hinzugefügt.</li>
+<li>Gemma 4-Unterstützung für Blackwell hinzugefügt, einschließlich Multimodal.</li>
+<li>Laguna-Unterstützung für Hopper und Blackwell hinzugefügt.</li>
+<li>Präfix-Caching für Mamba-Hybridmodelle wie Qwen3.5 und Nemotron Super V3 hinzugefügt.</li>
+</ul>
+</li>
+<li><strong>Funktionen</strong>
+<ul>
+<li><strong>Leistung:</strong>
+<ul>
+<li>Optimiert DeepSeek-V4, DeepSeek-V3.2, Qwen3.5, Gemma 4, MiniMax-M3 und Kimi K3 mit modellspezifischen Kernel-Fusionen.
+– Locality Domain (uGPU)-Lokalisierung für NVFP4 MoE auf Rubin hinzugefügt, wodurch der Speicherverkehr lokal für jeden GPU-Chip bleibt. Es ist standardmäßig aktiviert. Setzen Sie <code>DISABLE_LOCALITY_DOMAINS=1</code>, um es zu deaktivieren.
+– Reduzierter Host-Overhead durch asynchrone Vorverarbeitung und synchronisationsfreie Strahlsuche sowie kürzere Startzeit durch Checkpoint-Read-Ahead.</li>
+<li>Kaskadenfunktion und Low-M-BF16-GEMM-Versand für SM10x hinzugefügt.</li>
+</ul>
+</li>
+<li><strong>Disaggregierte Portion:</strong>
+– Gen-First-Planung, Konversationsaffinitätsrouting, Beam-Suche und Unterstützung für Hybridmodelle hinzugefügt.
+– Disaggregierte Bereitstellung für Qwen3.8-Flash-Next hinzugefügt.</li>
+<li><strong>Spekulative Dekodierung:</strong>
+<ul>
+<li>DSpark, DFlash, Suffix Automaton und PARD Drafter hinzugefügt.</li>
+<li>Dynamische EAGLE3-Bäume, Eagle 3.1-Entwurfsmodelle und spekulative Dekodierung mit LoRA hinzugefügt.
+– Ablehnungsstichprobe für Ein-Modell-Pfade und akzeptanzratenbasierte automatische Deaktivierung für dynamische Spekulation hinzugefügt.</li>
+<li>Das Laden von MTP-Gewichten von eigenständigen Kontrollpunkten wurde hinzugefügt.</li>
+</ul>
+</li>
+<li><strong>Parallelität und MoE:</strong>
+– DWDP (Distributed Weight Data Parallelism), erweiterte Helix-Kontextparallelität und ein KV-Cache-fähiger Attention-DP-Router hinzugefügt.
+– Die MoE-Backends <code>DENSEGEMM</code>, <code>MEGAMOE_DEEPGEMM</code>, <code>MEGAMOE_CUTEDSL</code>, <code>CUTEDSL_FC12</code> (nur Rubin) und <code>MARLIN</code> hinzugefügt.
+<ul>
+<li>Ein NCCL-EP-Backend und Unterstützung für bis zu 2048 Experten hinzugefügt.
+– Router Replay (<code>return_routed_experts</code>) hinzugefügt, um MoE-Routing pro Token für RL-Training zurückzugeben.</li>
+</ul>
+</li>
+<li><strong>KV-Cache:</strong>
+– KV Cache Manager V2 wird pro Modell ausgewählt und ist für die meisten Modellfamilien standardmäßig aktiviert.
+– KV-Cache-Komprimierung (TriAttention und NVFP4-Cold-Page-Komprimierung), NVFP4-KV-Cache und Festplatten-Cache hinzugefügt.
+<ul>
+<li>Blockwiederverwendung pro Konversation und exaktes multimodales KV-Block-Hashing hinzugefügt.</li>
+<li>FlexKV- und LMCache-Anschlüsse hinzugefügt.</li>
+</ul>
+</li>
+<li><strong>Quantisierung:</strong>
+– MXFP8 (W8A8) lineare und MoE-Unterstützung hinzugefügt, einschließlich MXFP8-Kontrollpunkte wie MiniMax-M3.
+– W4A16 NVFP4-Nur-Gewichtsquantisierung durch Marlin hinzugefügt, sodass NVFP4-Checkpoints auf Hopper und Ada Lovelace laufen.
+<ul>
+<li>Einstellbare NVFP4-Quantisierung hinzugefügt.
+– Unterstützung sowohl für Legacy- als auch für ModelOpt 1.x-Quantisierungskonfigurationsformate hinzugefügt.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>Sparse Attention:</strong> DSA FP4/FP8-Dekodierkerne, GVR Top-K, Skip Softmax Attention (mit optionaler 2:4-Aktivierungssparsity auf Rubin) und MiniMax-M3 MSA hinzugefügt.
+<ul>
+<li><strong>Servieren und APIs:</strong>
+<ul>
+<li>Die Anthropic Messages API (<code>/v1/messages</code>) hinzugefügt und die Antworten API erweitert.
+– Ein gRPC-Server und Multiprozess-HTTP-Frontends hinzugefügt.
+– Per-Anfrage-<code>priority</code> und benannte Funktion <code>tool_choice</code> zu den OpenAI-kompatiblen APIs hinzugefügt.</li>
+<li>Auswahl des Tools <code>auto</code> und Reasoning-Parser sowie der Tool-Parser GLM-4.7, GLM-5 und Laguna hinzugefügt.
+– Prometheus-Metriken und <code>/start_profile</code>- und <code>/stop_profile</code>-Profiling-Endpunkte hinzugefügt.</li>
+<li><code>trtllm-serve</code>-Optionen <code>--served_model_name</code>, <code>--kv_cache_dtype</code> und <code>--middleware</code> hinzugefügt.</li>
+<li>Abschlüsse API Logprobs und Annahme von <code>parallel_tool_calls</code> hinzugefügt.</li>
+</ul>
+</li>
+<li><strong>Probenahme und LoRA:</strong>
+<ul>
+<li><code>min_p</code>, <code>bad_words</code>, Wiederholungs-/Frequenz-/Anwesenheitsstrafen, Vollstrahl-Suchoptionen und verarbeitete Logprobs zu TorchSampler hinzugefügt.</li>
+<li>Ein experimentelles <code>thinking_token_budget</code> für Argumentationsmodelle hinzugefügt.
+– Multi-LoRA-Bereitstellung mit CUDA-Diagrammen, MoE-LoRA pro Experte und dichtem FP8-LoRA hinzugefügt.</li>
+</ul>
+</li>
+<li><strong>Andere:</strong>
+– Präfixbewusste Planung hinzugefügt, standardmäßig aktiviert, um doppeltes Vorabfüllen gemeinsam genutzter Präfixe zu vermeiden.
+– Unterstützung für vorab ausgefüllte und zerbrechliche CUDA-Graphen sowie benutzerdefinierte Aufmerksamkeitsmasken im TRTLLM-Aufmerksamkeits-Backend hinzugefügt.
+– Ein multimodaler Encoder-Cache und CUDA-Diagramme für multimodale Encoder hinzugefügt.
+<ul>
+<li>Aktualisierungen des Fluggewichts für RL-Workflows hinzugefügt.</li>
+<li><code>/v1/embeddings</code> und ein <code>llm.encode()</code>-Schnellpfad für Nur-Encoder-Modelle hinzugefügt.</li>
+<li>Laden des ModelExpress-Prototyp-Checkpoints hinzugefügt.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>Dokumentation</strong>
+<ul>
+<li><strong>Migrationsleitfaden:</strong> Der [TensorRT Backend Removed-Migrationsleitfaden] (legacy/tensorrt-backend-removal.md) wurde hinzugefügt.</li>
+<li><strong>Bereitstellungshandbücher:</strong> Bereitstellungshandbücher für GLM-5, Kimi K3, MiniMax-M3, Nemotron 3, Qwen3.8-Flash-Next und Qwen3.8/Qwen3.5 hinzugefügt.</li>
+<li><strong>Funktionsdokumentation:</strong> Anleitungen für KV-Cache-Komprimierung, Einbettungen, ModelExpress, Subagent-Routing und Encoder-Decoder-Modelle hinzugefügt und die Installationsanleitung neu strukturiert.</li>
+<li><strong>Entwicklerhandbücher:</strong> Anleitungen für geringe Aufmerksamkeit, KV-Cache-Komprimierung, Telemetrie und benutzerdefinierte Kernel hinzugefügt.</li>
+<li><strong>Tech-Blogs:</strong> Veröffentlichte Blogs auf:
+– „<a href="./blogs/tech_blog/blog16_Accelerating_Long_Context_Inference_with_Skip_Softmax_Attention.md">Beschleunigung der Long-Context-Inferenz mit Skip Softmax Attention</a>“
+– „<a href="./blogs/tech_blog/blog17_Sparse_Attention_in_TensorRT-LLM.md">Spärliche Aufmerksamkeit in TensorRT LLM</a>“
+<ul>
+<li>„<a href="./blogs/tech_blog/blog18_Optimizing_MoE_Communication_with_One_Sided_AlltoAll_Over_NVLink.md">Optimierung der MoE-Kommunikation mit One-Sided AlltoAll Over NVLink</a>“</li>
+<li>„<a href="./blogs/tech_blog/blog19_DWDP_Distributed_Weight_Data_Parallelism_for_High_Performance_LLM_Inference_on_NVL72.md">DWDP: Verteilte Gewichtsdatenparallelität für Hochleistungs-LLM-Inferenz auf NVL72</a>“</li>
+<li>„<a href="./blogs/tech_blog/blog20_Tuning_CUDA_Graph_Batch_Sizes_for_Higher_Output_Throughput.md">CUDA-Graph-Batchgrößen für höheren Ausgabedurchsatz optimieren</a>“</li>
+<li>„<a href="./blogs/tech_blog/blog21_Temporal_Correlation_Meets_Sparse_Attention.md">Zeitliche Korrelation trifft auf geringe Aufmerksamkeit: Top-K für Blackwell erraten, überprüfen, verfeinern</a>“</li>
+<li>„<a href="./blogs/tech_blog/blog22_Helix_Parallelism_Scaling_Multi_Million_Token_Decoding_with_KV_Cache_Sharding.md">Helix-Parallelität in TensorRT-LLM: Skalierung der Multi-Millionen-Token-Dekodierung mit KV-Cache-Sharding</a>“</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>„<a href="./blogs/tech_blog/blog23_Joint_Optimization_of_Agent_Applications_and_TensorRT-LLM.md">Gemeinsame Optimierung von Agent-Anwendungen und TensorRT-LLM</a>“
+<ul>
+<li>„<a href="./blogs/tech_blog/blog24_MoE_as_Dense_GEMM.md">MoE als dichtes GEMM: Optimierung der MoE-Inferenz mit geringer Latenz auf NVIDIA Blackwell</a>“</li>
+<li>„<a href="./blogs/tech_blog/blog26_DeepSeek_V4_on_NVIDIA_Blackwell_Model_Specific_and_Agentic_Workload_Optimizations_in_TensorRT-LLM.md">DeepSeek-V4 auf NVIDIA Blackwell: Modellspezifische und Agenten-Workload-Optimierungen in TensorRT LLM</a>“</li>
+<li>„<a href="./blogs/tech_blog/blog27_Evaluating_Agentic_Serving_with_Trace_Replay_and_Job_Level_Metrics.md">Bewertung der Agentenbereitstellung mit Trace Replay und Metriken auf Jobebene</a>“</li>
+<li>„<a href="./blogs/tech_blog/blog29_GVR_V2_Self_Sampling_Exact_TopK_for_Sparse_Attention.md">GVR V2: Selbstabtastung und Multi-Thresholding für schnelleres exaktes Top-K</a>“
+– Die Tech-Blogs 1–9 wurden in <code>blog01</code>–<code>blog09</code> umbenannt und die Links zu den alten Dateinamen wurden aktualisiert.</li>
+</ul>
+</li>
+</ul>
+<h3>VisualGen</h3>
+<p>VisualGen ist eine neue vertikale Lösung in TensorRT-LLM für Bild- und Videogenerierungsmodelle. Es wird über <code>trtllm-serve</code> zusammen mit der LLM-Inferenz bereitgestellt. Weitere Informationen finden Sie in der <a href="models/visual-generation.md">VisualGen-Dokumentation</a>.</p>
+<ul>
+<li><strong>Modelle</strong>
+<ul>
+<li>Bildgenerierungsmodelle hinzugefügt: FLUX.1, FLUX.2, GLM-Image und Qwen-Image, einschließlich Qwen-Image-Edit und Qwen-Image-Layered.</li>
+<li>Videogenerierungsmodelle hinzugefügt: Wan 2.2 (einschließlich 5B TI2V und FastWan), LTX-2, HunyuanVideo 1.5, Cosmos3 und MiniMax-H3.</li>
+</ul>
+</li>
+<li><strong>Funktionen</strong>
+<ul>
+<li>Endpunkte für Bildgenerierung, Bildbearbeitung und Videogenerierung in <code>trtllm-serve</code> hinzugefügt.</li>
+<li>Tensor-, Kontext- und CFG-Parallelität, NVFP4- und FP8-Quantisierung, CUDA-Diagramme und Laufzeit-LoRA hinzugefügt.
+– TeaCache- und Cache-DiT-Caching, Sparse Attention sowie FlashAttention 4-, FlashInfer- und cuDNN-Attention-Backends hinzugefügt.
+– Eine <code>trtllm-eval</code>-Pipeline für VisualGen-Modelle hinzugefügt.</li>
+</ul>
+</li>
+<li><strong>Dokumentation</strong>
+– <a href="https://nvidia.github.io/TensorRT-LLM/examples/visual_gen_examples.html">VisualGen-Beispiele</a>
+<ul>
+<li>Veröffentlichte Tech-Blogs auf:
+<ul>
+<li>„<a href="./blogs/tech_blog/blog25_Scaling_Video_Generation_Across_NVL72_Rack_with_TensorRT-LLM.md">Skalierung der Videogenerierung im gesamten NVL72-Rack mit TensorRT-LLM</a>“</li>
+<li>„<a href="./blogs/tech_blog/blog28_Accelerating_Video_Generation_with_GEMM_Quantization_Attention_Quantization_and_Skip_Softmax_Attention_in_TensorRT-LLM.md">Beschleunigung der Videogenerierung mit GEMM-Quantisierung, Aufmerksamkeitsquantisierung und Skip Softmax Attention in TensorRT-LLM</a>“</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>Bekannte Probleme</strong>
+– FLUX.1-Prüfpunkte, die vom NVIDIA Model Optimizer statisch quantisiert und exportiert werden, können möglicherweise nicht initialisiert werden, da die exportierte Transformatorkonfiguration <code>out_channels</code> auf Null setzt.</li>
+</ul>
+<h3>Infrastrukturänderungen</h3>
+<p>– Das Basisbild Docker für TensorRT-LLM wird auf <code>nvcr.io/nvidia/pytorch:26.09-py3</code> aktualisiert.
+– Das Basisbild Docker für das TensorRT-LLM-Backend wird auf <code>nvcr.io/nvidia/tritonserver:26.09-py3</code> aktualisiert.
+– Die abhängige CUDA Toolkit-Version wurde auf 13.4.1 aktualisiert.
+– Die abhängige öffentliche PyTorch-Version wurde auf 2.14.0 aktualisiert.</p>
+<ul>
+<li>Python 3.10 und 3.12 werden unterstützt.
+– TensorRT LLM bietet jetzt zwei Sätze vorgefertigter Python-Räder, die jeweils mit einem anderen PyTorch-Build kompatibel sind:
+<ul>
+<li>Upstream-öffentliches PyTorch: Räder werden auf PyPI gehostet.</li>
+<li>NGC PyTorch-Container: Räder werden über https://pypi.nvidia.com/trtllm_ngcpytorch/. freigegeben
+– TensorRT, NVIDIA ModelOpt und ONNX sind keine Abhängigkeiten von TensorRT-LLM mehr.
+– Die Version der abhängigen Transformatoren wurde auf 5.5.4 aktualisiert.
+– Die abhängige Version flashinfer-python wurde auf 0.6.18 aktualisiert.
+– Die abhängige Triton-Version wurde auf 3.8.0 aktualisiert.
+– Die abhängige NCCL-Version wird auf 2.31.2 aktualisiert.
+– Die abhängige NIXL-Version wurde auf 1.4.0 aktualisiert.
+– Die abhängige UCX-Version wird auf 1.22 aktualisiert.
+– Die abhängige CUTLASS-Version wurde auf 4.4.2 aktualisiert.
+– Die abhängige Xgrammar-Version wurde auf 0.1.32 aktualisiert.
+– Der C++-Standard wird auf C++20 aktualisiert.</li>
+</ul>
+</li>
+</ul>
+<h3>API Änderungen</h3>
+<ul>
+<li><span style="color: red"><strong>[BREAKING CHANGE] TensorRT-Backend entfernt.</strong></span> PyTorch ist das einzige Backend. <code>trtllm-build</code>, <code>TrtLlmArgs</code>, <code>BuildConfig</code>, <code>MedusaDecodingConfig</code>, <code>LookaheadDecodingConfig</code>, <code>trtllm-bench build</code> und <code>trtllm-bench --engine_dir</code> werden entfernt. Siehe den <a href="legacy/tensorrt-backend-removal.md">Migrationsleitfaden</a>.
+– <span style="color: red"><strong>[BREAKING CHANGE] Legacy-C++-Executor und Runtime-APIs entfernt.</strong></span> Der C++-<code>Executor</code> API, die Legacy-Runtime- und Batch-Manager-APIs und die Build-Option <code>cpp_only</code> werden entfernt.
+– <span style="color: red"><strong>[BREAKING CHANGE] TensorRT-Engine-Triton-Backend-Modelle entfernt.</strong></span> Nur das <code>llmapi</code> Triton-Modell bleibt übrig.
+– <span style="color: red"><strong>[BREAKING CHANGE] TRTLLMSampler entfernt.</strong></span> <code>TorchSampler</code>, das FlashInfer erfordert, ist der einzige Sampler. Das Argument <code>sampler_type</code> wird mit einer Warnung ignoriert und <code>disable_flashinfer_sampling</code> wird entfernt.
+– <span style="color: red"><strong>[BREAKING CHANGE] Spekulative Zwei-Modell-Dekodierung entfernt.</strong></span> Die Felder <code>eagle3_one_model</code> und <code>mtp_eagle_one_model</code> wurden entfernt; Verwenden Sie die Ein-Modell-Implementierungen.
+– <span style="color: red"><strong>[BREAKING CHANGE] AutoDeploy, Star Attention und WIDEEP entfernt.</strong></span> AutoDeploy und Star Attention wurden entfernt und das WIDEEP MoE-Backend kann nicht mehr ausgewählt werden.</li>
+<li><span style="color: red"><strong>[BREAKING CHANGE] CLI-Flags überschreiben die YAML-Konfiguration.</strong></span> Explizite <code>trtllm-serve</code>-, <code>trtllm-eval</code>- und <code>trtllm-bench</code>-Flags haben jetzt Vorrang vor YAML-Konfigurationswerten.</li>
+<li><span style="color: red"><strong>[BREAKING CHANGE] Das KV-Cache-Übertragungs-Timeout beträgt standardmäßig 60 Sekunden.</strong></span> Bisher gab es kein Timeout; Stellen Sie es mit <code>cache_transceiver_config.kv_transfer_timeout_ms</code> ein.</li>
+<li><span style="color: red"><strong>[BREAKING CHANGE] Chat-Vorlagen auf Anfrage sind optional.</strong></span> Aktivieren Sie sie mit <code>trtllm-serve --allow_request_chat_template</code>.
+– <span style="color: red"><strong>[BREAKING CHANGE] Logprobs auf 100 begrenzt.</strong></span> Größere <code>logprobs</code>- oder <code>prompt_logprobs</code>-Werte lösen einen <code>ValueError</code> aus.
+– <span style="color: red"><strong>[BREAKING CHANGE] <code>/perf_metrics</code>-Endpunkt entfernt.</strong></span> Verwenden Sie stattdessen den <code>X-TRTLLM-return-metrics: 1</code>-Anfrageheader.</li>
+<li><span style="color: red"><strong>[BREAKING CHANGE] Dynamische Spekulationsfelder umbenannt.</strong></span> Verwenden Sie <code>acceptance_rate_window_size</code> und <code>acceptance_rate_threshold</code>; Der Schwellenwert ist jetzt eine Akzeptanzrate in [0, 1].</li>
+<li><span style="color: red"><strong>[BREAKING CHANGE] Veraltete Optionen entfernt.</strong></span> Dazu gehören Eagle <code>choices</code> und <code>trtllm-serve --fail_fast_on_attention_window_too_large</code>.
+– Die NVFP4-Cold-Page-Komprimierung bleibt standardmäßig aktiviert und deaktiviert. Bei Aktivierung für DeepSeek-V4 verwendet NoPE NVFP4 und RoPE ist jetzt standardmäßig 2FP4 (<code>nvfp4_residual_dim=64</code>). Stellen Sie <code>skip_rope_quantization=True</code> ein, um RoPE wie zuvor auf seiner ursprünglichen Präzision zu halten, oder <code>nvfp4_residual_dim=0</code>, um einzelnes NVFP4 zu verwenden. Der aktive GPU-KV-Cache-D-Typ bleibt unverändert. Siehe das <a href="">NVFP4-Cold-Page-Komprimierungsbeispiel</a>.</li>
+<li><strong>[VERWERTUNG]</strong> Das TRITON MoE-Backend (<code>TritonFusedMoE</code>, <code>moe_config.backend=&quot;TRITON&quot;</code>) ist ab TensorRT-LLM 1.3 (2026-09) veraltet und wird nach dem dreimonatigen Migrationszeitraum entfernt. Seine einzige verbleibende Rolle ist ein bescheidener Leistungsvorteil für GPT-OSS auf Hopper mit <code>W4A16_MXFP4</code> – die Einzelkonfiguration <code>AUTO</code> wird in TRITON aufgelöst und das Format, das ein MXFP4-GPT-OSS-Prüfpunkt annimmt, auf SM90. Da der Modellsatz und die unterstützten Plattformen immer größer werden, ist ein MoE-Pfad mit einem einzigen Szenario seine Wartungskosten nicht mehr wert. <code>moe_config.backend=&quot;CUTLASS&quot;</code> ersetzt es funktional auf Hopper: Es stellt <code>W4A16_MXFP4</code> auf SM90 zusammen mit den unquantisierten BF16- und FP8-Pro-Tensor-Pfaden bereit, und die MoE-Backend-Auflösung wird bereits automatisch auf diese herabgesetzt, wenn TRITON eine Ebene declines. Während des Migrationszeitraums arbeitet TRITON weiter und protokolliert eine einmalige Warnung. Siehe die <a href="https://github.com/NVIDIA/TensorRT-LLM#deprecation-policy">Veraltungsrichtlinie</a>.</li>
+<li><strong>[VERWERTUNG]</strong> Die <code>trtllm-serve</code>-Optionen <code>--backend</code>, <code>--moe_cluster_parallel_size</code> und <code>--metrics-log-interval</code> sowie die <code>trtllm-eval</code>-Option <code>--backend</code> sind veraltet.</li>
+<li><strong>[VERWERTUNG]</strong> <code>TorchCompileConfig.enable_piecewise_cuda_graph</code> und <code>capture_num_tokens</code>, <code>MTPDecodingConfig.num_nextn_predict_layers</code> und <code>perf_metrics_max_requests</code> sind veraltet.
+– <strong>[DEPRECATION]</strong> Die disaggregierte Bereitstellung ohne <code>internal_request_auth_key</code> ist veraltet. Legen Sie in der disaggregierten Serverkonfiguration und jeder Worker-Konfiguration denselben Schlüssel fest.</li>
+<li>Die Nutzungstelemetrie ist standardmäßig aktiviert. Um sich abzumelden, legen Sie <code>TRTLLM_NO_USAGE_STATS=1</code> oder <code>DO_NOT_TRACK=1</code> fest, übergeben Sie <code>--no-telemetry</code> an CLI oder legen Sie <code>telemetry_config=TelemetryConfig(disabled=True)</code> im LLM API fest. Siehe den <a href="developer-guide/telemetry.md">Telemetrie-Leitfaden</a>.
+– GPT-OSS verwendet standardmäßig das TRTLLM MoE-Backend auf Blackwell.</li>
+<li><code>TorchCompileConfig.max_num_streams</code> ist jetzt standardmäßig auf 3 statt auf 1 eingestellt.</li>
+</ul></section>  <p class="upstream-link"> <a href="https://github.com/NVIDIA/TensorRT-LLM/releases/tag/v1.3.0" target="_blank" rel="noopener"> Änderungsliste · Original auf GitHub <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> Quelle · Bewertet </h2>  </div> <dl class="trust-source-dl"> <div> <dt>Upstream</dt> <dd><a href="https://github.com/NVIDIA/TensorRT-LLM" target="_blank" rel="noopener">NVIDIA/TensorRT-LLM<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>Änderungsliste</dt> <dd><a href="https://github.com/NVIDIA/TensorRT-LLM/releases/tag/v1.3.0" target="_blank" rel="noopener">Original auf GitHub<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>Quelle</dt> <dd>Upstream</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <span></span> <a href="/releases/tensorrt-llm/1.2.1/"> <span class="k">Zurück →</span> <span class="t">v1.2.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">Quelle</div> <ul class="rail-list"> <li> <a href="https://github.com/NVIDIA/TensorRT-LLM/releases/tag/v1.3.0" target="_blank" rel="noopener"> <span>Original auf GitHub</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/NVIDIA/TensorRT-LLM" target="_blank" rel="noopener"> <span>NVIDIA/TensorRT-LLM</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/TensorRT-LLM/TensorRT-LLM_v1.3.0/" hreflang="zh-Hans"> <span>Chinesische Übersetzung</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Versionsverlauf</summary> <ul class="rail-list"> <li> <a href="/releases/tensorrt-llm/1.3.0/" aria-current="true"> <span class="v">v1.3.0</span> <span class="d">26-11-20</span> </a> </li><li> <a href="/releases/tensorrt-llm/1.2.1/"> <span class="v">v1.2.1</span> <span class="d">26-04-20</span> </a> </li><li> <a href="/releases/tensorrt-llm/1.2.0/"> <span class="v">v1.2.0</span> <span class="d">26-03-12</span> </a> </li><li> <a href="/releases/tensorrt-llm/1.1.0/"> <span class="v">v1.1.0</span> <span class="d">25-12-19</span> </a> </li><li> <a href="/releases/tensorrt-llm/1.0.0/"> <span class="v">v1.0.0</span> <span class="d">25-09-24</span> </a> </li><li> <a href="/releases/tensorrt-llm/0.21.0/"> <span class="v">v0.21.0</span> <span class="d">25-08-04</span> </a> </li><li> <a href="/releases/tensorrt-llm/0.20.0/"> <span class="v">v0.20.0</span> <span class="d">25-06-19</span> </a> </li><li> <a href="/releases/tensorrt-llm/0.19.0/"> <span class="v">v0.19.0</span> <span class="d">25-05-09</span> </a> </li> </ul> <a href="/de/releases/tensorrt-llm/" class="mono rail-all"> Alle anzeigen 23 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/de/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Open-Source-Release-Informationen, täglich veröffentlicht.</p> </div> <div class="footer-col"> <h3>Verfolgen</h3> <ul> <li><a href="/de/releases/">Releases</a></li> <li><a href="/de/projects/">Projekte</a></li> <li><a href="/de/releases.xml">RSS-Feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archiv</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">Chinesisches Archiv</a></li>   </ul> </div> <div class="footer-col"> <h3>Info</h3> <ul> <li><a href="/privacy/">Datenschutzrichtlinie</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release notes gehören zu ihren Upstream-Projekten.</span> <a href="/privacy/">Datenschutzrichtlinie</a> <span>Statische Website · Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Releases durchsuchen"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Suchen Sie nach Releases, Projekten, Versionen ..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

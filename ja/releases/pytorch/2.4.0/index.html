@@ -1,0 +1,431 @@
+<!DOCTYPE html><html lang="ja" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>pytorch v2.4.0 Upgrade call — STAGS NextStack</title><meta name="description" content="我的判断是：pytorch v2.4.0 是安全修补兼行为调整，建议先核对兼容项再升级。[事实] 发布页列出的条目为：扩展了 torch.compile 对 RAdam 和 Adamax 优化器的支持。编译器优化器现在展示了 SOTA 性能；修复元张量 set_() 错误地修改存储的 nbytes"><meta name="keywords" content="オープンソース release note、リリース トラッカー、changelog アグリゲーター、重大な変更、非推奨トラッカー、Kafka リリース、Spring Boot リリース、Kubernetes リリース"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ja/releases/pytorch/2.4.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ja/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="pytorch v2.4.0 Upgrade call — STAGS NextStack"><meta property="og:description" content="我的判断是：pytorch v2.4.0 是安全修补兼行为调整，建议先核对兼容项再升级。[事实] 发布页列出的条目为：扩展了 torch.compile 对 RAdam 和 Adamax 优化器的支持。编译器优化器现在展示了 SOTA 性能；修复元张量 set_() 错误地修改存储的 nbytes"><meta property="og:url" content="https://www.stags.cn/ja/releases/pytorch/2.4.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ja","description":"STAGS はインフラストラクチャおよび AI プロジェクトのリリースノートを索引化し、破壊的変更・非推奨・移行情報を英語優先の単一フィードで提供します。","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ja/releases/pytorch/2.4.0/#article","headline":"pytorch v2.4.0 Upgrade call","datePublished":"2024-07-24","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/pytorch/pytorch"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">本文へスキップ</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ja/" class="brand" aria-label="STAGS NextStack — オープンソースのリリース情報"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ja/projects/">プロジェクト</a><a href="/ja/releases/">リリース</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ja/projects/" class="navmenu-item">プロジェクト</a><a href="/ja/releases/" class="navmenu-item">リリース</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="リリースを検索"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">検索</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="言語"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">日</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="言語"> <p class="langmenu-head">言語</p> <a class="langmenu-item" href="/ja/releases/pytorch/2.4.0/" hreflang="ja" lang="ja" aria-current="true" data-on="true"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/zh/release_note/pytorch/pytorch_v2.4.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ja/">ホーム</a> <span class="sep">/</span> <a href="/ja/projects/">プロジェクト</a> <span class="sep">/</span> <a href="/ja/releases/pytorch/">pytorch</a> </nav> <h1 class="detail-title"> <span class="p">pytorch</span> v2.4.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/ja/releases/pytorch/">プロジェクトのバージョン記録<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">このページは機械翻訳です。内容は必ず英文原文をご確認ください。</span>  <span class="sep" aria-hidden="true"></span> <span class="k">上流</span> <a href="https://github.com/pytorch/pytorch" target="_blank" rel="noopener">pytorch/pytorch<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>9080 言葉 · 23 最小読み取り</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">マイナー</span> <span><span class="k">公開日</span>2024年7月24日</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ja/releases/pytorch/2.4.0/">リンクをコピー</button> </div> </header> <div class="article-body">  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">STAGS 分析</p> <div class="verdict-hd"> <h2 id="verdict-h">アップグレード判断</h2> <span class="verdict-level level-upgrade">推奨されるアップグレード</span> </div>  <div class="verdict-row"> <span class="verdict-k">誰が気にすべきか</span> <span class="verdict-tags"> <span class="tag">Python3.12</span><span class="tag">TCPStore libuv</span><span class="tag">FSDP2</span> </span> </div> <div class="verdict-row verdict-risk"> <span class="verdict-k">リスクノート</span> <span>重大な変更はありません</span> </div> <div class="verdict-row verdict-evidence"> <span class="verdict-k">根拠</span> <span class="verdict-links"> <a href="https://github.com/triton-lang/triton/pull/4335" target="_blank" rel="noopener">根拠 1<span class="ext" aria-hidden="true">↗</span></a> </span> </div>  </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">アーキテクチャを変更する</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：pytorch v2.4.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">pytorch v2.4.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">User-visible</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.com</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">torch.compile </text>
+<text x="387.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">torch.compile </text>
+<rect x="415.5" y="54" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="429.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Intra-op </text>
+<text x="429.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Default thread</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Default thread</text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#125963</text>
+<rect x="649.0" y="54" width="221.5" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="852.5" cy="70" r="5" fill="var(--amber)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch._C.</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Direct subclas</text>
+<text x="854.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Direct subclas</text>
+<text x="854.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#125558</text>
+<rect x="882.5" y="54" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.nn </text>
+<text x="896.5" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Deployment, </text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AOTInduct</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">AOTInductor CP</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">AOTInductor fr</text>
+<rect x="415.5" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.dis</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Pipeline paral</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Simplified pip</text>
+<rect x="649.0" y="186" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Distribut</text>
+<text x="663.0" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="882.5" y="186" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Eager exe</text>
+<text x="896.5" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core runtime</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TCPStore </text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Legacy TCPStor</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">libuv-based de</text>
+<rect x="415.5" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Python Cu</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Lower-level cu</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Higher-level P</text>
+<rect x="649.0" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Custom op</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unknown schema</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Custom operato</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#124520</text>
+<rect x="882.5" y="318" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Autograd </text>
+<text x="896.5" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Defaults, se</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SobolEngi</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Default dtype </text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Default dtype </text>
+<text x="387.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#126781</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MKLDNN we</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MKLDNN weights</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">MKLDNN weights</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tensor st</text>
+<text x="663.0" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoin</text>
+<text x="896.5" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">PyTorch 2.4 improves compile/deployment and distributed startup performance while tightening operator and API semantics with a few backward-incompatible behavior changes.</text>
+</svg></div> <figcaption>STAGS Research によって描かれました</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>パイトーチ v2.4.0</h1>
+<p>#PyTorch 2.4 Release Notes</p>
+<ul>
+<li>ハイライト</li>
+<li>追跡された回帰</li>
+<li>下位互換性のない変更</li>
+<li>非推奨</li>
+<li>新機能</li>
+<li>改善点</li>
+<li>バグ修正</li>
+<li>パフォーマンス</li>
+<li>ドキュメント</li>
+<li>開発者</li>
+<li>セキュリティ</li>
+</ul>
+<h2>ハイライト</h2>
+<p>PyTorch® 2.4 のリリースを発表できることを嬉しく思います。
+PyTorch 2.4 は、<code>torch.compile</code> 用の最新バージョンの Python (3.12) のサポートを追加します。
+AOTInductor のフリーズにより、AOTInductor を実行する開発者は、
+MKLDNN 重みのシリアル化。同様に、<code>libuv</code> を利用する新しいデフォルトの TCPStore サーバー バックエンドが導入されました。
+これにより、大規模なジョブを実行するユーザーの初期化時間が大幅に短縮されます。
+最後に、新しい Python カスタム オペレーター API により、カスタム カーネルの統合が以前よりも簡単になりました。
+特に <code>torch.compile</code> の場合は PyTorch に変換します。
+このリリースは、PyTorch 2.3 以降、3661 のコミットと 475 人の寄稿者で構成されています。心より感謝申し上げます。
+あなたの貢献のための専用コミュニティ。いつものように、これらを試してみて、問題があれば報告することをお勧めします。
+2.4を改良。 PyTorch 2 シリーズの使用を開始する方法の詳細については、次の Web サイトを参照してください。
+<a href="https://pytorch.org/get-started/pytorch-2.0/">はじめに</a>のページです。
+&lt;テーブル&gt;</p>
+  <tr>
+   <td>ベータ版
+   </td>
+   <td>プロトタイプ
+   </td>
+   <td>パフォーマンスの改善
+   </td>
+  </tr>
+  <tr>
+   <td>Python 3.12 torch.compile のサポート
+   </td>
+   <td>FSDP2: DTensor ベースのパラメータごとのシャーディング FSDP
+   </td>
+   <td>AWS Graviton (aarch64-linux) プロセッサ向けの torch.compile の最適化
+   </td>
+  </tr>
+  <tr>
+   <td>CPU の AOT インダクタのフリーズ
+   </td>
+   <td>torch.distributed.pipelining、簡略化されたパイプライン並列処理
+   </td>
+   <td>TorchInductor での BF16 シンボリック形状の最適化
+   </td>
+  </tr>
+  <tr>
+   <td>新しい高レベル Python カスタム オペレーター API
+   </td>
+   <td>Intel GPU はソース ビルドを通じて利用可能です
+   </td>
+   <td>CPU デバイスを利用した GenAI プロジェクトのパフォーマンスの最適化
+   </td>
+  </tr>
+  <tr>
+   <td>TCPStore のデフォルトのサーバー バックエンドを libuv に切り替える
+   </td>
+   <td>
+   </td>
+   <td>
+   </td>
+  </tr>
+  <tr>
+   <td>
+   </td>
+   <td>
+   </td>
+   <td>
+   </td>
+  </tr>
+</テーブル>
+*公開機能の投稿の完全なリストを表示するには、click [こちら](https://docs.google.com/spreadsheets/d/1TzGkWuUMF1yTe88adz1dt2mzbIsZLd3PBasy588VWgk/edit?usp=sharing) を参照してください。
+## 追跡された回帰
+### torch.compile および onnxruntime-training によるサブプロセス例外
+`onnxruntime-training` lib が次の場合に `torch.compile` を使用すると、問題 (#131070) が報告されています。
+インストールされています。この問題は v2.4.1 で修正される予定です (#131194)。環境変数を設定することでローカルで解決できます
+スクリプトを実行する前に `TORCHINDUCTOR_WORKER_START=fork`。
+### cu118 ホイールは cuda12 以前のドライバーでは動作しません
+また、triton の新しいバージョンが cuda12 より前のドライバーと互換性のない cuda 機能を使用していることも報告されました (#130684)。
+この場合の[回避策](https://github.com/triton-lang/triton/pull/4335#issuecomment-2232505298)は、
+`TRITON_PTXAS_PATH` は次のように手動で実行します (ローカルのインストール パスに従ってコードを調整します)。
+```bash
+TRITON_PTXAS_PATH=/usr/local/lib/python3.10/site-packages/torch/bin/ptxas  python script.py
+```
+## 下位互換性のない変更
+### Python フロントエンド
+#### 物理コア数に対するデフォルトの `TreadPool` サイズ (#125963)
+演算内並列処理に使用されるデフォルトのスレッド数を、論理コアの数からコアの数に変更しました。
+物理コア。これにより、CPU ワークロード実行時のコアのオーバーサブスクライブが軽減され、パフォーマンスが向上します。
+torch.set_num_threads を使用してスレッド数を目的の値に設定することで、以前の動作を回復できます。
+#### `torch.quasirandom.SobolEngine.draw` のデフォルトの dtype 処理を修正 (#126781)
+デフォルトの dtype 値は、`torch.float32` から、次で指定される現在のデフォルトの dtype に変更されました。
+`torch.get_default_dtype()` は他の API と一致します。
+#### `torch._C._TensorBase` の直接サブクラス化を禁止する (#125558)
+これは、ユーザーが Python で Tensor に近いオブジェクトを作成できるようにするために使用される内部サブクラスです。
+いくつかのチュートリアルでそのように宣伝されています。一貫性を向上させるためにこれは許可されなくなりました。すべてのユーザーは次のことを行う必要があります。
+サブクラスの torch.Tensor を直接使用します。
+### 構成可能性
+#### `torch.compile` で as_strided + ミューテーションを非合成で使用すると、エラーが発生します (#122502)
+`torch.compile` フローには、コンパイルされる領域内のすべての突然変異の機能化が含まれます。トーチ.as_strided は
+非構成的に使用できる既存のビュー操作: つまり、x.as_strided(...) を呼び出すと、as_strided はのみを呼び出します。
+新しいビューを作成するときは、x の基礎となるストレージ サイズを考慮し、現在のサイズ/ストライド/storage_offset を無視します。
+これにより、非合成的に作成された as_strided のビューでの突然変異を安全に機能化することが困難になります。
+したがって、torch.compile でサイレントな正確性の問題を危険にさらすのではなく、それらを禁止します。
+エラーとなる突然変異が続く as_strided の非構成的な使用例を以下に示します。回避できます
+この問題を解決するには、as_strided の使用法を書き直して構成的になるようにします (たとえば、別のセットを使用するか、
+as_strided の代わりにビュー操作の呼び出し、または既存のビューの代わりに基本テンソル上で直接 as_strided を呼び出します)。
+```python
+@torch.compile
+def foo(a):
+    e = a.diagonal()
+    # as_strided is being called on an existing view (e),
+    # making it non-compositional. mutations to f under torch.compile
+    # are not allowed, as we cannot easily functionalize them safely
+    f = e.as_strided((2,), (1,), 0)
+    f.add_(1.0)
+    return a
+```
+#### 登録時にカスタム操作のスキーマを検証するようになりました (#124520)
+以前は、演算子登録 API を通じてカスタム OP を登録できましたが、それに次の内容を含むスキーマを指定する必要がありました。
+PyTorch Dispatcher にとって未知のタイプ。この動作は、「不明な」型が暗黙的に存在する、TorchScript から来ています。
+これは、TorchScript インタプリタによって型変数として扱われます。ただし、通常の pytorch を介してそのようなカスタム op を呼び出すと、
+後でエラーが発生します。 2.4 以降、初めて登録するときに、登録時にエラーが発生します。
+カスタム演算子。 allow_typevars=true を使用してスキーマを構築することで、以前の動作を取得できます。
+```
+TORCH_LIBRARY(my_ns, m) {
+  // this now raises an error at registration time: bar/baz are unknown types
+  m.def("my_ns::foo(bar t) -> baz");
+  // you can get back the old behavior with the below flag
+  m.def(torch::schema("my_ns::foo(bar t) -> baz", /*allow_typevars*/ true));
+}
+```
+### Autograd フロントエンド
+#### torch.autograd.function.traceable API を削除 (#122817)
+torch.autograd.function.traceable(...) API ( is_traceable クラス属性を設定します)
+torch.autograd.Function クラスのは 2.3 で非推奨となり、現在は削除されています。
+この API は何も行わず、内部目的のみを目的としていました。
+次のコードでは 2.3 で警告が発生しましたが、API が削除されたためエラーが発生します。
+```python
+@torch.autograd.function.traceable
+class Func(torch.autograd.Function):
+    ...
+```
+### リリースエンジニアリング
+- caffe2 db を削除し、ビルド システムから配布 (#125092)
+### 最適化
+- 生の Tensor 入力の `SparseAdam` の奇妙な許容量を削除 (#127081)。
+### 分散型
+#### デバイスメッシュ
+get_group を更新し、get_all_groups を追加 (#128097)
+2.3 以前では、ユーザーは次のことを実行できます。
+```python
+mesh_2d = init_device_mesh(
+    "cuda", (2, 2), mesh_dim_names=("dp", "tp")
+)
+mesh_2d.get_group()  # This will return all sub-pgs within the mesh
+assert mesh_2d.get_group()[0] == mesh_2d.get_group(0)
+assert mesh_2d.get_group()[1] == mesh_2d.get_group(1)
+```
+ただし、2.4 以降では、ユーザーが薄暗くなった状態で `get_group` を呼び出すと、`RuntimeError` が返されます。
+代わりに、`get_all_groups` を使用する必要があります。
+```python
+mesh_2d = init_device_mesh(
+    "cuda", (2, 2), mesh_dim_names=("dp", "tp")
+)
+mesh_2d.get_group()  # This will throw a RuntimeError
+assert mesh_2d.get_all_groups()[0] == mesh_2d.get_group(0)
+assert mesh_2d.get_all_groups()[1] == mesh_2d.get_group(1)
+```
+#### パイプライン化
+torch.distributed.pipeline を廃止する (#127354)
+2.3 以前では、ユーザーは次のことを実行できます。
+```python
+import torch.distributed.pipeline # warning saying that this will be removed and users need to migrate to torch.distributed.pipelining
+```
+ただし、2.4 以降、ユーザーが上記のコードを作成すると、`ModuleNotFound` エラーが発生します。
+代わりに、`torch.distributed.pipelining` を使用する必要があります。
+```python
+import torch.distributed.pipeline # -> ModuleNotFoundError
+import torch.distributed.pipelining
+```
+### ジット
+- エイリアシングされているが等しくないテンソルのシリアル化/ディープコピーの動作を修正 (#126126)
+###FX
+フロート/プロモーション sympy 処理の完全な改良 (#126905)
+### ONNX
+- caffe2 投稿と実験を削除 (#125038)
+## 非推奨
+### Python フロントエンド
+- `torch.load` をデフォルトの `weights_only=False` 値で使用する場合のユーザー警告 (#129239、#129396、#129509)。
+  torch.load の呼び出し中にweights_only 値が指定されていない場合に警告が生成されるようになり、ユーザーに次のことを奨励します。
+  ウェイトをロードするときは最も安全な方法を採用してください。
+- デバイス固有の自動キャスト API を非推奨にする (#126062)
+  すべてのオートキャスト API は torch.amp の下に統合されており、torch.{device}.amp API のドロップイン代替品として使用できます。
+  (該当する場合はデバイス引数を渡します)。
+- Python 配列 API/Numpy の一貫性に対して torch.newaxis=None をエクスポート (#125026)
+### 構成可能性
+- eager-mode での FakeTensor.data_ptr の呼び出しを非推奨にします。 FakeTensor は有効なデータ ポインターを持たないテンソルであるため、
+  一般に、データ ポインターへのアクセスは安全ではありません。これにより、`torch.compile` が適切なエラーを提供しやすくなります。
+  PT2 に適した方法で書かれていないカスタム操作をグラフにトレースすると、メッセージが表示されます (たとえば、
+  トレースされているコード領域からテンソルのデータ ポインターに直接アクセスしてみてください)。カスタム統合の詳細
+  `torch.compile` を使用した操作は [ここ](https://dev-discuss.pytorch.org/t/guide-getting-c-custom-ops-to-work-with-torch-compile/1737) (#123292) で見つかります。
+- ダイナミックな形状:
+  - SymInt-ify mem-efficient tention forward op 署名 (#125418)
+  - item() を torch.scalar_tensor に無駄に呼び出さないようにします (#125373)
+  -constraint_range のスカラー型を Long に修正しました (#121752)
+  - メタ登録 (#122216)、vector_norm (#126772)、およびバインド解除 (#124959) を無視するガード
+  - torch._prims_common サイズの予想ストライド テストを無視する (#122370)
+  - _reshape_view_helper の安全性アサートに torch._check を使用する (#125187)
+  - tensor_split の torch._check_is_size に関するコード コメントを追加 (#125292)
+  - Collapse_view_helper サイズの min(stride, strides[idx]) を無視する (#125301)
+  - 形状が同じ場合はショートしないでください (#125188)
+### CPP
+- オートキャスト C++ API をデバイスに依存しないようにリファクタリングしました (#124359)
+### リリースエンジニアリング
+- QNNPACK サードパーティ モジュールの削除 (#126941)
+### 最適化
+- LRScheduler.print_lr を非推奨にする (#126105)
+###nn
+- `torch.nn.hardtahn` では、`min_val` を max_val より大きくすることができました (#121627)
+### 分散型
+- 分散チェックポイント (DCP)
+  distribution_state_dict の非推奨のサブモジュール機能 (#127793)
+  2.3 以前では、ユーザーは次のことを実行できます。
+  ```python
+  model = AnyModel(device=torch.device("cuda"))
+  model_state_dict = get_model_state_dict(model)
+  set_model_state_dict(
+      model,
+      model_state_dict=new_model_state_dict,
+      options=StateDictOptions(strict=False),
+  )
+<h1>Below way of calling API is also legit</h1>
+<p>model_state_dict2 = get_model_state_dict(model, submodules={model.submodule})
+set_model_state_dict(
+model,
+model_state_dict={model.submodule: new_submodel_state_dict},
+options=StateDictOptions(strict=False),
+)</p>
+<pre><code>ただし、2.4 以降では、ユーザーがサブモジュール パスを使用して `get_model_state_dict` または `set_model_state_dict` を呼び出すか、または
+state_dict を使用すると、ユーザーには機能に関する警告が表示されます。同じ機能を実現するには、ユーザーは手動で
+`get_state_dict` API から返された `state_dict` をフィルターで除外し、前に model_state_dict を前処理します。
+`set_state_dict` API に電話をかける:
+```python
+model = AnyModel(device=torch.device(&quot;cuda&quot;))
+model_state_dict = get_model_state_dict(model)
+set_model_state_dict(
+    model,
+    model_state_dict=new_model_state_dict,
+    options=StateDictOptions(strict=False),
+)
+# Deprecating warnings thrown for the below way of calling API
+model_state_dict2 = get_model_state_dict(model, submodules={model.submodule})
+set_model_state_dict(
+    model,
+    model_state_dict={model.submodule: new_submodel_state_dict},
+    options=StateDictOptions(strict=False),
+)
+</code></pre>
+<ul>
+<li>FullyShardedDataParallel (FSDP)
+FSDP.state_dict_type を非推奨にし、ユーザーを distribution_state_dict にリダイレクトする (#127794)
+2.3 以前では、ユーザーは次のことを実行できます。
+<pre><code class="language-python">model = AnyModel(device=torch.device(&quot;cuda&quot;))fsdp_model = FSDP(model)# Users can do both ways belowget_model_state_dict(model)with FSDP.state_dict_type(fsdp_model, StateDictType.FULL_STATE_DICT):    fsdp_model.state_dict()
+</code></pre>ただし、2.4 以降、ユーザーが <code>state_dict</code> を呼び出すか、FSDP.state_dict_type を使用して <code>state_dict</code> を設定すると、警告が表示されます。現在推奨されている解決策は、<code>get_model_state_dict</code> と <code>set_model_state_dict</code> を直接使用することです。
+<pre><code class="language-python">model = AnyModel(device=torch.device(&quot;cuda&quot;))fsdp_model = FSDP(model)get_model_state_dict(model)# Deprecating warnings thrown for the below way of calling APIwith FSDP.state_dict_type(fsdp_model, StateDictType.FULL_STATE_DICT):    fsdp_model.state_dict()
+</code></pre></li>
+</ul>
+<h3>プロファイラー</h3>
+<ul>
+<li>FlameGraph の使用手順を export_stacks docstring から削除 (#123102)
+import_stacks API は以前と同様に機能し続けますが、FrameGraph を使用するために docstring を削除しました。
+PyTorch は FrameGraph を所有していないため、それが適切に機能することを保証できません。</li>
+</ul>
+<h3>量子化</h3>
+<ul>
+<li>非推奨の <code>torch._aminmax</code> 演算子 (#125995) を削除します。
+代わりに <code>torch._aminmax</code> -&gt; <code>torch.aminmax</code></li>
+</ul>
+<h3>エクスポート</h3>
+<ul>
+<li>Capture_pre_autograd_graph の非推奨の開始 (#125848、#126403)</li>
+</ul></section>  <p class="upstream-link"> <a href="https://github.com/pytorch/pytorch/releases/tag/v2.4.0" target="_blank" rel="noopener"> 変更リスト · GitHub で見る <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> 出典 · レビュー済み </h2>  </div> <dl class="trust-source-dl"> <div> <dt>上流</dt> <dd><a href="https://github.com/pytorch/pytorch" target="_blank" rel="noopener">pytorch/pytorch<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>変更リスト</dt> <dd><a href="https://github.com/pytorch/pytorch/releases/tag/v2.4.0" target="_blank" rel="noopener">GitHub で見る<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>根拠</dt> <dd> <a href="https://github.com/triton-lang/triton/pull/4335" target="_blank" rel="noopener">根拠 1<span class="ext" aria-hidden="true">↗</span></a> </dd> </div> <div> <dt>出典</dt> <dd>上流</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/pytorch/2.4.1/"> <span class="k">← 次へ</span> <span class="t">v2.4.1</span> </a> <a href="/releases/pytorch/2.3.1/"> <span class="k">前へ →</span> <span class="t">v2.3.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">出典</div> <ul class="rail-list"> <li> <a href="https://github.com/pytorch/pytorch/releases/tag/v2.4.0" target="_blank" rel="noopener"> <span>GitHub で見る</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/pytorch/pytorch" target="_blank" rel="noopener"> <span>pytorch/pytorch</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/pytorch/pytorch_v2.4.0/" hreflang="zh-Hans"> <span>中国語訳</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">バージョン履歴</summary> <ul class="rail-list"> <li> <a href="/releases/pytorch/2.15.0/"> <span class="v">v2.15.0</span> <span class="d">26-10-28</span> </a> </li><li> <a href="/releases/pytorch/2.14.1/"> <span class="v">v2.14.1</span> <span class="d">26-09-30</span> </a> </li><li> <a href="/releases/pytorch/2.14.0/"> <span class="v">v2.14.0</span> <span class="d">26-09-02</span> </a> </li><li> <a href="/releases/pytorch/2.13.0/"> <span class="v">v2.13.0</span> <span class="d">26-07-08</span> </a> </li><li> <a href="/releases/pytorch/2.12.1/"> <span class="v">v2.12.1</span> <span class="d">26-06-18</span> </a> </li><li> <a href="/releases/pytorch/2.12.0/"> <span class="v">v2.12.0</span> <span class="d">26-05-13</span> </a> </li><li> <a href="/releases/pytorch/2.11.0/"> <span class="v">v2.11.0</span> <span class="d">26-03-23</span> </a> </li><li> <a href="/releases/pytorch/2.10.0/"> <span class="v">v2.10.0</span> <span class="d">26-01-21</span> </a> </li> </ul> <a href="/ja/releases/pytorch/" class="mono rail-all"> すべての 20 件を見る →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ja/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>オープンソースのリリース インテリジェンスが毎日公開されます。</p> </div> <div class="footer-col"> <h3>追跡</h3> <ul> <li><a href="/ja/releases/">リリース</a></li> <li><a href="/ja/projects/">プロジェクト</a></li> <li><a href="/ja/releases.xml">RSS フィード</a></li> </ul> </div> <div class="footer-col"> <h3>アーカイブ</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">中文アーカイブ</a></li>   </ul> </div> <div class="footer-col"> <h3>情報</h3> <ul> <li><a href="/privacy/">プライバシーポリシー</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release note は上流プロジェクトに属します。</span> <a href="/privacy/">プライバシーポリシー</a> <span>静的サイト・Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="リリースを検索"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="リリース、プロジェクト、バージョンを検索…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

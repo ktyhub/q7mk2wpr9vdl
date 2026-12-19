@@ -1,0 +1,210 @@
+<!DOCTYPE html><html lang="de" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>druid 0.15.0-incubating Performance — STAGS NextStack</title><meta name="description" content="Für SQL, Batch-Ingest, ORC/GCP oder Kafka; Wenn Sie sich auf die automatische Segmentzusammenführung verlassen, fügen Sie ein Segment in eine Datenbank ein"><meta name="keywords" content="Open-Source-release notes, Release-Tracker, changelog-Aggregator, Breaking Changes, Deprecation-Tracker, Kafka-Releases, Spring Boot-Releases, Kubernetes-Releases"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/de/releases/druid/0.15.0-incubating/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/de/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="druid 0.15.0-incubating Performance — STAGS NextStack"><meta property="og:description" content="Für SQL, Batch-Ingest, ORC/GCP oder Kafka; Wenn Sie sich auf die automatische Segmentzusammenführung verlassen, fügen Sie ein Segment in eine Datenbank ein"><meta property="og:url" content="https://www.stags.cn/de/releases/druid/0.15.0-incubating/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="de_DE"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"de","description":"STAGS indexiert Release Notes aus Infrastruktur- und KI-Projekten – Breaking Changes, Deprecations und Migrationen – in einem englischsprachigen Feed.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/de/releases/druid/0.15.0-incubating/#article","headline":"druid 0.15.0-incubating Performance","datePublished":"2019-06-27","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/druid"},"opinion":"Für SQL, Batch-Ingest, ORC/GCP oder Kafka; Wenn Sie sich auf die automatische Segmentzusammenführung verlassen, fügen Sie ein Segment in eine Datenbank ein"}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">Zum Inhalt springen</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/de/" class="brand" aria-label="STAGS NextStack — Release-Informationen für Open Source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/de/projects/">Projekte</a><a href="/de/releases/">Releases</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/de/projects/" class="navmenu-item">Projekte</a><a href="/de/releases/" class="navmenu-item">Releases</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Releases durchsuchen"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Suche</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Sprache"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">DE</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Sprache"> <p class="langmenu-head">Sprache</p> <a class="langmenu-item" href="/de/releases/druid/0.15.0-incubating/" hreflang="de" lang="de" aria-current="true" data-on="true"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/zh/release_note/druid/druid_druid-0.15.0-incubating/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/de/">Startseite</a> <span class="sep">/</span> <a href="/de/projects/">Projekte</a> <span class="sep">/</span> <a href="/de/releases/druid/">druid</a> </nav> <h1 class="detail-title"> <span class="p">druid</span> 0.15.0-incubating </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/de/releases/druid/">Project release records<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">Diese Seite ist maschinell übersetzt. Maßgeblich ist der englische Originaltext.</span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/apache/druid" target="_blank" rel="noopener">apache/druid<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>1582 Worte · 8 Min. gelesen</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">Minor</span> <span><span class="k">Veröffentlicht</span>27. Juni 2019</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/de/releases/druid/0.15.0-incubating/">Link kopieren</button> </div> </header> <div class="article-body">  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">STAGS-ANALYSE</p> <div class="verdict-hd"> <h2 id="verdict-h">Upgrade-Urteil</h2> <span class="verdict-level level-upgrade">Empfohlenes Upgrade</span> </div> <p class="verdict-text">Für SQL, Batch-Ingest, ORC/GCP oder Kafka; Wenn Sie sich auf die automatische Segmentzusammenführung verlassen, fügen Sie ein Segment in eine Datenbank ein</p> <div class="verdict-row"> <span class="verdict-k">Wen sollte das interessieren</span> <span class="verdict-tags"> <span class="tag">Für SQL, Batch-Ingest, ORC/GCP oder Kafka</span><span class="tag">Cluster, die sich noch auf dem alten Broker befinden, müssen zunächst Kafka aktualisieren</span> </span> </div> <div class="verdict-row verdict-risk"> <span class="verdict-k">Risikohinweis</span> <span>Cluster, die sich noch auf dem alten Broker befinden, müssen zuerst Kafka aktualisieren, da sonst der Kafka-Indexierungsdienst mit 0.15.0 nicht funktioniert.</span> </div> <div class="verdict-row verdict-evidence"> <span class="verdict-k">Beweis</span> <span class="verdict-links"> <a href="https://github.com/apache/druid/pull/7572" target="_blank" rel="noopener">Beweis 1<span class="ext" aria-hidden="true">↗</span></a><a href="https://github.com/apache/druid/pull/7531" target="_blank" rel="noopener">Beweis 2<span class="ext" aria-hidden="true">↗</span></a><a href="https://github.com/apache/druid/pull/6430" target="_blank" rel="noopener">Beweis 3<span class="ext" aria-hidden="true">↗</span></a> </span> </div>  </section>    <section data-strength="weak" class="prose analysis-body"><h1>Druide Druide-0.15.0-incubating</h1>
+<p>Apache Druid 0.15.0-incubating enthält über 250 neue Funktionen, Leistungs-/Stabilitäts-/Dokumentationsverbesserungen und Fehlerbehebungen von 39 Mitwirkenden. Zu den wichtigsten neuen Funktionen und Verbesserungen gehören:</p>
+<ul>
+<li>Neue Data Loader-Benutzeroberfläche</li>
+<li>Unterstützt transaktionales Kafka-Thema</li>
+<li>Neue Abfrage zum gleitenden Durchschnitt</li>
+<li>Zeitreihenfolge für Scan-Abfrage</li>
+<li>New Moments Sketch-Aggregator</li>
+<li>SQL-Erweiterungen</li>
+<li>Leichtes Suchmodul für Router</li>
+<li>Kern-ORC-Erweiterung</li>
+<li>Kern-GCP-Erweiterung</li>
+<li>Dokumentverbesserungen
+Die vollständige Liste der Änderungen finden Sie hier: https://github.com/apache/incubator-druid/pulls?q=is%3Apr+is%3Aclosed+milestone%3A0.15.0
+Die Dokumentation für diese Version finden Sie unter: http://druid.apache.org/docs/0.15.0-incubating/</li>
+</ul>
+<h1>Highlights</h1>
+<h2>Neue Data Loader-Benutzeroberfläche (Teil der Stapelindizierung)</h2>
+<img width="1440" alt="0 15 0-data-loader" src="https://user-images.githubusercontent.com/2322288/59154870-f41b3d80-8a30-11e9-97d4-18800d91402d.png">
+Druid verfügt über eine neue Data Loader-Benutzeroberfläche, die in die [Druid Console] (http://druid.apache.org/docs/latest/operations/management-uis.html#druid-console) integriert ist. Die neue Data Loader-Benutzeroberfläche zeigt einige Stichprobendaten an, um die Aufnahmespezifikation einfach zu überprüfen, und generiert automatisch die endgültige Aufnahmespezifikation. Von den Benutzern wird erwartet, dass sie problemlos Batch-Indexaufgaben ausführen, anstatt selbst eine JSON-Spezifikation zu schreiben.
+Hinzugefügt von @vogievetsky und @dclim in https://github.com/apache/incubator-druid/pull/7572 bzw. https://github.com/apache/incubator-druid/pull/7531,.
+## Unterstützen Sie Kafka-Transaktionsthemen
+Der Kafka-Indexierungsdienst unterstützt jetzt Kafka Transactional Topics.
+Bitte beachten Sie, dass nach dieser Änderung nur noch Kafka 0.11.0 oder spätere Versionen unterstützt werden.
+Hinzugefügt von @surekhasaharan in https://github.com/apache/incubator-druid/pull/6496.
+## Neue Abfrage zum gleitenden Durchschnitt
+Zur Berechnung des [gleitenden Durchschnitts] (https://en.wikipedia.org/wiki/Moving_average) wurde ein neuer Abfragetyp eingeführt. 
+Weitere Einzelheiten finden Sie unter http://druid.apache.org/docs/0.15.0-incubating/development/extensions-contrib/moving-average-query.html.
+Hinzugefügt von @yurmix in https://github.com/apache/incubator-druid/pull/6430.
+## Zeitreihenfolge für Scan-Abfrage
+Der Abfragetyp „Scan“ unterstützt jetzt die Zeitreihenfolge. Weitere Einzelheiten finden Sie unter http://druid.apache.org/docs/0.15.0-incubating/querying/scan-query.html#time-ordering.
+Hinzugefügt von @justinborromeo in https://github.com/apache/incubator-druid/pull/7133.
+## New Moments Sketch Aggregator
+Die [Momente-Skizze](https://github.com/stanford-futuredata/momentsketch) ist ein neuer Skizzentyp für die ungefähre Quantilberechnung. Weitere Einzelheiten finden Sie unter http://druid.apache.org/docs/0.15.0-incubating/development/extensions-contrib/momentsketch-quantiles.html.
+Hinzugefügt von @edgan8 in https://github.com/apache/incubator-druid/pull/6581.
+## SQL-Verbesserungen
+Die Druiden-Community hat sich bemüht, die SQL-Unterstützung zu verbessern, und nun ist dies nicht mehr experimentell.
+### Neue SQL-Funktionen
+- LPAD- und RPAD-Funktionen wurden von @xueyumusic in https://github.com/apache/incubator-druid/pull/7388. hinzugefügt
+- Die Funktionen DEGREES und RADIANS wurden von @xueyumusic in https://github.com/apache/incubator-druid/pull/7336. hinzugefügt
+– Die Funktion STRING_FORMAT wurde von @gianm in https://github.com/apache/incubator-druid/pull/7327. hinzugefügt
+– Die Funktion PARSE_LONG wurde von @gianm in https://github.com/apache/incubator-druid/pull/7326. hinzugefügt
+- ROUND-Funktion wurde von @gianm in https://github.com/apache/incubator-druid/pull/7224. hinzugefügt
+- Trigonometrische Funktionen wurden von @xueyumusic in https://github.com/apache/incubator-druid/pull/7182. hinzugefügt
+### Automatische Vervollständigung in der Druid-Konsole
+<img width="915" alt="0 15 0-autocomplete" src="https://user-images.githubusercontent.com/2322288/59154863-e9f93f00-8a30-11e9-8232-a8e5cafd43bb.png">
+Druid Console unterstützt jetzt die automatische Vervollständigung für SQL.
+Hinzugefügt von @shuqi7 in https://github.com/apache/incubator-druid/pull/7244.
+### Zeitgesteuerte Scan-Unterstützung für SQL
+Druid SQL unterstützt zeitgesteuerte Scan-Abfragen.
+Hinzugefügt von @justinborromeo in https://github.com/apache/incubator-druid/pull/7373.
+## Lookups-Ansicht zur Webkonsole hinzugefügt
+<img width="1439" alt="0 15 0-lookup-view" src="https://user-images.githubusercontent.com/2322288/59154856-ce8e3400-8a30-11e9-812f-ea46e0effaae.png">
+Sie können Ihre Suchvorgänge jetzt direkt über die Webkonsole konfigurieren.
+Hinzugefügt von @shuqi7 in https://github.com/apache/incubator-druid/pull/7259.
+## Verschiedene Verbesserungen der Webkonsole
+#### „NoSQL“-Modus: https://github.com/apache/incubator-druid/pull/7493 [@shuqi7]
+Die Webkonsole verfügt jetzt über einen Sicherungsmodus, der es ihr ermöglicht, optimal zu funktionieren, wenn DruidSQL deaktiviert oder nicht verfügbar ist.
+#### Komprimierungskonfigurationsdialog hinzugefügt: https://github.com/apache/incubator-druid/pull/7242 [@shuqi7]
+Sie können jetzt die Einstellungen für die automatische Komprimierung für eine Datenquelle in der Datenquellenansicht konfigurieren.
+#### Abfrage automatisch umbrechen mit Limit: https://github.com/apache/incubator-druid/pull/7449 [@vogievetsky]
+<img width="390" alt="0 15 0-misc" src="https://user-images.githubusercontent.com/2322288/59154873-05644a00-8a31-11e9-88cf-81441d321b37.png">
+Die Konsolenabfrageansicht umschließt nun (standardmäßig) DruidSQL-Abfragen mit einem `SELECT * FROM (...) LIMIT 1000`, sodass Sie Abfragen wie `SELECT * FROM your_table` eingeben können, ohne sich Gedanken über die Auswirkungen auf den Cluster machen zu müssen. Sie können weiterhin „rohe“ Abfragen senden, indem Sie die Option im `...`-Menü auswählen.
+#### SQL-Erklärungsabfrage: https://github.com/apache/incubator-druid/pull/7402 [@shuqi7]
+Sie können jetzt im Menü `...` in der Abfrageansicht auf cliklicken, um eine Erläuterung der DruidSQL-Abfrage zu erhalten.
+#### Oberfläche `is_overshadowed` als Spalte in der Segmenttabelle https://github.com/apache/incubator-druid/pull/7555, https://github.com/apache/incubator-druid/pull/7425 [@shuqi7][@surekhasaharan]
+Die Spalte `is_overshadowed` stellt dar, dass dieses Segment von allen veröffentlichten Segmenten überschattet wird. Es kann nützlich sein, zu sehen, welche Segmente von historischen Daten geladen werden sollen. Weitere Einzelheiten finden Sie unter http://druid.apache.org/docs/0.15.0-incubating/querying/sql.html.
+#### Verbesserte Status-Benutzeroberfläche für Aktionen zu Aufgaben, Vorgesetzten und Datenquellen: https://github.com/apache/incubator-druid/pull/7528 [shuqi7]
+Diese PR verdichtet die Aktionsliste zu einem übersichtlichen Menü und zeigt den detaillierten Status für Vorgesetzte und Aufgaben an. Außerdem wurden neue Aktionen für Datenquellen rund um das Laden und Löschen von Daten nach Intervallen hinzugefügt.
+## Light Lookup-Modul für Router
+Für Router wurde ein Light-Lookup-Modul eingeführt, das jetzt nur noch ein Minimum an Speicher benötigt. Informationen zur grundlegenden Speicheroptimierung finden Sie unter http://druid.apache.org/docs/0.15.0-incubating/operations/basic-cluster-tuning.html#router.
+Hinzugefügt von @clintropolis in https://github.com/apache/incubator-druid/pull/7222.
+## Kern-ORC-Erweiterung
+Die ORC-Erweiterung wird jetzt zu einer Kernerweiterung hochgestuft. Bitte lesen Sie den folgenden Abschnitt „Aktualisierung von 0.14.0-incubating und früher“, wenn Sie die ORC-Erweiterung in einer früheren Version von Druid verwenden.
+Hinzugefügt von @clintropolis in https://github.com/apache/incubator-druid/pull/7138.
+## Kern-GCP-Erweiterung
+Die GCP-Erweiterung wird jetzt zu einer Kernerweiterung hochgestuft. Bitte lesen Sie den folgenden Abschnitt „Aktualisierung von 0.14.0-incubating und früher“, wenn Sie die GCP-Erweiterung in einer früheren Version von Druid verwenden.
+Hinzugefügt von @drcrallen in https://github.com/apache/incubator-druid/pull/6953.
+## Dokumentverbesserungen
+### Beispielkonfigurationen und Skripte für die Bereitstellung auf einem einzelnen Computer
+Zur einfachen Einrichtung einer einzelnen Maschine wurden mehrere Konfigurationen und Skripte hinzugefügt. Weitere Informationen finden Sie unter http://druid.apache.org/docs/0.15.0-incubating/operations/single-server.html.
+Hinzugefügt von @jon-wei in https://github.com/apache/incubator-druid/pull/7590.
+### Tool zur Migration von lokalen Deep Storage/Derby-Metadaten
+Für die einfache Migration von einer Einzelmaschine zu einer Clusterumgebung wurde ein neues Tool hinzugefügt. Weitere Informationen finden Sie unter http://druid.apache.org/docs/0.15.0-incubating/operations/deep-storage-migration.html.
+Hinzugefügt von @jon-wei in https://github.com/apache/incubator-druid/pull/7598.
+### Dokument für grundlegende Tuning-Anleitung
+Dokumente für die grundlegende Tuning-Anleitung wurden hinzugefügt. Einzelheiten finden Sie unter http://druid.apache.org/docs/0.15.0-incubating/operations/basic-cluster-tuning.html.
+Hinzugefügt von @jon-wei in https://github.com/apache/incubator-druid/pull/7629.
+## Sicherheitsverbesserung
+Die Druid-Systemtabelle erfordert jetzt nur noch obligatorische Berechtigungen anstelle der Leseberechtigung für die gesamte `sys`-Datenbank. Weitere Informationen finden Sie unter http://druid.apache.org/docs/0.15.0-incubating/development/extensions-core/druid-basic-security.html.
+Hinzugefügt von @jon-wei in https://github.com/apache/incubator-druid/pull/7579.
+## Veraltet/entfernt
+### Unterstützung für automatische Segmentzusammenführung einstellen
+Die automatische Segmentzusammenführung durch den Koordinator wird nicht mehr unterstützt. Bitte verwenden Sie stattdessen [automatische Komprimierung](http://druid.apache.org/docs/0.15.0-incubating/design/coordinator.html#compacting-segments).
+Hinzugefügt von @jihoonson in #6883.
+### Unterstützung für das `insert-segment-to-db`-Tool eingestellt
+In Druid 0.14.x oder früher speichert Druid zusätzlich zum Metadatenspeicher Segmentmetadaten (`descriptor.json`-Datei) im Deep Storage. Dieses Verhalten hat sich in 0.15.0 geändert und die Segmentmetadatendatei wird nicht mehr im Deep Storage gespeichert. Aus diesem Grund wird auch das Tool `insert-segment-to-db` nicht mehr unterstützt, da es auf Basis von `descriptor.json`-Dateien im Deep Storage funktioniert. Einzelheiten finden Sie unter http://druid.apache.org/docs/0.15.0-incubating/operations/insert-segment-db.html.
+Bitte beachten Sie, dass der Kill-Task fehlschlägt, wenn Sie HDFS als Deep Storage verwenden und die Datei `descriptor.json` in 0.14.x oder früheren Versionen fehlt.
+Hinzugefügt von @jihoonson in https://github.com/apache/incubator-druid/pull/6911.
+### „useFallback“-Konfiguration für SQL entfernt
+Diese Option wurde entfernt, da sie nicht skalierbare Abfragepläne generiert und mit einigen SQL-Funktionen nicht funktioniert.
+Hinzugefügt von @gianm in https://github.com/apache/incubator-druid/pull/7567.
+### Ein öffentliches API in `CompressionUtils` für Erweiterungsentwickler entfernt
+`public static void gunzip(File pulledFile, File outDir)` wurde in https://github.com/apache/incubator-druid/pull/6908 von @clintropolis entfernt.
+## Andere Verhaltensänderungen
+### Der Koordinator wartet auf die Initialisierung, bevor er den Startvorgang abschließt
+Eine neue Konfiguration (`druid.coordinator.segment.awaitInitializationOnStart`) wurde hinzugefügt, um den Koordinator auf die Initialisierung der Segmentansicht warten zu lassen. Diese Option ist standardmäßig aktiviert.
+Hinzugefügt von @QiuMM in https://github.com/apache/incubator-druid/pull/6847.
+### Verhaltensänderung des Koordinators API
+Der Koordinator fragt regelmäßig Segmentmetadateninformationen aus dem Metadatenspeicher ab und speichert sie im Speicher zwischen. In Druid 0.14.x oder früher werden durch das Entfernen von Segmenten über Koordinator-APIs (`/druid/coordinator/v1/datasources/{dataSourceName}` und `/druid/coordinator/v1/datasources/{dataSourceName}/segments/{segmentId}`) sofort der Segmentcache im Arbeitsspeicher und der Metadatenspeicher aktualisiert. Dieses Verhalten hat sich jedoch in 0.15.0 geändert und der Cache wird pro Abfrage aktualisiert, anstatt sofort beim Entfernen aktualisiert zu werden. Die folgenden APIs können entfernte Segmente über die oben genannten API-Aufrufe zurückgeben, bis der Cache in der nächsten Abfrage aktualisiert wird.
+- `/druid/coordinator/v1/metadata/datasources/{dataSourceName}`
+- `/druid/coordinator/v1/metadata/datasources/{dataSourceName}/segments`
+- `/druid/coordinator/v1/metadata/datasources/{dataSourceName}/segments/{segmentId}`
+- `/druid/coordinator/v1/metadata/datasources`
+- `/druid/coordinator/v1/loadstatus`
+Die folgenden Metriken können auch entfernte Segmente über die oben genannten API-Aufrufe enthalten, bis der Cache in der nächsten Umfrage aktualisiert wird.
+- `segment/unavailable/count`
+- `segment/underReplicated/count`
+Dieses Verhalten wurde in https://github.com/apache/incubator-druid/pull/7595 von @surekhasaharan geändert.
+### Eintragssuche API Änderung
+Der `/druid/coordinator/v1/lookups/config` API gibt jetzt zusätzlich zu den in der dynamischen Konfiguration bekannten Ebenen eine Liste der derzeit im Cluster aktiven Ebenen zurück.
+Hinzugefügt von @clintropolis in https://github.com/apache/incubator-druid/pull/7647.
+### Zookeeper Verlust
+Mit einer neuen Konfiguration (`druid.zk.service.terminateDruidProcessOnConnectFail`) können Druid-Prozesse sich selbst beenden, wenn die Verbindung zu ZooKeeper getrennt wird.
+Hinzugefügt von @michael-trelinski in https://github.com/apache/incubator-druid/pull/6740.
+# Aktualisierung von 0.14.0-incubating und früher
+## Minimale kompatible Kafka-Versionsänderung für den Kafka-Indexdienst
+Kafka 0.11.x oder spätere Versionen werden erst nach https://github.com/apache/incubator-druid/pull/6496. unterstützt. Bitte denken Sie darüber nach, die Kafka-Version zu aktualisieren, wenn Sie eine ältere Version verwenden.
+## ORC-Erweiterungsänderungen
+Die ORC-Erweiterung wurde zur `core`-Erweiterung hochgestuft. Stellen Sie bei der Bereitstellung von 0.15.0-incubating sicher, dass Ihr `extensions`-Verzeichnis keine älteren Versionen der Erweiterung `druid-orc-extensions` enthält.
+Darüber hinaus ist die JSON-Spezifikation für die Aufnahmeaufgabe *inkompatibel* und muss geändert werden, um mit der neueren `core`-Erweiterung zu funktionieren, obwohl die neue Kernerweiterung alle Daten indizieren kann, die die alte `contrib`-Erweiterung konnte. 
+So migrieren Sie zu 0.15.0-incubating:
+* In `inputSpec` von `ioConfig` muss `inputFormat` von `"org.apache.hadoop.hive.ql.io.orc.OrcNewInputFormat"` in geändert werden 
+`"org.apache.orc.mapreduce.OrcInputFormat"`
+* Die Erweiterung `contrib` unterstützte eine `typeString`-Eigenschaft, die das Schema der bereitstellte
+ORC-Datei, deren Typen im Wesentlichen korrekt sein mussten, vor allem aber nicht die Spaltennamen, was das Umbenennen der Spalten erleichterte. In der `core`-Erweiterung kann die Spaltenumbenennung mit [`flattenSpec`-Ausdrücken](http://druid.apache.org/docs/0.15.0-incubating/ingestion/flatten-json.html) erreicht werden.
+* Die `contrib`-Erweiterung unterstützte eine `mapFieldNameFormat`-Eigenschaft, die eine Möglichkeit bot, eine Dimension anzugeben, um `OrcMap`-Spalten mit primitiven Typen zu reduzieren. Diese Funktionalität wurde auch durch [`flattenSpec`-Ausdrücke](http://druid.apache.org/docs/0.15.0-incubating/ingestion/flatten-json.html) ersetzt.
+Weitere Details und Beispiele finden Sie unter http://druid.apache.org/docs/0.15.0-incubating/development/extensions-core/orc.html.
+## GCP-Erweiterungsänderungen
+Die GCP-Erweiterung wurde zur `core`-Erweiterung hochgestuft. Stellen Sie bei der Bereitstellung von 0.15.0-incubating sicher, dass Ihr `extensions`-Verzeichnis keine älteren Versionen der `druid-google-extensions`-Erweiterung enthält.
+## Die automatische Segmentzusammenführung wurde gelöscht
+Die Koordinatorkonfiguration für die automatische Segmentzusammenführung (`druid.coordinator.merge.on`) wird nicht mehr unterstützt. Bitte verwenden Sie stattdessen [automatische Komprimierung](http://druid.apache.org/docs/0.15.0-incubating/design/coordinator.html#compacting-segments).
+## `descriptor.json`-Metadatendatei im Deep Storage entfernt
+Die Segmentmetadatendatei (`descriptor.json`) wird nicht mehr im Deep Storage gespeichert. Wenn Sie HDFS als Deep Storage verwenden und ein Rollback auf 0.14.x oder früher durchführen müssen, bedenken Sie bitte, dass der Kill-Task aufgrund der fehlenden `descriptor.json`-Dateien fehlschlagen könnte. 
+# Credits
+Vielen Dank an alle, die zu dieser Veröffentlichung beigetragen haben!
+@a2l007
+@asdf2014
+@capistrant
+@clintropolis
+@dampcake
+@dclim
+@donbowman
+@drcrallen
+@Dylan1312
+@edgan8
+@es1220
+@esevastyanov
+@FaxianZhao
+@fjy
+@gianm
+@glasser
+@hpandeycodeit
+@jihoonson
+@jon-wei
+@jorbay-au
+@justinborromeo
+@kamaci
+@KazuhitoT
+@leventov
+@lxqfy
+@michael-trelinski
+@peferron
+@puneetjaiswal
+@QiuMM
+@richardstartin
+@samarthjain
+@scrawfor
+@shuqi7
+@surekhasaharan
+@venkatramanp
+@vogievetsky
+@xueyumusic
+@xvrl
+@yurmix
+---
+> **Quelle** [Apache/Druid](https://github.com/apache/druid) · `druid-0.15.0-incubating` · 27.06.2019 · [Upstream-Version](https://github.com/apache/druid/releases/tag/druid-0.15.0-incubating)
+*Zum Indexieren wörtlich gespiegelt. Alle Rechte liegen beim Upstream-Projekt.*</section>  <p class="upstream-link"> <a href="https://github.com/apache/druid/releases/tag/0.15.0-incubating" target="_blank" rel="noopener"> Änderungsliste · Original auf GitHub <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> Quelle · Bewertet </h2>  </div> <dl class="trust-source-dl"> <div> <dt>Upstream</dt> <dd><a href="https://github.com/apache/druid" target="_blank" rel="noopener">apache/druid<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>Änderungsliste</dt> <dd><a href="https://github.com/apache/druid/releases/tag/0.15.0-incubating" target="_blank" rel="noopener">Original auf GitHub<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>Beweis</dt> <dd> <a href="https://github.com/apache/druid/pull/7572" target="_blank" rel="noopener">Beweis 1<span class="ext" aria-hidden="true">↗</span></a><a href="https://github.com/apache/druid/pull/7531" target="_blank" rel="noopener">Beweis 2<span class="ext" aria-hidden="true">↗</span></a><a href="https://github.com/apache/druid/pull/6430" target="_blank" rel="noopener">Beweis 3<span class="ext" aria-hidden="true">↗</span></a> </dd> </div> <div> <dt>Quelle</dt> <dd>Upstream</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/druid/0.15.1-incubating/"> <span class="k">← Weiter</span> <span class="t">0.15.1-incubating</span> </a> <a href="/releases/druid/0.14.2-incubating/"> <span class="k">Zurück →</span> <span class="t">0.14.2-incubating</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">Quelle</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/druid/releases/tag/0.15.0-incubating" target="_blank" rel="noopener"> <span>Original auf GitHub</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/apache/druid" target="_blank" rel="noopener"> <span>apache/druid</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/druid/druid_druid-0.15.0-incubating/" hreflang="zh-Hans"> <span>Chinesische Übersetzung</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div> <div class="rail-card"> <div class="rail-title">Project deep dive</div> <ul class="rail-list"> <li> <a href="/zh/analysis/druid/"> <span>Project deep dive →（中文）</span> <span class="d" aria-hidden="true">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Versionsverlauf</summary> <ul class="rail-list"> <li> <a href="/releases/druid/39.0.0/"> <span class="v">39.0.0</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/druid/38.0.0/"> <span class="v">38.0.0</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/druid/37.0.0/"> <span class="v">37.0.0</span> <span class="d">26-05-08</span> </a> </li><li> <a href="/releases/druid/36.0.0/"> <span class="v">36.0.0</span> <span class="d">26-02-09</span> </a> </li><li> <a href="/releases/druid/35.0.1/"> <span class="v">35.0.1</span> <span class="d">25-12-15</span> </a> </li><li> <a href="/releases/druid/35.0.0/"> <span class="v">35.0.0</span> <span class="d">25-11-18</span> </a> </li><li> <a href="/releases/druid/34.0.0/"> <span class="v">34.0.0</span> <span class="d">25-08-11</span> </a> </li><li> <a href="/releases/druid/33.0.0/"> <span class="v">33.0.0</span> <span class="d">25-04-29</span> </a> </li> </ul> <a href="/de/releases/druid/" class="mono rail-all"> Alle anzeigen 71 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/de/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Open-Source-Release-Informationen, täglich veröffentlicht.</p> </div> <div class="footer-col"> <h3>Verfolgen</h3> <ul> <li><a href="/de/releases/">Releases</a></li> <li><a href="/de/projects/">Projekte</a></li> <li><a href="/de/releases.xml">RSS-Feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archiv</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">Chinesisches Archiv</a></li>   </ul> </div> <div class="footer-col"> <h3>Info</h3> <ul> <li><a href="/privacy/">Datenschutzrichtlinie</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release notes gehören zu ihren Upstream-Projekten.</span> <a href="/privacy/">Datenschutzrichtlinie</a> <span>Statische Website · Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Releases durchsuchen"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Suchen Sie nach Releases, Projekten, Versionen ..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

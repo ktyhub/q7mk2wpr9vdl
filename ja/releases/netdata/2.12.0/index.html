@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang="ja" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>netdata v2.12.0 Release review — STAGS NextStack</title><meta name="description" content="The v2.12.0 build of the Netdata Agent for Windows has been discovered to have serious stability issues that cause it to crash randomly on startup due to a"><meta name="keywords" content="オープンソース release note、リリース トラッカー、changelog アグリゲーター、重大な変更、非推奨トラッカー、Kafka リリース、Spring Boot リリース、Kubernetes リリース"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ja/releases/netdata/2.12.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ja/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="netdata v2.12.0 Release review — STAGS NextStack"><meta property="og:description" content="The v2.12.0 build of the Netdata Agent for Windows has been discovered to have serious stability issues that cause it to crash randomly on startup due to a"><meta property="og:url" content="https://www.stags.cn/ja/releases/netdata/2.12.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ja","description":"STAGS はインフラストラクチャおよび AI プロジェクトのリリースノートを索引化し、破壊的変更・非推奨・移行情報を英語優先の単一フィードで提供します。","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ja/releases/netdata/2.12.0/#article","headline":"netdata v2.12.0 Release review","datePublished":"2026-09-30","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/netdata/netdata"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">本文へスキップ</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ja/" class="brand" aria-label="STAGS NextStack — オープンソースのリリース情報"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ja/projects/">プロジェクト</a><a href="/ja/releases/">リリース</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ja/projects/" class="navmenu-item">プロジェクト</a><a href="/ja/releases/" class="navmenu-item">リリース</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="リリースを検索"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">検索</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="言語"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">日</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="言語"> <p class="langmenu-head">言語</p> <a class="langmenu-item" href="/ja/releases/netdata/2.12.0/" hreflang="ja" lang="ja" aria-current="true" data-on="true"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/zh/release_note/netdata/netdata_2.12.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ja/">ホーム</a> <span class="sep">/</span> <a href="/ja/projects/">プロジェクト</a> <span class="sep">/</span> <a href="/ja/releases/netdata/">netdata</a> </nav> <h1 class="detail-title"> <span class="p">netdata</span> v2.12.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/ja/releases/netdata/">プロジェクトのバージョン記録<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">このページは機械翻訳です。内容は必ず英文原文をご確認ください。</span>  <span class="sep" aria-hidden="true"></span> <span class="k">上流</span> <a href="https://github.com/netdata/netdata" target="_blank" rel="noopener">netdata/netdata<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>4831 言葉 · 13 最小読み取り</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">マイナー</span> <span><span class="k">公開日</span>2026年9月30日</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ja/releases/netdata/2.12.0/">リンクをコピー</button> </div> </header> <div class="article-body">    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">アーキテクチャを変更する</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：netdata v2.12.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">netdata v2.12.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Dashboard ta</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Windows i</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">v2.12.0 instal</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">pulled from re</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Traces ta</text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Early Access t</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">otel-trac</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">query Function</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">otel.yaml</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no trace reten</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">retention conf</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">BMC log v</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="932.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">on-demand BMC </text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Dynamic C</text>
+<text x="974.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">reported accep</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="974.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">reports accept</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Deployment, </text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">go.d auto</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">secret referen</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">secret referen</text>
+<rect x="415.5" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SNMP topo</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">technical-prev</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">per-walk diagn</text>
+<rect x="649.0" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Windows a</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">v2.12.0 build </text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fix deferred t</text>
+<rect x="882.5" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Node deco</text>
+<text x="896.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">node decommiss</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Collectors, </text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">go.d/redf</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="257.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">out-of-band BM</text>
+<rect x="285.8" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="359.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="299.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Ceph coll</text>
+<text x="299.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">previous imple</text>
+<text x="361.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="299.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">rebuilt as Pro</text>
+<rect x="389.6" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="403.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">S3 Object</text>
+<text x="403.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">added</text>
+<rect x="493.3" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="567.1" cy="334" r="5" fill="var(--accent)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SMBIOS Me</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no DIMM baseli</text>
+<text x="569.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">flags missing </text>
+<rect x="597.1" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="670.9" cy="334" r="5" fill="var(--accent)"/>
+<text x="611.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OTLP/gRPC</text>
+<text x="611.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ingested metri</text>
+<text x="672.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="611.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">also ingests t</text>
+<rect x="700.9" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="714.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Query eng</text>
+<text x="714.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">six correctnes</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">six query-engi</text>
+<rect x="804.7" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="334" r="5" fill="var(--live)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">dbengine/</text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">various crashe</text>
+<text x="880.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">long run of cr</text>
+<rect x="908.4" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="982.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="922.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SNMP prof</text>
+<text x="922.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">272 profiles</text>
+<text x="984.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="922.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">286 profiles; </text>
+<rect x="1012.2" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="1026.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">go.d secr</text>
+<text x="1026.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">file and comma</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="1026.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">run unprivileg</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage engi</text>
+<rect x="182.0" y="450" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Trace column</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">purpose-built </text>
+<rect x="493.3" y="450" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">remote_stora</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">existing setti</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">documented cav</text>
+<rect x="804.7" y="450" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SNMP topolog</text>
+<text x="818.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unbounded/unpo</text>
+<text x="1088.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="818.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">bounded retain</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A feature-rich but mixed release: strong additions (OTel traces EA, Redfish OOB monitoring, SNMP topology operability) and broad stability fixes, marred by a broken Windows build (skip to v2.11.1) and a breaking go.d secret/discovery-trust migration.</text>
+</svg></div> <figcaption>STAGS Research によって描かれました</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><p>#ネットデータv2.12.0</p>
+<h2>通知</h2>
+<p>Netdata Agent for Windows の v2.12.0 ビルドには、依存しているツールの一部に上流のバグがあるため、起動時にランダムにクラッシュするという深刻な安定性の問題があることが判明しました。そのため、リリース ページからインストーラーを削除しました。 v2.12.1 で修正が予定されていますが、そのリリースまでは、<a href="https://github.com/netdata/netdata/releases/download/v2.11.1/netdata-x64.msi">ここ</a> からダウンロードできる最新の既知の動作バージョン (v2.11.1) を使用することをお勧めします。</p>
+<h2>目次</h2>
+<ul>
+<li><a href="#v2120-release-summary">概要</a></li>
+<li><a href="#v2120-release-highlights">ハイライト</a>
+<ul>
+<li><a href="#v2120-highlight-otel-traces">OpenTelemetry トレース、早期アクセス</a></li>
+<li><a href="#v2120-highlight-redfish">Redfish: 帯域外サーバー ハードウェア監視</a></li>
+<li><a href="#v2120-highlight-snmp-diagnostics">SNMP トポロジ: 診断、オフライン トリアージ、および再生</a></li>
+<li><a href="#v2120-highlight-new-collectors">新しいコレクター: S3 オブジェクト ストレージと SMBIOS メモリ</a></li>
+<li><a href="#v2120-highlight-ceph">Ceph、Prometheus の補完として再加工</a></li>
+<li><a href="#v2120-highlight-windows">Windows: Hyper-V、RDP、およびより広い範囲</a></li>
+<li><a href="#v2120-highlight-secrets">go.d のシークレットと権限の強化</a></li>
+<li><a href="#v2120-highlight-queries">クエリ エンジン: 正確性と高速な重み</a></li>
+<li><a href="#v2120-highlight-stability">エージェントの安定性: dbengine、SQLite、ACLK、および ML</a></li>
+<li><a href="#v2120-highlight-cloud">Netdata Cloud: インフラストラクチャの知識、ノードの廃止、AI に関する会話</a></li>
+<li><a href="#v2120-highlight-platforms">プラットフォーム サポートの変更</a></li>
+</ul>
+</li>
+<li><a href="#v2120-%E8%AC%9D%E8%BE%9E">謝辞</a></li>
+<li><a href="#v2120-%E8%B2%A2%E7%8C%AE">貢献</a>
+<ul>
+<li><a href="#v2120-%E8%B2%A2%E7%8C%AE-%E3%82%B3%E3%83%AC%E3%82%AF%E3%82%BF%E3%83%BC">コレクター</a></li>
+<li><a href="#v2120-contributions-packaging">パッケージ化/インストール</a></li>
+<li><a href="#v2120-contributions-documentation">ドキュメント</a></li>
+<li><a href="#v2120-contributions-other">その他の注目すべき変更点</a></li>
+</ul>
+</li>
+<li><a href="#v2120-deprecation-notice">非推奨の通知</a></li>
+<li><a href="#v2120-support-options">サポート オプション</a></li>
+</ul>
+<h2>リリース概要 <a id="v2120-release-summary"></a></h2>
+<p>v2.11.0 はネットワーク トポロジを導入し、ログをメトリクスに次ぐ最上級の信号にしました。 v2.12.0 は OpenTelemetry を追加します
+トレース、Redfish を介した帯域外ハードウェア監視、SNMP トポロジをデバッグ可能にする診断レイヤー、
+コレクター、クエリ、安定性に関する大規模な修正も行われています。</p>
+<p><strong>3 番目の可観測性シグナルが到着します。</strong> Netdata はすでに OpenTelemetry メトリクスとログを取り込んでいます。このリリースで追加されるのは、
+<strong>トレース</strong>: OTLP トレース レコードは、エージェントによって独自の保持ポリシーに基づいて受信、正規化され、保存されます。
+専用の列指向ストア — トレース対応インデックス、ブルーム フィルターおよびロールアップ — および <code>otel-traces</code> クエリ関数
+トレースを検索し、それらをウィンドウ上で集約し、概要のヒートマップを作成します。新しい <strong>トレース</strong> タブでそれらを探索します。
+ダッシュボードの機能は、<strong>早期アクセス</strong> 機能として現在利用可能です。</p>
+<p><strong>ハードウェア監視が帯域外になります。</strong> 新しい <strong>Redfish</strong> コレクターが BMC (iDRAC、iLO、およびその他の) と通信します。
+DMTF Redfish の実装 — オペレーティング システムではなく、BMC に電源が供給されており、BMC にアクセスできる限り
+ホスト自体が異常な場合、再起動中、または
+電源が落ちた。センサーとハードウェアが付属しています
+インベントリ機能、センサーごとの独立したしきい値ヘルス、およびオンデマンドの BMC ログ ビューア。それに加えて、
+<strong>SMBIOS メモリ</strong> は、ファームウェアのスロットごとのメモリ インベントリを受け入れられたベースラインと比較し、問題が発生した場合にアラートを生成します。
+記録された DIMM が見つからないか、小さくなって戻ってくる - 合計 RAM の数値だけではスロットに固定できないメモリ損失。</p>
+<p><strong>v2.11.0 からのネットワーク動作が可能になります。</strong> SNMP トポロジ エンジンには、診断レイヤー全体が追加されました。
+ウォークはそのタイミング、プロファイルの決定、およびその失敗を記録します。証拠は限定された形式で保持され、公開されます
+トポロジ収集が成功したかどうかとは関係なく、ポータブル アーカイブにパッケージ化され、エージェントのファイルに組み込まれます。
+サポートバンドル。トポロジ グラフは、そのアーカイブから密封的に再生され、オフラインで検査できます。
+「SNMP トポロジではこのスイッチが見当たりません」というメッセージをサイトにアクセスしてファイルに記入し、当社に送信してください。 PAN-OS 用の LLDP-V2、Meraki L2、
+IpAddressTable のサポートと再利用可能なトポロジ ロール プロファイルのセットにより、エンジンが最初に認識できる範囲が広がります。</p>
+<p><strong>Netdata Cloud では、Netdata AI がインフラストラクチャを学習します。</strong> <strong>インフラストラクチャ ナレッジ</strong> を使用して、チームが記録します。
+Netdata AI だけが知っていること - どのサービスが重要か、何が期待されているか、通常の様子 - そして Netdata AI は事実を記憶する
+それを会話の中で伝え、会話、調査、報告の前に両方を読みます。 AI による会話が可能になりました
+閉じたタブが存続し、タブが長くなっても失敗しなくなり、廃止されたノードは<strong>廃止</strong>できるため、
+通知の送信を停止します。</p>
+<p><strong>そして、リリースの大部分は統合です。</strong> Ceph コレクターは、Prometheus を補完するものとして再構築されました。
+コレクタは、アラート カバレッジと Tentacle サポートを備えた v2 コレクタ フレームワークに移行されました。 go.dの秘密処理
+体系的に権限が剥奪されました。ファイルおよびコマンド シークレット プロバイダーは、昇格された権限なしで実行されるようになりました。
+<code>nd-run</code>、および自動検出ジョブ内のシークレット参照は、検出パイプラインが解決されない限り解決されなくなりました。
+明示的にtrusted。動的構成は、受け入れられた go.d の変更をジョブの有無とは別に報告するようになりました。
+検出パイプラインまたはシークレット ストアが開始されたため、clients は結果の構成ステータスを確認する必要があります。 6 つの独立した正確性修正がクエリ エンジンに導入され、dbengine、SQLite、
+辞書、ACLK、および ML の修正により、クラッシュとリークが排除されます。それらの多くは、2.11.1 パッチですでにユーザーに提供されています。
+ここにリリースおよび統合されます。</p>
+<h2>リリース ハイライト <a id="v2120-release-highlights"></a></h2>
+<h3>OpenTelemetry トレース、早期アクセス <a id="v2120-highlight-otel-traces"></a></h3>
+<p>エージェントの OTLP レシーバーは、メトリクスとログに加えて <strong>トレース</strong>、および新しい <strong>トレース</strong> タブを受け入れるようになりました。
+ダッシュボードを使用してそれらを探索できます。</p>
+<p>OTLP/gRPC エンドポイントに到着したトレース レコードは正規化され、先行書き込みログに書き込まれ、シールされます。
+ログを提供する同じ列指向ストアに、スパン用に拡張:span-extras 列、トレース対応行インデックス、トレース
+ブルーム フィルター、スパンの組み合わせ、トレース ロールアップ。クエリは新しい <strong><code>otel-traces</code> 関数</strong> によって処理されます。
+機能検出と、スパン フィールドでフィルタリングし、各トレースのスパンをサービスごとに分類するトレース検索。
+検索応答に埋め込まれたウィンドウ集合体と、ページの現在の選択に従う概要ヒートマップです。</p>
+<p><strong>トレースの確認</strong> 時間枠を選択すると、[トレース] タブに時間の経過が表示されます。トレースのヒートマップです。
+期間、各ユーザーが触れたサービスのトレース自体、および途中で発生したエラー、および絞り込むためのフィルター
+サービス、スパン名、または最小期間ごとに内容が異なります。 Cliトレースをチェックして、滝のように配置されたスパンを確認してから、
+cliスパンの属性、リソース、スコープ、イベント、リンクを確認します。部屋の<strong>探索</strong>の下に痕跡が表示されます。
+ノードのページの「ログ」のすぐ隣にあります。</p>
+<blockquote>
+<p>[!NOTE]
+トレースはまだ <strong>早期アクセス</strong>であるため、スイッチをオンにするまで非表示のままです: サイドバーの click <strong>早期アクセス</strong>
+そして、<strong>トレース</strong> トグルを切り替えます (ブラウザーは選択を記憶します)。ログと同様に、サインインする必要があります。
+ノードのスペースにアクセスできる Netdata Cloud を使用して、それらを確認します。</p>
+</blockquote>
+<p>トレースは独自の保持設定で保存されます。<code>otel.yaml</code> の <code>traces</code> セクションは同じローテーションを受け、
+保持オプションは <code>logs</code> です。リモート ストレージが有効になっている場合、ローカル保持によってすでに削除されたトレース ファイルが読み取られます。
+ログ ファイルと同様に、クエリ用のオブジェクト ストレージから、両方の信号が共有されるダウンロード キャッシュを介して返されます。
+<code>{base_dir}/remote-read</code>。ダウンロードできないリモート ファイルは、回答を部分的 (<code>remote_unavailable</code>) としてマークします。
+一方、キャッシュが保持できる以上のリモート データを必要とするクエリは、範囲を狭めるか、範囲を増やすリクエストで失敗します。
+<code>remote_storage.read_cache_max_size</code>。オフロードされたファイルは全体が一度に 1 つずつダウンロードされるため、最初のクエリは
+オフロードされた履歴は時間がかかる可能性があり、時間範囲を指定せずに ID で 1 つのトレースを検索すると、ローカルおよび保存されているすべてのトレースが検索されます。
+オフロードされるため、オフロードされた履歴がキャッシュより大きくなると失敗します。</p>
+<p>関連作業によりプラグインが強化されました。<code>otel-plugin</code> は、宣言する前に gRPC エンドポイントをバインドするようになりました。
+機能。ポートの競合が発生した場合、リッスンできないレシーバーをアドバタイズせずに一度終了し、エージェントは無効化します。
+ループ内でエージェントを再起動するのではなく、次のエージェントが再起動するまで実行されます。 OpenTelemetry のドキュメントは、
+既知のエラーのセクションでは、まさにそのケースについて説明しています。</p>
+<p>(<a href="https://github.com/netdata/netdata/pull/23479">#23479</a>、<a href="https://github.com/netdata/netdata/pull/23738">#23738</a>、
+<a href="https://github.com/netdata/netdata/pull/23739">#23739</a>、<a href="https://github.com/netdata/netdata/pull/23826">#23826</a>、
+<a href="https://github.com/netdata/netdata/pull/23905">#23905</a>、<a href="https://github.com/netdata/netdata/pull/24088">#24088</a>)</p>
+<h3>Redfish: 帯域外サーバー ハードウェア監視 <a id="v2120-highlight-redfish"></a></h3>
+<p>新しい <strong><code>go.d/redfish</code></strong> コレクターは、ベースボード管理の DMTF Redfish API を通じてサーバー ハードウェアを監視します
+コントローラー。オペレーティング システムではなく BMC にクエリを実行するため、ホストが動作している間レポートを継続します。
+BMC 自体に電源が入っていてアクセス可能な限り、応答しなくなったり、再起動中、または電源がオフになったりすることがありますが、これはまさにそのような場合に発生します。
+ハードウェアに関する質問が寄せられます。</p>
+<p>BMC ごとに 1 つのジョブで、シャーシとシステム インベントリ（熱センサーとファン、電源と消費電力）がカバーされます。
+プロセッサとメモリ、ストレージ コントローラとドライブ、および全体的な健全性ロールアップ。</p>
+<p>チャート以外にも、オペレーター ツールが付属しています。</p>
+<ul>
+<li><strong>センサーとハードウェアの機能</strong> — 充実したセンサー セットとハードウェア インベントリのオンデマンド テーブル
+詳細 (モデル、部品番号とシリアル番号、ファームウェアのリビジョン)。</li>
+<li><strong>独立したセンサーしきい値の健全性</strong> - BMC によって報告される、各センサー独自の上限および下限しきい値が、
+単一のコレクター全体のルールではなく、その健全性状態。</li>
+<li><strong>オンデマンドの BMC ログ ビューア</strong> — コントローラー独自のイベント ログ。同じ機能メカニズムを通じて読み取ります。
+BMC の Web インターフェイスにログインします。</li>
+</ul>
+<p>(<a href="https://github.com/netdata/netdata/pull/23343">#23343</a>、<a href="https://github.com/netdata/netdata/pull/23909">#23909</a>、
+<a href="https://github.com/netdata/netdata/pull/23912">#23912</a>、<a href="https://github.com/netdata/netdata/pull/23915">#23915</a>、
+<a href="https://github.com/netdata/netdata/pull/23922">#23922</a>、<a href="https://github.com/netdata/netdata/pull/23926">#23926</a>、
+<a href="https://github.com/netdata/netdata/pull/23929">#23929</a>、<a href="https://github.com/netdata/netdata/pull/23933">#23933</a>、
+<a href="https://github.com/netdata/netdata/pull/23938">#23938</a>、<a href="https://github.com/netdata/netdata/pull/23943">#23943</a>、
+<a href="https://github.com/netdata/netdata/pull/23949">#23949</a>、<a href="https://github.com/netdata/netdata/pull/23950">#23950</a>、
+<a href="https://github.com/netdata/netdata/pull/23957">#23957</a>、<a href="https://github.com/netdata/netdata/pull/23962">#23962</a>)</p></section>  <p class="upstream-link"> <a href="https://github.com/netdata/netdata/releases/tag/v2.12.0" target="_blank" rel="noopener"> 変更リスト · GitHub で見る <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> 出典 · レビュー済み </h2>  </div> <dl class="trust-source-dl"> <div> <dt>上流</dt> <dd><a href="https://github.com/netdata/netdata" target="_blank" rel="noopener">netdata/netdata<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>変更リスト</dt> <dd><a href="https://github.com/netdata/netdata/releases/tag/v2.12.0" target="_blank" rel="noopener">GitHub で見る<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>出典</dt> <dd>上流</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/netdata/2.12.1/"> <span class="k">← 次へ</span> <span class="t">v2.12.1</span> </a> <a href="/releases/netdata/2.11.1/"> <span class="k">前へ →</span> <span class="t">v2.11.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">出典</div> <ul class="rail-list"> <li> <a href="https://github.com/netdata/netdata/releases/tag/v2.12.0" target="_blank" rel="noopener"> <span>GitHub で見る</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/netdata/netdata" target="_blank" rel="noopener"> <span>netdata/netdata</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/netdata/netdata_2.12.0/" hreflang="zh-Hans"> <span>中国語訳</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">バージョン履歴</summary> <ul class="rail-list"> <li> <a href="/releases/netdata/2.12.3/"> <span class="v">v2.12.3</span> <span class="d">26-11-04</span> </a> </li><li> <a href="/releases/netdata/2.12.2/"> <span class="v">v2.12.2</span> <span class="d">26-10-23</span> </a> </li><li> <a href="/releases/netdata/2.12.1/"> <span class="v">v2.12.1</span> <span class="d">26-10-08</span> </a> </li><li> <a href="/releases/netdata/2.12.0/" aria-current="true"> <span class="v">v2.12.0</span> <span class="d">26-09-30</span> </a> </li><li> <a href="/releases/netdata/2.11.1/"> <span class="v">v2.11.1</span> <span class="d">26-09-16</span> </a> </li><li> <a href="/releases/netdata/2.11.0/"> <span class="v">v2.11.0</span> <span class="d">26-08-12</span> </a> </li><li> <a href="/releases/netdata/2.10.4/"> <span class="v">v2.10.4</span> <span class="d">26-07-15</span> </a> </li><li> <a href="/releases/netdata/2.10.3/"> <span class="v">v2.10.3</span> <span class="d">26-04-27</span> </a> </li> </ul> <a href="/ja/releases/netdata/" class="mono rail-all"> すべての 21 件を見る →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ja/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>オープンソースのリリース インテリジェンスが毎日公開されます。</p> </div> <div class="footer-col"> <h3>追跡</h3> <ul> <li><a href="/ja/releases/">リリース</a></li> <li><a href="/ja/projects/">プロジェクト</a></li> <li><a href="/ja/releases.xml">RSS フィード</a></li> </ul> </div> <div class="footer-col"> <h3>アーカイブ</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">中文アーカイブ</a></li>   </ul> </div> <div class="footer-col"> <h3>情報</h3> <ul> <li><a href="/privacy/">プライバシーポリシー</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release note は上流プロジェクトに属します。</span> <a href="/privacy/">プライバシーポリシー</a> <span>静的サイト・Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="リリースを検索"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="リリース、プロジェクト、バージョンを検索…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

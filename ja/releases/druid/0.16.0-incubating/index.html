@@ -1,0 +1,213 @@
+<!DOCTYPE html><html lang="ja" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>druid 0.16.0-incubating Performance — STAGS NextStack</title><meta name="description" content="クエリの多い timeseries/groupBy v2 ワークロードを実行する場合、後の Kafka データの圧縮不足に対処する場合、または新しいインデクサーとコンソール ツールが必要な場合は、アップグレードしてください。"><meta name="keywords" content="オープンソース release note、リリース トラッカー、changelog アグリゲーター、重大な変更、非推奨トラッカー、Kafka リリース、Spring Boot リリース、Kubernetes リリース"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ja/releases/druid/0.16.0-incubating/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ja/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="druid 0.16.0-incubating Performance — STAGS NextStack"><meta property="og:description" content="クエリの多い timeseries/groupBy v2 ワークロードを実行する場合、後の Kafka データの圧縮不足に対処する場合、または新しいインデクサーとコンソール ツールが必要な場合は、アップグレードしてください。"><meta property="og:url" content="https://www.stags.cn/ja/releases/druid/0.16.0-incubating/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ja","description":"STAGS はインフラストラクチャおよび AI プロジェクトのリリースノートを索引化し、破壊的変更・非推奨・移行情報を英語優先の単一フィードで提供します。","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ja/releases/druid/0.16.0-incubating/#article","headline":"druid 0.16.0-incubating Performance","datePublished":"2019-09-25","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/druid"},"opinion":"クエリの多い timeseries/groupBy v2 ワークロードを実行する場合、後の Kafka データの圧縮不足に対処する場合、または新しいインデクサーとコンソール ツールが必要な場合は、アップグレードしてください。"}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">本文へスキップ</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ja/" class="brand" aria-label="STAGS NextStack — オープンソースのリリース情報"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ja/projects/">プロジェクト</a><a href="/ja/releases/">リリース</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ja/projects/" class="navmenu-item">プロジェクト</a><a href="/ja/releases/" class="navmenu-item">リリース</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="リリースを検索"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">検索</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="言語"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">日</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="言語"> <p class="langmenu-head">言語</p> <a class="langmenu-item" href="/ja/releases/druid/0.16.0-incubating/" hreflang="ja" lang="ja" aria-current="true" data-on="true"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/zh/release_note/druid/druid_druid-0.16.0-incubating/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ja/">ホーム</a> <span class="sep">/</span> <a href="/ja/projects/">プロジェクト</a> <span class="sep">/</span> <a href="/ja/releases/druid/">druid</a> </nav> <h1 class="detail-title"> <span class="p">druid</span> 0.16.0-incubating </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/ja/releases/druid/">プロジェクトのバージョン記録<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">このページは機械翻訳です。内容は必ず英文原文をご確認ください。</span>  <span class="sep" aria-hidden="true"></span> <span class="k">上流</span> <a href="https://github.com/apache/druid" target="_blank" rel="noopener">apache/druid<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>15056 言葉 · 38 最小読み取り</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">マイナー</span> <span><span class="k">公開日</span>2019年9月25日</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ja/releases/druid/0.16.0-incubating/">リンクをコピー</button> </div> </header> <div class="article-body">  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">STAGS 分析</p> <div class="verdict-hd"> <h2 id="verdict-h">アップグレード判断</h2> <span class="verdict-level level-upgrade">推奨されるアップグレード</span> </div> <p class="verdict-text">クエリの多い timeseries/groupBy v2 ワークロードを実行する場合、後の Kafka データの圧縮不足に対処する場合、または新しいインデクサーとコンソール ツールが必要な場合は、アップグレードしてください。</p> <div class="verdict-row"> <span class="verdict-k">誰が気にすべきか</span> <span class="verdict-tags"> <span class="tag">0.15.1 で安定していて、これらの問題点がいずれも当てはまらない場合</span> </span> </div>    </section>    <section data-strength="strong" class="prose analysis-body"><p>#ドルイドドルイド-0.16.0-incubating
+Apache Druid 0.16.0-incubating には、50 人の寄稿者による 350 を超える新機能、パフォーマンスの強化、バグ修正、ドキュメントの大幅な改善が含まれています。 <a href="https://github.com/apache/incubator-druid/compare/0.15.1-incubating...0.16.0-incubating">変更の完全なリスト</a> と <a href="https://github.com/apache/incubator-druid/milestone/32">マイルストーンにタグ付けされたすべての項目</a> を確認してください。</p>
+<h1>ハイライト</h1>
+<h2><a name="perf" href="#perf">#</a> パフォーマンス</h2>
+<h3><a name="vector" href="#vector">#</a> 「ベクトル化された」クエリ処理</h3>
+<p>実験的な「ベクトル化された」クエリ実行エンジンは 0.16.0 に新しく追加されており、時系列およびグループ化 v2 クエリの 1.3-3x の範囲で速度の向上を実現できます。これは、一度に 1 行を処理するのではなく、行に対するバッチ処理の原則に基づいて動作します。行ごとではなくバッチでビットマップを反復する、バッチで列値を読み取る、バッチでフィルタリングする、バッチで値を集計するなどです。これにより、メソッド呼び出しが大幅に減り、メモリの局所性が向上し、キャッシュ効率が向上します。
+これは実験的な機能ですが、私たちはこれを Druid クエリ処理の前進として捉えており、今後のリリースで不足している機能を改善して補うため、フィードバックをお待ちしています。</p>
+<ul>
+<li>timeseries と groupBy のみがベクトル化エンジンを備えています。</li>
+<li>GroupBy は、複数値のディメンションや「すべて」以外の粒度をまだ処理していません。
+※ベクトルカーソルは仮想列や降順は扱えません。</li>
+<li>式はどこでもサポートされていません。アグリゲーターへの入力として、仮想関数内、またはフィルター内ではサポートされていません。</li>
+<li>一部のアグリゲーターのみがベクトル化された実装を持っています:「count」、「doubleSum」、「floatSum」、「longSum」、「hyperUnique」、および「filtered」。</li>
+<li>一部のフィルターのみがベクトル化されたマッチャーを備えています:「selector」、「bound」、「in」、「like」、「regex」、「search」、「and」、「or」、「not」。</li>
+<li>「デフォルト」以外のディメンション仕様はまだ機能しません (抽出機能やフィルタリングされたディメンション仕様はありません)。
+この機能は、クエリ コンテキストに <code>&quot;vectorize&quot;: true</code> を設定することで有効にできます (デフォルトは <code>false</code>)。これは、Druid SQL とネイティブ クエリの両方で機能します。 <code>true</code> に設定すると、可能であればベクトル化が使用されます。それ以外の場合、Druid は非ベクトル化クエリ エンジンにフォールバックします。 <code>&quot;force&quot;</code> に設定することもできます。これにより、クエリが完全にベクトル化できない場合にエラーが返されます。これは、ベクトル化が実際に使用されていることを確認するのに役立ちます。
+<code>vectorSize</code> クエリ コンテキスト パラメーター (デフォルトは <code>1000</code>) を設定することで、実行中のブロック サイズを制御できます。
+https://github.com/apache/incubator-druid/issues/7093
+https://github.com/apache/incubator-druid/pull/6794</li>
+</ul>
+<h3><a name="array-group" href="#array-group">#</a> GroupBy 配列ベースの結果行</h3>
+<p>groupBy v2 クエリでは、以前のバージョンの Druid で使用されていたマップベースの表現ではなく、結果行の配列ベースの表現が使用されるようになりました。これにより、結果セットの生成と処理が高速化されます。そのままでは、この変更は目に見えず、下位互換性があります。このより効率的な形式の利点を享受するために構成を変更する必要はなく、キャッシュされた結果には影響しません。内部的には、この形式は、ヒストリカルに対して発行するクエリでブローカーによって_常に_自動的に使用されます。デフォルトでは、結果は client に送り返される前に、ブローカーで既存の「マップ」ベースの形式に変換されます。
+ただし、この変換のオーバーヘッドを回避し、さらに高速な結果を取得したい場合は、クエリ コンテキストに <code>resultAsArray</code> を設定して、新しい配列ベースの結果行形式を直接渡すことができます。スキーマは順番に次のとおりです。</p>
+<ul>
+<li>タイムスタンプ (オプション; 粒度 != ALL の場合のみ)
+※寸法（順）</li>
+<li>アグリゲーター (順番に)</li>
+<li>ポストアグリゲーター (オプション、存在する場合はその順序で)
+https://github.com/apache/incubator-druid/issues/8118
+https://github.com/apache/incubator-druid/pull/8196</li>
+</ul>
+<h3><a name="perf-misc" href="#perf-misc">#</a> さらなるパフォーマンスの強化</h3>
+<p>0.16 のパフォーマンス強化としてタグ付けされたプル リクエストの完全なセットは、<a href="https://github.com/apache/incubator-druid/issues?q=is%3Aclosed+label%3APerformance+milestone%3A0.16.0">こちら</a> にあります。</p>
+<h2><a name="minor-compaction" href="#minor-compaction">#</a> 「マイナー」圧縮</h2>
+<p>Kafka インデックス サービスと圧縮のユーザーで、遅れたデータを少しずつ取得するユーザーは、「マイナー」圧縮と呼ばれる新しい概念の形で大幅な改善を見つけることができます。データ セグメントのバージョン管理方法の内部変更によって有効になったマイナー コンパクションは、現在の Druid ロック動作 (現在は「タイム チャンク」ロックと呼ばれています) ではなく、インデックス作成時の「セグメント」ベースのロックの考え方に基づいています。ご想像のとおり、セグメント ロックでは、圧縮されているセグメントのみをロックできると同時に、新しい「追加」インデックス作成タスク (Kafka インデックス作成タスクなど) の実行を継続し、同時に新しいセグメントを作成できます。大量の遅延データを取得する場合、これは大きな問題です。現在の動作では、優先度の高いリアルタイム タスクがロックを占有するため、圧縮タスクが枯渇することになるからです。この圧縮タスクによるデータソースのセグメント サイズの最適化が妨げられると、全体的なパフォーマンスが低下します。
+セグメント ロックを有効にするには、タスク コンテキストで <code>forceTimeChunkLock</code> を <code>false</code> に設定するか、オーバーロード構成で <code>druid.indexer.tasklock.forceTimeChunkLock=false</code> を設定する必要があります。ただし、<em>注意</em>してください。この機能を有効にした後は、セグメントのバージョン管理の変更により、<strong>ロールバック</strong> パスが組み込まれていないため、0.16 にアップグレードすると、古いバージョンの Druid にダウングレードできなくなります。このため、この機能を有効にする前に、Druid 0.16 がクラスター内で安定していることを確認することを<em>強くお勧めします</em>。
+地味な名前ですが、マイナーな圧縮の変更は奥深く、これらの release note でこれを推進するメカニズムを適切に説明することはできません。そのため、詳細については提案書と PR を確認してください。
+https://github.com/apache/incubator-druid/issues/7491
+https://github.com/apache/incubator-druid/pull/7547</p>
+<h2><a name="indexer" href="#indexer">#</a> ドルイドの「インデクサー」プロセス</h2>
+<p>新しい Indexer プロセスは、MiddleManager + Peon タスク実行システムに代わるものです。インデクサーは、タスクごとに個別の JVM プロセスをフォークするのではなく、単一の JVM プロセス内の個別のスレッドとしてタスクを実行します。インデクサーは、MiddleManager + Peon システムと比較して構成と展開が簡単になり、タスク間でのリソース共有がより有効になるように設計されています。
+インデクサーの利点は、クエリ処理リソース、ルックアップ、キャッシュされた認証/承認情報などを、実行中のすべてのインデックス作成タスク スレッド間で共有できるため、個々のタスクがより大きなリソース プールにアクセスできるようになり、各タスクが独自のプロセスに分離される Peon 実行モデルで可能となる冗長なアクションよりもはるかに少ない冗長アクションが実行されることです。
+Indexer の使用には欠点が 1 つあります。Peon プロセスによって提供されるプロセス分離が失われるため、単一のタスクがその Indexer 上で実行中のすべてのインデックス作成タスクに影響を与える可能性があります。 <code>druid.worker.globalIngestionHeapLimitBytes</code> および <code>druid.worker.numConcurrentMerges</code> 構成は、これを最小限に抑えることを目的としています。さらに、インデクサー プロセスのタスク ログはインデクサー プロセス ログとインラインになり、ディープ ストレージには永続化されません。
+サービスの開始時に <code>org.apache.druid.cli.Main</code> へのコマンドライン引数として <code>server indexer</code> を指定すると、インデックス作成の使用を開始できます。 MiddleManager および Peon の代わりに Indexer を使用するには、構成の値を Indexer 構成に適応させ、<code>druid.indexer.fork.property.</code> 構成を直接 Indexer に引き上げ、Peon のサイズとタスク スロットの数を乗算した値に基づいてヒープとダイレクト メモリのサイズを設定できる必要があります (MiddleManager とは異なり、構成 <code>druid.indexer.runner.javaOpts</code> または <code>druid.indexer.runner.javaOptsArray</code> は受け入れません)。詳細については、<a href="https://druid.staged.apache.org/docs/latest/design/indexer.html">インデクサーのドキュメント</a> を参照してください。
+https://github.com/apache/incubator-druid/pull/8107</p>
+<h2><a name="shuffle" href="#shuffle">#</a> シャッフルを使用したネイティブの並列バッチ インデックス作成</h2>
+<p>0.16.0 では、Druid の <code>index_parallel </code> ネイティブ並列バッチ インデックス作成タスクが、2 段階のシャッフル プロセスの実装による「完璧な」ロールアップをサポートするようになりました。
+ステージ 1 のタスクは、セグメント粒度の標準時間ベースのパーティショニングに加えて行の 2 次パーティショニングを実行し、パーティションごとに中間データ セグメントを作成します。ステージ 2 のタスクには、ステージ 1 で作成されたパーティショニングのセットがそれぞれ割り当てられ、そのパーティショニングに属する中間データ セグメントのセットを収集して結合することで、最終セグメントを構築するときに完全なロールアップを実現できます。現時点では、ハッシュベースのパーティショニングのみがサポートされています。
+これは、<code> tuningConfig</code> で <code>forceGuaranteedRollup</code> を <code>true</code> に設定することで有効にできます。 <code>partitionsSpec</code> の <code>numShards</code> および <code>granularitySpec</code> の <code>intervals</code> も設定する必要があります。
+Druid MiddleManager (または新しい Indexer) プロセスには、これらのインデックス作成タスクに対する新しい責任があり、ステージ 1 の中間パーティション セグメント出力をステージ 2 タスクに提供するため、構成とクラスター サイズによっては、ヒープ割り当てと http スレッドを増やすために MiddleManager jvm 構成を調整する必要がある場合があります。シャッフルに関与するすべての MiddleManager または Indexer プロセスは相互に通信できる必要があるため、これらの数値はクラスター サイズに応じて拡大すると予想されますが、フットプリントが現在より大幅に大きくなるとは予想していません。楽観的に考えて、既存の構成を試して、問題が発生した場合にのみヒープと http スレッド数を増やすことをお勧めします。
+https://github.com/apache/incubator-druid/issues/8061</p>
+<h3><a name="web" href="#web">#</a> Web コンソール</h3>
+<h4><a name="web-loader" href="#web-loader">#</a> データ ローダー</h4>
+<p>0.15 で導入されたコンソール データ ローダーは、0.16 で拡張され、Kafka、Kinesis、セグメントの再インデックス付け、さらには直接貼り付けることができる「インライン」データをサポートするようになりました。
+<img src="https://user-images.githubusercontent.com/1577461/64417869-bf7a4a80-d04e-11e9-97fe-820d2c8c2997.gif" alt="データローダーカフカ" />
+https://github.com/apache/incubator-druid/pull/7643
+https://github.com/apache/incubator-druid/pull/8181
+https://github.com/apache/incubator-druid/pull/8056
+https://github.com/apache/incubator-druid/pull/7947</p>
+<h4><a name="web-sql" href="#web-sql">#</a> SQL クエリ ビュー</h4>
+<p>Web コンソールのクエリ ビューは 0.16 用にメジャー アップグレードされ、対話型のポイント アンド click SQL エディターに移行しました。新しい列ピッカー サイドバーがあり、結果出力テーブルを使用すると、実際に SQL を入力することなく SQL クエリを直接操作できます。
+<img src="https://user-images.githubusercontent.com/1577461/64595040-02e1fb00-d366-11e9-9db3-4607e20386fa.gif" alt="rn_sql_query_view" />
+クエリ履歴ビューやクエリ コンテキストを完全に編集する機能もあります。
+https://github.com/apache/incubator-druid/pull/7905
+https://github.com/apache/incubator-druid/pull/7934
+https://github.com/apache/incubator-druid/pull/8251
+https://github.com/apache/incubator-druid/pull/7816</p>
+<h4><a name="web-servers" href="#web-servers">#</a> サーバー ビュー</h4>
+<p>「データ サーバー」ビューの名前が「サーバー」に変更され、<code>sys.servers</code> システム テーブルを使用して、クラスターの一部として検出されたすべての Druid プロセスのリストが表示されるようになりました。
+<img src="https://user-images.githubusercontent.com/1577461/64595059-0bd2cc80-d366-11e9-99ce-3b486ee85bf6.png" alt="rn_servers_view" />
+これにより、すべての Druid サーバーが稼働しており、クラスターの残りの部分に報告していることを一目で確認することが非常に便利になります。
+https://github.com/apache/incubator-druid/pull/7770
+https://github.com/apache/incubator-druid/pull/7654</p>
+<h4><a name="web-datasources" href="#web-datasources">#</a> データソース ビュー</h4>
+<p>データソース ビューには、新しいセグメント タイムラインの視覚化が追加され、セグメントのサイズと分布を視覚的に測定できるようになります。
+<img src="https://user-images.githubusercontent.com/1577461/64595097-20af6000-d366-11e9-99e2-ca91e8a6f51f.png" alt="rn_datasources_view" />
+従来のコーディネーター コンソールを以前使用していた場合でも、心配しないでください。タイムラインが逆になり、最新のセグメントがビジュアライゼーションの_右側_に表示されます。
+https://github.com/apache/incubator-druid/pull/8202</p>
+<h4><a name="web-tasks" href="#web-tasks">#</a> タスク ビュー</h4>
+<p>タスク ビューが大幅に改善され、クラスター オペレーターが Druid スーパーバイザーとインデックス作成タスクを管理できるようになりました。スーパーバイザの表示には、全体的なステータスを判断し、スーパーバイザにエラーがある場合にエラー メッセージを表示できるステータス情報が含まれるようになりました。
+https://github.com/apache/incubator-druid/pull/7428
+https://github.com/apache/incubator-druid/pull/7799</p>
+<h2><a name="sql" href="#sql">#</a> SQL およびネイティブ クエリの機能強化</h2>
+<h3><a name="sql-multi-value" href="#sql-multi-value">#</a> 複数値文字列列の SQL およびネイティブ式のサポート</h3>
+<p>Druid SQL とネイティブ クエリ式の「仮想列」は、複数値文字列列を正しく利用できるようになりました。ネイティブ Druid クエリ動作と同等の個々の <code>VARCHAR</code> 値として操作するか、新しい複数値文字列関数のセットを使用して、<em>または</em> 配列のような型として操作します。これまでのところ、これはクエリ時の式でのみサポートされていることに注意してください。将来のリリースでは、<code>transformSpec</code> による取り込み時の複数値式の使用が可能になる予定です。追加された関数と動作変更の完全なリストはここにリストするには多すぎるため、詳細については <a href="https://druid.staged.apache.org/docs/latest/querying/sql.html#multi-value-string-functions">SQL</a> および <a href="https://druid.staged.apache.org/docs/latest/misc/math-expr.html#array-functions">式</a> のドキュメントを確認してください。
+https://github.com/apache/incubator-druid/issues/7525
+https://github.com/apache/incubator-druid/pull/7588
+https://github.com/apache/incubator-druid/pull/7950
+https://github.com/apache/incubator-druid/pull/7973
+https://github.com/apache/incubator-druid/pull/7974
+https://github.com/apache/incubator-druid/pull/8011</p>
+<h3><a name="sql-timestampdiff" href="#sql-timestampdiff">#</a> TIMESTAMPDIFF</h3>
+<p>タイムスタンプを時間単位で変更できる <code>TIMESTAMPADD</code> を補完するために、2 つのタイムスタンプ間の符号付き時間単位数を計算できる <code>TIMESTAMPDIFF</code> が追加されました。構文情報については、<a href="https://druid.staged.apache.org/docs/latest/querying/sql.html#time-functions">SQL ドキュメント</a> を参照してください。
+https://github.com/apache/incubator-druid/pull/7695</p>
+<h3><a name="sql-time-ceil" href="#sql-time-ceil">#</a> TIME_CEIL</h3>
+<p><code>CEIL</code> 関数の時間指定型でより柔軟なバージョンである <code>TIME_CEIL</code> も、Druid 0.16.0 に追加されました。この関数は、オプションで特定のタイムゾーンのタイムスタンプを、P3M (四半期) や PT12H (半日) などの ISO8601 期間で切り上げることができます。 <a href="https://druid.staged.apache.org/docs/latest/querying/sql.html#time-functions">追加情報については、SQL ドキュメントを参照</a>。
+https://github.com/apache/incubator-druid/pull/8027</p>
+<h3><a name="sql-ipv4" href="#sql-ipv4">#</a> IPv4</h3>
+<p>Druid 0.16.0 には、ドット付き 10 進文字列または整数形式の IPv4 インターネット アドレスを処理するための特殊な SQL 演算子とネイテ​​ィブ式も追加されています。新しい演算子は <code>IPV4_MATCH(address, subnet)</code>、<code>IPV4_PARSE(address)</code>、<code>IPV4_STRINGIFY(address)</code> で、それぞれ IP アドレスと CIDR 表記のサブネットの照合、ドット付き 10 進数の文字列形式から整数形式への変換、および整数形式からドット付き 10 進数の文字列形式への変換を行うことができます。 <a href="https://druid.staged.apache.org/docs/latest/querying/sql.html#ip-address-functions">詳細については、SQL ドキュメントを参照してください</a>。
+https://github.com/apache/incubator-druid/pull/8223</p>
+<h3><a name="sql-nvl" href="#sql-nvl">#</a> NVL</h3>
+<p>他のデータベースでの経験を持つ Druid を使用するユーザーとの寛容性と SQL 互換性を高めるために、<code>COALESCE</code> 関数のエイリアスが <code>NVL</code> の形式で追加され、一部の SQL 方言では代わりに使用されます。 <a href="https://druid.staged.apache.org/docs/latest/querying/sql.html#other-functions">詳細については、SQL ドキュメントを参照してください</a>
+https://github.com/apache/incubator-druid/pull/7965</p>
+<h3><a name="string-sum" href="#string-sum">#</a> 文字列列の long/double/float sum/min/max アグリゲータのサポート</h3>
+<p>Long、double、float の sum、min、max のアグリゲータは、文字列列で使用する場合に許容的に動作し、ベストエフォート型の解析を実行して正しい数値型への変換を試みるようになりました。
+https://github.com/apache/incubator-druid/pull/8243
+https://github.com/apache/incubator-druid/pull/8319</p>
+<h2><a name="docker" href="#docker">#</a> 公式 Docker 画像</h2>
+<p>公式の「コンビニエンス バイナリ」Docker イメージは、0.16 以降のすべてのリリースで提供され、https://hub.docker.com/r/apache/incubator-druid. で入手可能になります。</p>
+<h2><a name="docs" href="#docs">#</a> Web サイトのドキュメントを更新しました</h2>
+<p>Druid Web サイトのドキュメントセクションは大幅にアップグレードされ、<a href="https://docusaurus.io/">Docusaurus</a> の使用に移行し、現在よりもはるかに美しく機能的なページを作成します。各ドキュメント ページには、ドキュメント全体の概要を示す左側の折りたたみ可能な目次と、特定のドキュメント ページの概要を示す右側の目次があり、ナビゲーション性が大幅に向上しました。
+これに加えて、取り込みドキュメントが完全に更新され、すべての重要な取り込み仕様の概念を紹介し、最も一般的な取り込み方法について説明する新しい <code>ingestion/index.md</code> ドキュメントが始まりました。これは、時間の経過とともに有機的に成長し、従うのが困難になった多くの既存のドキュメント ページを、より少なく、より大きく、より相互参照されたページのより単純なセットに作り直すために切望されていたものでした。また、もう少し「意見が強く」、新しい人を Kafka、Kinesis、Hadoop、ネイティブ バッチ インジェストに誘導します。彼らは Tranquility について議論していますが、事実上最小限のメンテナンス モードであるため、強く推奨されるものとしては提示していません。
+これらの改善点 (およびその他の改善点) を <a href="https://druid.staged.apache.org/docs/latest/design/index.html">ここ</a> で確認してください。
+https://github.com/apache/incubator-druid/pull/8311</p>
+<h2>拡張機能</h2>
+<h3><a name="datasketches" href="#datasketches">#</a> ドルイド データスケッチ</h3>
+<p>Apache Datasketches (インキュベート) 上に構築された <code>druid-datasketches</code> 拡張機能は、3 つの新しいポスト アグリゲータで拡張されました。<code>quantilesDoublesSketchToRank</code> は、指定された値よりも小さい分布の割合である指定された値のランクの近似を計算します。<code>quantilesDoublesSketchToCDF</code> は、ビンのエッジを定義する分割点の配列を指定して累積分布関数の近似を計算します。
+デバッグを支援するために、スケッチの概要を出力する別のポスト集約 <code>thetaSketchToString</code> が追加されました。詳細については、<a href="https://druid.staged.apache.org/docs/latest/development/extensions-core/datasketches-theta.html#sketch-summary">Datasketches 拡張ドキュメント</a> を参照してください。
+https://github.com/apache/incubator-druid/pull/7550
+https://github.com/apache/incubator-druid/pull/7937
+<a href="https://druid.staged.apache.org/docs/latest/development/extensions-core/datasketches-hll.html"><code>HLLSketch</code> アグリゲーター</a> は、組み込みの <code>cardinality</code> および <code>hyperUnique</code> アグリゲーターと同等の機能を提供するために、値を整数に丸めることをサポートするクエリ時のみの <code>round</code> オプションで改善されました。
+https://github.com/apache/incubator-druid/pull/8023
+最後に、<code>HllSketch</code> のユーザーは、Druid が空のスケッチを事前計算して集約バッファーにコピーできるようにするいくつかの変更により、パフォーマンスが向上していることも確認できるはずです。これにより、クエリ処理中にアグリゲーターを初期化する時間が大幅に短縮されます。
+https://github.com/apache/incubator-druid/pull/8194</p>
+<h3><a name="stats" href="#stats">#</a> ドルイド統計</h3>
+<p><code>druid-stats</code> コア拡張機能は SQL サポートによって強化され、<code>VAR_POP</code> と <code>VAR_SAMP</code> が分散アグリゲーターを使用して分散母集団とサンプルを計算できるようになりました。また、<code>STDDEV_POP</code> と <code>STDDEV_SAMP</code> が標準偏差ポスト アグリゲーターを使用して標準偏差母集団とサンプルを計算できるようになりました。さらに、<code>VARIANCE</code> 関数と <code>STDDEV</code> 関数が、それぞれ <code>VAR_SAMP</code> と <code>STDDEV_SAMP</code> のエイリアスとして追加されます。詳細については、<a href="https://druid.staged.apache.org/docs/latest/querying/sql.html#aggregation-functions">SQL ドキュメント</a> および <a href="https://druid.staged.apache.org/docs/latest/development/extensions-core/stats.html">統計拡張ドキュメント</a> を参照してください。
+https://github.com/apache/incubator-druid/pull/7801</p>
+<h3><a name="histogram" href="#histogram">#</a> ドルイドヒストグラム</h3>
+<p><code>druid-histogram</code> 拡張機能の「固定バケット」ヒストグラム アグリゲーターには、新しく追加されたプロパティ <code>finalizeAsBase64Binary</code> があり、人間が判読できる JSON 概要ではなく、結果のヒストグラムを Base64 文字列としてシリアル化できるため、同じ拡張機能の近似ヒストグラム アグリゲーターとの一貫性が保たれます。詳細については、<a href="https://druid.staged.apache.org/docs/latest/development/extensions-core/approximate-histograms.html#properties">ドキュメント</a> を参照してください。
+https://github.com/apache/incubator-druid/pull/7784</p>
+<h3><a name="statsd" href="#statsd">#</a> statsd-emitter</h3>
+<p><code>statsd-emitter</code> 拡張機能には、<code>druid.broker.query.time</code> のようなメトリック名の一部ではなく、<code>druid_service:druid/broker</code> などの「タグ」として Druid サービス名を発行できる新しいオプション <code>druid.emitter.statsd.dogstatsdServiceAsTag</code> があります。 <code>druid</code> がプレフィックスとして使用されます。したがって、<code>druid.broker.query.time</code> の例は代わりに <code>druid.query.time</code> となり、Druid サービス タイプ全体でメトリクスを統合でき、代わりにタグによって区別されます。この設定を有効にするには、<code>druid.emitter.statsd.dogstatsd</code> を <code>true</code> に設定する必要があります。詳細については、<a href="https://druid.staged.apache.org/docs/latest/development/extensions-contrib/statsd.html#configuration">ドキュメント</a> を参照してください。
+https://github.com/apache/incubator-druid/pull/8238
+https://github.com/apache/incubator-druid/pull/8472</p>
+<h3><a name="tdigest" href="#tdigest">#</a> 新しい拡張機能: druid-tdigestsketch</h3>
+<p>分位点などを計算し、<a href="https://github.com/tdunning/t-digest">t-digest</a> に基づく近似スケッチ アグリゲータの新しいセットが Druid 0.16 に追加されました。 T-digest は、2 つの中間 t-digest を簡単かつ効率的に組み合わせることで、分散集約やマップ リデュース ジョブなどの並列プログラミングのユースケース向けに設計されました。これは、Apache Datasketches 拡張機能および Moments スケッチ拡張機能によって提供される既存のアルゴリズムを補完する役割を果たします。詳細については、<a href="https://druid.staged.apache.org/docs/latest/development/extensions-contrib/tdigestsketch-quantiles.html">拡張ドキュメント</a> を参照してください。
+https://github.com/apache/incubator-druid/issues/7303
+https://github.com/apache/incubator-druid/pull/7331</p>
+<h3><a name="influxdb" href="#influxdb">#</a> 新しい拡張機能: druid-influxdb-emitter</h3>
+<p>HTTP 経由で Druid メトリクスを <a href="https://github.com/influxdata/influxdb">influxdb</a> に送信できるようにする新しい Druid エミッター拡張機能も 0.16 に追加されました。現在、このエミッタはサービス メトリクス イベントを InfluxDB に送信するだけです (メトリクスのリストについては、<a href="https://druid.staged.apache.org/docs/latest/operations/metrics.html">Druid メトリクス</a> を参照してください)。メトリクス イベントが発生すると、イベントのキューに追加されます。設定可能な時間が経過すると、キュー上のイベントは InfluxDB の回線プロトコルに変換され、InfluxDB HTTP API に POST されます。この時点でキュー全体がフラッシュされます。エミッタがシャットダウンされると、キューもフラッシュされます。詳細については、<a href="https://druid.staged.apache.org/docs/latest/development/extensions-contrib/influxdb-emitter.html">拡張ドキュメント</a> を参照してください。
+https://github.com/apache/incubator-druid/pull/7717</p>
+<h2><a name="tuning" href="#tuning">#</a> ワークロードを微調整する</h2>
+<p>実験的なベクトル化クエリ エンジンと新しいインデクサー プロセス タイプに加えて、0.16 には、実験を通じてインデックス作成とクエリのパフォーマンスを微調整できる可能性がある追加機能もいくつかあります。</p>
+<h3><a name="intermediary-compression" href="#intermediary-compression">#</a> インデックス作成の中間セグメント圧縮の制御</h3>
+<p>まず、インデックス作成中に中間セグメントを永続化するときに使用する圧縮を個別に制御 (または無効化) できる機能です。この構成は <code>indexSpec</code> プロパティで利用でき、次のように <code>tuningConfig</code> に追加できます。</p>
+<pre><code>&quot;indexSpecForIntermediatePersists&quot;: {
+  &quot;dimensionCompression&quot;: &quot;uncompressed&quot;,
+  &quot;metricCompression&quot;: &quot;none&quot;
+}
+</code></pre>
+<p>たとえば、中間セグメントの圧縮を完全に無効にします。 「非圧縮」中間セグメントを検討する潜在的な理由の 1 つは、非圧縮列からのデータの読み取りには、lz4 およびその他のエンコードされた列のデコードに使用される 64kb の直接バッファーを必要としないため、中間セグメントがパブリッシュされて深いストレージにプッシュされる前に、中間セグメントの最終マージを実行するために必要な Java 「直接」メモリーの量を軽減することです。もちろん、これはストレージ容量とページキャッシュのフットプリントのトレードオフであるため、運用ワークロードに使用する構成を決定する前に、これを試してみることをお勧めします。
+https://github.com/apache/incubator-druid/pull/7919</p>
+<h3><a name="filter-bitmaps" href="#filter-bitmaps">#</a> フィルター ビットマップ インデックス使用率の制御</h3>
+<p>通常、ビットマップ インデックスは Druid のパフォーマンスを大幅に向上させますが、シナリオによっては、特に非常に高いカーディナリティ ディメンションで計算量の多いフィルタを使用する場合、クエリ速度が遅くなる可能性があります。 Druid 0.16 では、ビットマップ インデックスをいつ使用するか、またいつフィルターを行スキャンとして実行するかを手動で制御するための新しいメカニズムが導入され、フィルターごと、クエリごとに利用できるようになりました。ほとんどのフィルターは、次のような新しいプロパティ <code>filterTuning</code> を受け入れます。</p>
+<pre><code>&quot;filterTuning&quot;: {
+  &quot;useBitmapIndex&quot;: true
+}
+</code></pre>
+<p><code>useBitmapIndex</code> を false に設定すると、フィルタによるビットマップ インデックスの利用が禁止されます。このプロパティはオプションであり、<code>filterTuning</code> が指定されていない場合のデフォルトの動作は変更されません。この機能はユーザー向けドキュメントには文書化されておらず、実験的なものとみなされ、将来のリリースでは変更される可能性があることに注意してください。
+https://github.com/apache/incubator-druid/pull/8209</p>
+<h2><a name="request-logging" href="#request-logging">#</a> リクエストのロギング</h2>
+<p>Druid リクエスト ログを有効にしたいが、Druid SQL を使用すると、すべてのメタデータ クエリのせいで少しおしゃべりが多すぎると感じた場合は、リクエスト ログから特定の種類のクエリを選択的にミュートできる新しい構成オプションのおかげで、0.16 を使用することができます。オプション <code>druid.request.logging.mutedQueryTypes</code> は、Druid の <a href="https://druid.staged.apache.org/docs/latest/querying/querying.html">ネイティブ JSON クエリ API</a> で定義された「queryType」文字列のリストを受け入れ、デフォルトは空のリストになります (したがって、何も無視されません)。たとえば、</p>
+<pre><code>druid.request.logging.mutedQueryTypes=[&quot;segmentMetadata&quot;, &quot;timeBoundary&quot;]
+</code></pre>
+<p><code>segmentMetadata</code> および <code>timeBoundary</code> クエリのすべてのリクエスト ログをミュートします。
+https://github.com/apache/incubator-druid/pull/7562</p>
+<h1><a name="upgrading" href="#upgrading">#</a> Druid 0.16.0 へのアップグレード</h1>
+<h2><a name="upgrading-s3" href="#upgrading-s3">#</a> S3 タスク ログ ストレージ</h2>
+<p>0.16.0 にアップグレードした後、タスク ログには、セグメントをディープ ストレージにプッシュする場合と同じ S3 アクセス許可が必要になります。これには、(バケット ACL をフェッチすることによって) バケット所有者を取得し、バケット所有者にフル アクセスを与えるためにセグメント オブジェクトの ACL を設定するための追加ロジックがいくつかあります。これらの追加のアクセス許可を提供したくない場合は、<code>druid.indexer.logs.disableAcl=true</code> を設定することで既存の動作を保持できます。
+https://github.com/apache/incubator-druid/pull/7907</p>
+<h3><a name="upgrading-sql" href="#upgrading-sql">#</a> ドルイド SQL</h3>
+<p>Druid SQL がルーターでデフォルトで有効になるようになりました。これにより、クエリ プランニングのデータソース スキーマを維持するために追加のメタデータ クエリが必要になるため、ブローカー プロセスにさらなる負荷がかかる可能性があることに注意してください。また、<code>druid.sql.enable=false</code> を設定することで以前の動作を保持するために無効にすることができます。
+https://github.com/apache/incubator-druid/pull/7808</p>
+<h3><a name="upgrading-lookup" href="#upgrading-lookup">#</a> Druid SQL ルックアップ関数</h3>
+<p><code>LOOKUP</code> 関数を使用する Druid SQL クエリは、1 対 1 変換である <code>injective</code> ルックアップを利用するようになりました。これにより、ルックアップ評価を履歴プロセスに押し下げることを回避し、後で変換を実行できるようにする最適化を実行できます。この変更の欠点は、1 対 1 であると誤って定義されているにもかかわらず、評価時に実際には 1 対 1 変換ではないルックアップが、誤ったクエリ結果を生成することです。
+https://github.com/apache/incubator-druid/pull/7655</p>
+<h3><a name="upgrading-api" href="#upgrading-api">#</a> コーディネーター メタデータ API の変更</h3>
+<p>コーディネーターによって提供されるメタデータ API は、より一貫性のある HTTP 応答を提供するために変更されました。変更は軽微ですが、特定の API に依存している場合は下位互換性がありません。</p>
+<ul>
+<li><strong>ポスト</strong> <code>/druid/coordinator/v1/datasources/{dataSourceName}</code></li>
+<li><strong>削除</strong> <code>/druid/coordinator/v1/datasources/{dataSourceName}</code></li>
+<li><strong>ポスト</strong> <code>/druid/coordinator/v1/datasources/{dataSourceName}/markUnused</code></li>
+<li><strong>ポスト</strong> <code>/druid/coordinator/v1/datasources/{dataSourceName}/markUsed</code>
+セグメントが変更されなかった場合、204 (空の応答) ではなく、<code>{&quot;numChangedSegments&quot;: N}</code> 形式の JSON オブジェクトを返すようになりました。一方では
+ただし、204 (空の応答) の代わりに 500 (サーバー エラー) は返されません。</li>
+<li><strong>ポスト</strong> <code>/druid/coordinator/v1/datasources/{dataSourceName}/segments/{segmentId}</code></li>
+<li><strong>削除</strong> <code>/druid/coordinator/v1/datasources/{dataSourceName}/segments/{segmentId}</code>
+<code>{&quot;segmentStateChanged&quot;: true/false}</code> 形式の JSON オブジェクトを返すようになりました。
+<code>/druid/coordinator/v1/metadata/datasources?includeDisabled</code> は <code>/druid/coordinator/v1/metadata/datasources?includeUnused</code> になりました。 <code>includeDisabled</code> は引き続き受け入れられますが、ログに警告が出力されます。
+https://github.com/apache/incubator-druid/pull/7653</li>
+</ul></section>  <p class="upstream-link"> <a href="https://github.com/apache/druid/releases/tag/0.16.0-incubating" target="_blank" rel="noopener"> 変更リスト · GitHub で見る <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> 出典 · レビュー済み </h2>  </div> <dl class="trust-source-dl"> <div> <dt>上流</dt> <dd><a href="https://github.com/apache/druid" target="_blank" rel="noopener">apache/druid<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>変更リスト</dt> <dd><a href="https://github.com/apache/druid/releases/tag/0.16.0-incubating" target="_blank" rel="noopener">GitHub で見る<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>出典</dt> <dd>上流</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/druid/0.16.1-incubating/"> <span class="k">← 次へ</span> <span class="t">0.16.1-incubating</span> </a> <a href="/releases/druid/0.15.1-incubating/"> <span class="k">前へ →</span> <span class="t">0.15.1-incubating</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">出典</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/druid/releases/tag/0.16.0-incubating" target="_blank" rel="noopener"> <span>GitHub で見る</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/apache/druid" target="_blank" rel="noopener"> <span>apache/druid</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/druid/druid_druid-0.16.0-incubating/" hreflang="zh-Hans"> <span>中国語訳</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div> <div class="rail-card"> <div class="rail-title">Project deep dive</div> <ul class="rail-list"> <li> <a href="/zh/analysis/druid/"> <span>Project deep dive →（中文）</span> <span class="d" aria-hidden="true">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">バージョン履歴</summary> <ul class="rail-list"> <li> <a href="/releases/druid/39.0.0/"> <span class="v">39.0.0</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/druid/38.0.0/"> <span class="v">38.0.0</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/druid/37.0.0/"> <span class="v">37.0.0</span> <span class="d">26-05-08</span> </a> </li><li> <a href="/releases/druid/36.0.0/"> <span class="v">36.0.0</span> <span class="d">26-02-09</span> </a> </li><li> <a href="/releases/druid/35.0.1/"> <span class="v">35.0.1</span> <span class="d">25-12-15</span> </a> </li><li> <a href="/releases/druid/35.0.0/"> <span class="v">35.0.0</span> <span class="d">25-11-18</span> </a> </li><li> <a href="/releases/druid/34.0.0/"> <span class="v">34.0.0</span> <span class="d">25-08-11</span> </a> </li><li> <a href="/releases/druid/33.0.0/"> <span class="v">33.0.0</span> <span class="d">25-04-29</span> </a> </li> </ul> <a href="/ja/releases/druid/" class="mono rail-all"> すべての 71 件を見る →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ja/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>オープンソースのリリース インテリジェンスが毎日公開されます。</p> </div> <div class="footer-col"> <h3>追跡</h3> <ul> <li><a href="/ja/releases/">リリース</a></li> <li><a href="/ja/projects/">プロジェクト</a></li> <li><a href="/ja/releases.xml">RSS フィード</a></li> </ul> </div> <div class="footer-col"> <h3>アーカイブ</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">中文アーカイブ</a></li>   </ul> </div> <div class="footer-col"> <h3>情報</h3> <ul> <li><a href="/privacy/">プライバシーポリシー</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release note は上流プロジェクトに属します。</span> <a href="/privacy/">プライバシーポリシー</a> <span>静的サイト・Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="リリースを検索"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="リリース、プロジェクト、バージョンを検索…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>
